@@ -1,0 +1,29 @@
+{
+  "protocol": "gl200",
+  "transport": "tcp",
+  "description": "Identity, heartbeat SACK, optional +SACK (gl200.ack), ignoreFixTime and model override handling",
+  "provenance": {"kind": "derived", "source": "src/main/java/org/traccar/protocol/Gl200TextProtocolDecoder.java", "notes": "Expected responses and times derived from Gl200TextProtocolDecoder.decodeAck/decode (Traccar v6.17.0, 45ae7321) with TrackCore-authored messages"},
+  "session": {},
+  "frameCheck": true,
+  "steps": [
+    {"name": "heartbeat", "text": "+ACK:GTHBD,060100,135790246811220,,20100214093254,11F0$",
+     "expect": {"identify": "135790246811220", "responseTexts": ["+SACK:GTHBD,060100,11F0$"], "ackPolicy": "immediate"}},
+    {"name": "command-ack", "text": "+ACK:GTRTO,060100,135790246811220,,RTL,FFFF,20100214093254,11F0$",
+     "expect": {"identify": "135790246811220", "responseTexts": [], "ackPolicy": "none",
+       "positions": [{"checks": "attributes", "outdated": true, "valid": false, "deviceTime": "2010-02-14T09:32:54Z",
+         "uniqueId": "135790246811220", "attributes": {"result": "+ACK:GTRTO", "type": null}}]}},
+    {"name": "imei-in-every-message", "text": "+RESP:GTFRI,02010C,867844001274144,,0,0,1,1,18.0,233,118.1,7.615551,51.515600,20140106130516,0262,0007,79E6,B956,,72,20140106140524,09CE$",
+     "expect": {"identify": "867844001274144", "ackPolicy": "none",
+       "positions": [{"uniqueId": "867844001274144", "fixTime": "2014-01-06T13:05:16Z", "deviceTime": "2014-01-06T14:05:24Z"}]}},
+    {"name": "sack-option", "session": {"options": {"ack": "true"}}, "text": "+RESP:GTFRI,02010C,867844001274144,,0,0,1,1,18.0,233,118.1,7.615551,51.515600,20140106130516,0262,0007,79E6,B956,,72,20140106140524,09CE$",
+     "expect": {"responseTexts": ["+SACK:09CE$"], "ackPolicy": "afterCommit", "positions": [{"checks": "all"}]}},
+    {"name": "sack-option-heartbeat", "text": "+ACK:GTHBD,060100,135790246811220,,20100214093254,11F0$",
+     "expect": {"responseTexts": ["+SACK:GTHBD,060100,11F0$", "+SACK:11F0$"], "ackPolicy": "immediate"}},
+    {"name": "ignore-fix-time", "session": {"options": {"ack": "false", "ignoreFixTime": "true"}}, "text": "+RESP:GTFRI,02010C,867844001274144,,0,0,1,1,18.0,233,118.1,7.615551,51.515600,20140106130516,0262,0007,79E6,B956,,72,20140106140524,09CE$",
+     "expect": {"responseTexts": [], "positions": [{"fixTime": "2014-01-06T14:05:24Z", "deviceTime": "2014-01-06T14:05:24Z", "latitude": 51.5156}]}},
+    {"name": "model-override-lowercase", "session": {"model": "gv500", "options": {"ignoreFixTime": "false"}},
+     "text": "+RESP:GTFRI,1F0101,135790246811220,1G1JC5444R7252367,,,00,1,1,4.3,92,70.0,121.354335,31.222073,20090214013254,0460,0000,18d8,6141,00,2000.0,12345:12:34,,,80,210100,,,,20090214093254,11F0$",
+     "expect": {"positions": [{"checks": "all", "attributes": {"vin": "1G1JC5444R7252367", "odometer": 2000000.0, "hours": 44442754000, "batteryLevel": 80},
+       "attributeTypes": {"hours": "long", "odometer": "double", "batteryLevel": "integer"}}]}}
+  ]
+}

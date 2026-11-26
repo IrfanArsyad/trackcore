@@ -1,0 +1,35 @@
+{
+  "protocol": "dsf22",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "upstream-test",
+    "source": "src/test/java/org/traccar/protocol/Dsf22FrameDecoderTest.java",
+    "method": "testDecode",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0"
+  },
+  "session": {},
+  "steps": [
+    {
+      "line": 13,
+      "mode": "frame",
+      "input": "4642000101a8ee5f0eca5ff421b33f524e32610401",
+      "expect": {
+        "frames": [
+          "4642000101a8ee5f0eca5ff421b33f524e32610401"
+        ]
+      }
+    },
+    {
+      "line": 16,
+      "mode": "frame",
+      "input": "4642000103a8ee5f0eca5ff421b33f524e326104010216600efc92f421b63f524e366104013238600e1ebef421b93f524e35610401",
+      "expect": {
+        "frames": [
+          "4642000103a8ee5f0eca5ff421b33f524e326104010216600efc92f421b63f524e366104013238600e1ebef421b93f524e35610401"
+        ]
+      }
+    }
+  ]
+}

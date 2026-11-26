@@ -1,0 +1,30 @@
+{
+  "protocol": "galileo",
+  "description": "Iridium SBD packet identifies the device and sends no ACK",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "synthetic",
+    "notes": "TrackCore-authored assertions on upstream testDecodeIridium vector (line 74)"
+  },
+  "session": {},
+  "frameCheck": true,
+  "steps": [
+    {
+      "name": "iridium",
+      "session": {
+        "options": {
+          "compressed": "false"
+        }
+      },
+      "input": "01004e01001c0747ea59333030323334303639363034353930000012000063c85e6903000b0321a8f846aba50000000202001e205f5ec863300c4643fdfdbbe6c8fb330000000034e7013505d400000000",
+      "expect": {
+        "identify": "300234069604590",
+        "positions": [
+          {}
+        ],
+        "responses": [],
+        "ackPolicy": "none"
+      }
+    }
+  ]
+}

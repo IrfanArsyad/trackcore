@@ -1,0 +1,33 @@
+{
+  "protocol": "suntech",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "upstream-test",
+    "source": "src/test/java/org/traccar/protocol/SuntechProtocolDecoderTest.java",
+    "method": "testDecodeCrash",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0"
+  },
+  "session": {},
+  "frameCheck": true,
+  "steps": [
+    {
+      "line": 298,
+      "input": "4352523b303931303030303036333b313b313b303135303b16011c150f0ad82f6c0000000000ae037085fbff7700fd00faff6300f30000006800fb000d007100fa00f32f6c00000000005e044a80fcff6f000301e1ff5d00e900e1ff6400e600f4ff5b00ec000a306c00000000002104248306006c000501fcff5b00e00001006e000101eeff4e00e10022306c00000000005c041a7e00006a00010100005d00f800b5ff7cffdf0050009300fc003b44350d",
+      "expect": {
+        "positions": [
+          {
+            "checks": "none",
+            "attributes": {
+              "gSensor": ""
+            },
+            "attributeTypes": {
+              "gSensor": "string"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

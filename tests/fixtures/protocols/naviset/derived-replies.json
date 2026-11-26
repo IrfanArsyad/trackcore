@@ -1,0 +1,99 @@
+{
+  "protocol": "naviset",
+  "transport": "tcp",
+  "description": "replies (0x01 + trailing CRC bytes) and decoded fields for the upstream NavisetProtocolDecoderTest vectors",
+  "provenance": {
+    "kind": "derived",
+    "notes": "inputs from NavisetProtocolDecoderTest.testDecode; expected values decoded independently from the upstream decoder layout",
+    "source": "src/main/java/org/traccar/protocol/NavisetProtocolDecoder.java",
+    "method": "decode",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0"
+  },
+  "session": {},
+  "frameCheck": true,
+  "steps": [
+    {
+      "name": "data-before-header",
+      "input": "14501a2000a50c0955a64b5db8a92503fc2cf603000084ab",
+      "expect": {
+        "error": "notidentified"
+      }
+    },
+    {
+      "name": "header",
+      "input": "1310e4073836383230343030353935383436362a060716",
+      "expect": {
+        "identify": "868204005958466",
+        "ackPolicy": "afterCommit",
+        "responses": [
+          "010716"
+        ]
+      }
+    },
+    {
+      "name": "data-two-records",
+      "input": "6b511a203f95162b7822515d78a92503042df6030000ff040000c4003f1922471000001af3000030e4503490e8ff00000000000000000000000000000000ff27000000000000808080808080808000000000ffdd0000000000000000000000000000000000000000000000210000000000ff00000000000000000000000000000000000000000000ff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000096160b7d22515d3ca92503e42cf6030000ff040000c7001ef521471000001af3000070e44034e0e8ff00000000000000000000000000000000ff27000000000000808080808080808000000000ffdd0000000000000000000000000000000000000000000000210000000000ff00000000000000000000000000000000000000000000ff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000664a",
+      "expect": {
+        "responses": [
+          "01664a"
+        ],
+        "positions": [
+          {
+            "fixTime": "2019-08-12T08:25:28Z",
+            "latitude": 52.799864,
+            "longitude": 66.465028,
+            "speed": 0.0,
+            "tolerance": 0.001,
+            "attributes": {
+              "index": 5781,
+              "status": 43,
+              "sat": 4,
+              "hdop": 6.3,
+              "power": 8.729,
+              "battery": 4.167
+            },
+            "valid": false,
+            "course": 0.0,
+            "altitude": 196
+          },
+          {}
+        ]
+      }
+    },
+    {
+      "name": "data-minimal",
+      "input": "14501a2000a50c0955a64b5db8a92503fc2cf603000084ab",
+      "expect": {
+        "responses": [
+          "0184ab"
+        ],
+        "positions": [
+          {
+            "fixTime": "2019-08-08T04:34:29Z",
+            "latitude": 52.799928,
+            "longitude": 66.46502,
+            "speed": 0.0,
+            "tolerance": 0.001,
+            "attributes": {
+              "index": 3237,
+              "status": 9
+            },
+            "valid": true,
+            "course": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "response-type",
+      "input": "0480000000000000",
+      "expect": {
+        "responses": [
+          "010000"
+        ]
+      }
+    }
+  ]
+}

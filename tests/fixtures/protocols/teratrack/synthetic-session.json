@@ -1,0 +1,23 @@
+{
+  "protocol": "teratrack",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "derived",
+    "source": "src/test/java/org/traccar/protocol/TeraTrackProtocolDecoderTest.java",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0",
+    "notes": "values of the first upstream vector decoded per TeraTrackProtocolDecoder; {01} acknowledgement (MessageAck=1, written when a channel exists); identity option"
+  },
+  "session": {},
+  "steps": [
+    {"name": "report", "text": "{\"MDeviceID\":\"022043756090\",\"DateTime\":\"2022-03-09 10:56:01\",\"Latitude\":\"-6.846451\",\"Longitude\":\"39.316324\",\"Speed\":\"90\",\"Mileage\":\"0\",\"MessageAck\":\"1\",\"LockOpen\":\"0\",\"CardNo\":\"60000644\",\"LowPower\":\"1\",\"Power\":\"79\",\"GSM\":\"16\",\"IMEI\":\"860922043756090\"}",
+     "expect": {"identify": "022043756090", "responseTexts": ["{01}"], "ackPolicy": "afterCommit", "positions": [{"fixTime": "2022-03-09T10:56:01Z", "valid": true,
+       "latitude": -6.846451, "longitude": 39.316324, "speed": 25.0, "tolerance": 0.01,
+       "attributes": {"odometer": 0, "lock": true, "driverUniqueId": "60000644", "alarm": "lowPower", "batteryLevel": 79, "rssi": 16}}]}},
+    {"name": "imei-identity", "session": {"options": {"uniqueId": "imei"}},
+     "text": "{\"MDeviceID\":\"022043756090\",\"DateTime\":\"2022-03-09 10:56:01\",\"Latitude\":\"-6.846451\",\"Longitude\":\"39.316324\",\"Speed\":\"90\",\"Mileage\":\"0\",\"MessageAck\":\"0\",\"LockOpen\":\"1\",\"CardNo\":\"\",\"LowPower\":\"0\",\"Power\":\"79\",\"GSM\":\"16\",\"IMEI\":\"860922043756090\"}",
+     "expect": {"identify": "860922043756090", "responseTexts": [], "positions": [{"attributes": {"lock": false, "driverUniqueId": null, "alarm": null}}]}},
+    {"name": "missing-field", "text": "{\"MDeviceID\":\"022043756090\",\"IMEI\":\"1\",\"DateTime\":\"2022-03-09 10:56:01\"}", "expect": {"error": "invalid"}}
+  ]
+}

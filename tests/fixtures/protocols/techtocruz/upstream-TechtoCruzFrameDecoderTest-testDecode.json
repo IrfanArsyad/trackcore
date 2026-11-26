@@ -1,0 +1,35 @@
+{
+  "protocol": "techtocruz",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "upstream-test",
+    "source": "src/test/java/org/traccar/protocol/TechtoCruzFrameDecoderTest.java",
+    "method": "testDecode",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0"
+  },
+  "session": {},
+  "steps": [
+    {
+      "line": 13,
+      "mode": "frame",
+      "input": "24244133352c524553504f7c4733337c383631323334353637383931307c4352555a2c2a4533",
+      "expect": {
+        "frames": [
+          "24244133352c524553504f7c4733337c383631323334353637383931307c4352555a2c2a4533"
+        ]
+      }
+    },
+    {
+      "line": 16,
+      "mode": "frame",
+      "input": "2424413132302c383631323334353637383931302c3231313030353130353833362c412c464c45582c4b434220393437432c3030302e302c302c2d312e33383034372c532c33362e39333935312c452c313634382e342c3234332e3134302c32312c32382c31322e312c332e372c302c312c302c302c302c2a4636",
+      "expect": {
+        "frames": [
+          "2424413132302c383631323334353637383931302c3231313030353130353833362c412c464c45582c4b434220393437432c3030302e302c302c2d312e33383034372c532c33362e39333935312c452c313634382e342c3234332e3134302c32312c32382c31322e312c332e372c302c312c302c302c302c2a4636"
+        ]
+      }
+    }
+  ]
+}

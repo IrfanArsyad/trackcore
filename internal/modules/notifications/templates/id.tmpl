@@ -1,0 +1,71 @@
+{{- /*
+Templat notifikasi bawaan Bahasa Indonesia (terjemahan TrackCore dari
+templat upstream). Setiap jenis event mendefinisikan "<type>.subject" dan
+"<type>.digest"; "body" adalah tata letak HTML bersama.
+*/ -}}
+{{define "commandResult.subject"}}{{.Device.Name}}: hasil perintah diterima{{end}}
+{{define "commandResult.digest"}}{{.Device.Name}} hasil perintah diterima: {{attr .Event.Attributes "result"}} pada {{.Time}}{{end}}
+{{define "deviceOnline.subject"}}{{.Device.Name}}: online{{end}}
+{{define "deviceOnline.digest"}}{{.Device.Name}} online pada {{.Time}}{{end}}
+{{define "deviceUnknown.subject"}}{{.Device.Name}}: status tidak diketahui{{end}}
+{{define "deviceUnknown.digest"}}{{.Device.Name}} status tidak diketahui pada {{.Time}}{{end}}
+{{define "deviceOffline.subject"}}{{.Device.Name}}: offline{{end}}
+{{define "deviceOffline.digest"}}{{.Device.Name}} offline pada {{.Time}}{{end}}
+{{define "deviceInactive.subject"}}{{.Device.Name}}: tidak aktif{{end}}
+{{define "deviceInactive.digest"}}{{.Device.Name}} tidak aktif sejak {{.LastUpdate}}{{end}}
+{{define "queuedCommandSent.subject"}}{{.Device.Name}}: perintah antrean terkirim{{end}}
+{{define "queuedCommandSent.digest"}}{{.Device.Name}} perintah antrean {{attr .Event.Attributes "commandType"}} terkirim pada {{.Time}}{{end}}
+{{define "deviceMoving.subject"}}{{.Device.Name}}: bergerak{{end}}
+{{define "deviceMoving.digest"}}{{.Device.Name}} bergerak pada {{.Time}}{{end}}
+{{define "deviceStopped.subject"}}{{.Device.Name}}: berhenti{{end}}
+{{define "deviceStopped.digest"}}{{.Device.Name}} berhenti pada {{.Time}}{{end}}
+{{define "deviceOverspeed.subject"}}{{.Device.Name}}: melebihi batas kecepatan{{end}}
+{{define "deviceOverspeed.digest"}}{{.Device.Name}} melebihi batas kecepatan {{.Speed}}{{if .Geofence}} di {{.Geofence.Name}}{{end}} pada {{.Time}}{{end}}
+{{define "deviceFuelDrop.subject"}}{{.Device.Name}}: bahan bakar turun{{end}}
+{{define "deviceFuelDrop.digest"}}{{.Device.Name}} bahan bakar turun pada {{.Time}}{{end}}
+{{define "deviceFuelIncrease.subject"}}{{.Device.Name}}: bahan bakar bertambah{{end}}
+{{define "deviceFuelIncrease.digest"}}{{.Device.Name}} bahan bakar bertambah pada {{.Time}}{{end}}
+{{define "geofenceEnter.subject"}}{{.Device.Name}}: memasuki geofence{{end}}
+{{define "geofenceEnter.digest"}}{{.Device.Name}} memasuki geofence {{.GeofenceName}} pada {{.Time}}{{end}}
+{{define "geofenceExit.subject"}}{{.Device.Name}}: keluar dari geofence{{end}}
+{{define "geofenceExit.digest"}}{{.Device.Name}} keluar dari geofence {{.GeofenceName}} pada {{.Time}}{{end}}
+{{define "geofenceDwell.subject"}}{{.Device.Name}}: berdiam di geofence{{end}}
+{{define "geofenceDwell.digest"}}{{.Device.Name}} berdiam di geofence {{.GeofenceName}} pada {{.Time}}{{end}}
+{{define "alarm.subject"}}{{.Device.Name}}: alarm!{{end}}
+{{define "alarm.digest"}}{{.Device.Name}} alarm: {{.Alarm}} pada {{.Time}}{{end}}
+{{define "ignitionOn.subject"}}{{.Device.Name}}: kunci kontak ON{{end}}
+{{define "ignitionOn.digest"}}{{.Device.Name}} kunci kontak ON pada {{.Time}}{{end}}
+{{define "ignitionOff.subject"}}{{.Device.Name}}: kunci kontak OFF{{end}}
+{{define "ignitionOff.digest"}}{{.Device.Name}} kunci kontak OFF pada {{.Time}}{{end}}
+{{define "maintenance.subject"}}{{.Device.Name}}: perawatan diperlukan{{end}}
+{{define "maintenance.digest"}}{{.Device.Name}} perawatan {{.MaintenanceName}} diperlukan pada {{.Time}}{{end}}
+{{define "textMessage.subject"}}{{.Device.Name}}: pesan teks diterima{{end}}
+{{define "textMessage.digest"}}{{.Device.Name}} pesan teks: {{attr .Event.Attributes "message"}} pada {{.Time}}{{end}}
+{{define "driverChanged.subject"}}{{.Device.Name}}: pengemudi berganti{{end}}
+{{define "driverChanged.digest"}}Pengemudi {{.DriverName}} berganti di {{.Device.Name}} pada {{.Time}}{{end}}
+{{define "media.subject"}}{{.Device.Name}}: media diterima{{end}}
+{{define "media.digest"}}{{.Device.Name}} mengirim {{or (attr .Event.Attributes "media") "media"}} pada {{.Time}}{{end}}
+{{define "proximity.subject"}}{{.Device.Name}}: kedekatan{{end}}
+{{define "proximity.digest"}}{{.Device.Name}} peringatan kedekatan pada {{.Time}}{{end}}
+{{define "custom.subject"}}{{.Device.Name}}: {{or (attr .Event.Attributes "title") "event khusus"}}{{end}}
+{{define "custom.digest"}}{{.Device.Name}}: {{or (attr .Event.Attributes "message") "event khusus"}} pada {{.Time}}{{end}}
+{{define "geofenceCrossed.subject"}}{{.Device.Name}}: melintasi geofence{{end}}
+{{define "geofenceCrossed.digest"}}{{.Device.Name}} melintasi geofence {{.GeofenceName}} pada {{.Time}}{{end}}
+{{define "proximityEnter.subject"}}{{.Device.Name}}: mendekat{{end}}
+{{define "proximityEnter.digest"}}{{.Device.Name}} mendekati {{or (attr .Event.Attributes "otherDeviceName") "perangkat lain"}} pada {{.Time}}{{end}}
+{{define "proximityExit.subject"}}{{.Device.Name}}: menjauh{{end}}
+{{define "proximityExit.digest"}}{{.Device.Name}} menjauh dari {{or (attr .Event.Attributes "otherDeviceName") "perangkat lain"}} pada {{.Time}}{{end}}
+{{define "unaccompaniedMotion.subject"}}{{.Device.Name}}: bergerak tanpa pendamping{{end}}
+{{define "unaccompaniedMotion.digest"}}{{.Device.Name}} bergerak tanpa perangkat pendamping pada {{.Time}}{{end}}
+{{define "test.subject"}}Notifikasi uji{{end}}
+{{define "test.digest"}}Notifikasi uji dari TrackCore pada {{.Time}}{{end}}
+{{define "body"}}<!DOCTYPE html>
+<html>
+<body>
+{{if .Device.Name}}Perangkat: {{.Device.Name}}<br>{{end}}
+{{.Digest}}<br>
+Waktu: {{.Time}}<br>
+{{if .Point}}Lokasi: {{if .Link}}<a href="{{.Link}}">{{.Point}}</a>{{else}}{{.Point}}{{end}}<br>{{end}}
+{{if .WebURL}}<br><a href="{{.WebURL}}/settings/notifications">Pengaturan notifikasi</a>{{end}}
+</body>
+</html>{{end}}

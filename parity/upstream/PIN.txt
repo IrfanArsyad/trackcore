@@ -1,0 +1,7 @@
+upstream: https://github.com/traccar/traccar
+tag: v6.17.0
+commit: 45ae7321fe56688ca26f2f5b62e6dbb7a4737562
+web_submodule: 09c926c245bb3e30d0f70f9541da4637e15496ee
+openapi_sha256: 0689c87210d3a591544de850431bec889fdc0659ed24211fdfae5f9a2a09eed8
+inventory_tool: trackcore/tools/inventory.py
+generated_utc: 2026-11-26T12:46:54Z

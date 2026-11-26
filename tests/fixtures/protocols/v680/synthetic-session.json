@@ -1,0 +1,22 @@
+{
+  "protocol": "v680",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "derived",
+    "source": "src/main/java/org/traccar/protocol/V680ProtocolDecoder.java",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0",
+    "notes": "16-character login then positions without IMEI use the connection identity; '##' framing; values derived from V680ProtocolDecoderTest vectors"
+  },
+  "session": {},
+  "steps": [
+    {"name": "no-identity", "text": "1#0000#AUT#01#23403007fa650e#16.747700,W,5136.356500,N,0.00,0.00#040412#123456", "expect": {}},
+    {"name": "login", "mode": "stream", "text": "#353588102019155##", "expect": {"identify": "353588102019155", "remainder": ""}},
+    {"name": "position-without-imei", "mode": "stream", "text": "1#0000#AUT#01#23403007fa650e#16.747700,W,5136.356500,N,0.00,0.00#040412#123456##",
+     "expect": {"positions": [{"fixTime": "2012-04-04T12:34:56Z", "valid": true, "latitude": 51.60594166666667, "longitude": -0.27912833333333336,
+       "attributes": {"event": "AUT", "password": "0000", "packet": "01", "lbsData": "23403007fa650e"}}], "remainder": ""}},
+    {"name": "invalid-date", "text": "#353588102019155##1#0000#AUT#01#x#00000.0000,E,0000.0000,N,0.00,0.00#000013#000000", "expect": {}},
+    {"name": "garbage", "text": "garbage", "expect": {}}
+  ]
+}

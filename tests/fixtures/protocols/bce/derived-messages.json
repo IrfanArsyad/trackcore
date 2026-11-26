@@ -1,0 +1,114 @@
+{
+  "protocol": "bce",
+  "transport": "tcp",
+  "description": "Field-level expectations for upstream BceProtocolDecoderTest vectors (lines 14 and 52), computed from the upstream decoder algorithm; confirmation bytes per upstream decode()",
+  "provenance": {
+    "kind": "derived",
+    "source": "src/test/java/org/traccar/protocol/BceProtocolDecoderTest.java",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0",
+    "notes": "values derived from upstream BceProtocolDecoder masks (speed km/h converted to m/s); upstream test only asserts position()"
+  },
+  "session": {},
+  "frameCheck": true,
+  "steps": [
+    {
+      "name": "async_stack_two_records",
+      "input": "18ed450cf3140300c800a53a62972f7bde03c0ffffc0814000e03e354135e34b42121c55fb0000000000d18c060103025d19ab00540000000000000000000000000000000000000000000000000000000000000000000000000000000000000017b5c400000000000000010104080162a72f7bde03c0ffffc0814000ef3e8e4431e34b42061c54fc0000000000d18c060103025d19ab00540000000000000000000000000000000000000000000000000000000000000000000000000000000000000017b5c400000000000000010100000053",
+      "expect": {
+        "identify": "867459045649688",
+        "ackPolicy": "afterCommit",
+        "responses": [
+          "18ed450cf31403000200193ab5"
+        ],
+        "positions": [
+          {
+            "uniqueId": "867459045649688",
+            "fixTime": "2022-10-14T04:41:22Z",
+            "valid": true,
+            "latitude": 50.97188186645508,
+            "longitude": 11.327850341796875,
+            "altitude": 251,
+            "speed": 5.000013375586469,
+            "course": 170,
+            "attributes": {
+              "sat": 12,
+              "hdop": 1,
+              "input": 36049,
+              "odometer": 0,
+              "driverUniqueId": "12891415",
+              "temp1": -273.0,
+              "maxAcceleration": 0.08,
+              "maxBraking": 0.16,
+              "coolantTemp": -40
+            },
+            "attributeTypes": {
+              "sat": "integer",
+              "odometer": "long",
+              "temp1": "double",
+              "driverUniqueId": "string"
+            },
+            "network": {
+              "cells": [
+                {
+                  "mcc": 262,
+                  "mnc": 3,
+                  "lac": 23810,
+                  "cid": 43801,
+                  "signal": -84
+                }
+              ]
+            }
+          },
+          {
+            "checks": "attributes",
+            "fixTime": "2022-10-14T04:41:24Z",
+            "valid": false,
+            "outdated": true,
+            "course": 168,
+            "attributes": {
+              "sat": 12,
+              "maxAcceleration": 0.0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "time_triggered_no_ack",
+      "input": "be76619c834601004200a0003fd769c568ffc3db0079161d420683a9414918b1150000000000d102660167040000000000009f06357f0000a401042ea415e10232000000000000000000000051",
+      "expect": {
+        "responses": [],
+        "positions": [
+          {
+            "checks": "attributes",
+            "valid": true,
+            "latitude": 21.188976287841797,
+            "longitude": 39.27194595336914,
+            "course": 354,
+            "altitude": 21,
+            "attributes": {
+              "adc1": 358,
+              "adc2": 1127,
+              "adc6": 1695,
+              "adc7": 32565,
+              "input": 721,
+              "sat": 8,
+              "hdop": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "empty_stack_ack_only",
+      "input": "18ed450cf31403000200a5070e",
+      "expect": {
+        "responses": [
+          "18ed450cf31403000200190782"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "protocol": "xexun2",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "derived",
+    "source": "src/test/java/org/traccar/protocol/Xexun2ProtocolEncoderTest.java",
+    "method": "testEncode",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0",
+    "notes": "Hand-translated: the upstream test builds commands by assignment, which the extractor cannot translate. Steps 1-2 are the upstream assertions verbatim (session uniqueId from the upstream BaseTest mock); the rest are TrackCore additions for the remaining encoder branches and bounds, computed with the upstream algorithm (Checksum.ip, frame escaping)."
+  },
+  "session": {
+    "uniqueId": "123456789012345"
+  },
+  "steps": [
+    {
+      "line": 17,
+      "command": {
+        "type": "powerOff"
+      },
+      "expect": {
+        "output": "faaf0007000112345678901234500004febc6f663d31faaf"
+      }
+    },
+    {
+      "line": 23,
+      "command": {
+        "type": "positionPeriodic",
+        "attributes": {
+          "frequency": 150
+        }
+      },
+      "expect": {
+        "output": "faaf0007000112345678901234500015f90e747261636b696e675f73656e643d3135302c313530faaf"
+      }
+    },
+    {
+      "name": "reboot",
+      "command": {
+        "type": "rebootDevice"
+      },
+      "expect": {
+        "output": "faaf0007000112345678901234500005fddc7265736574faaf"
+      }
+    },
+    {
+      "name": "custom",
+      "command": {
+        "type": "custom",
+        "attributes": {
+          "data": "tracking_send=60,60"
+        }
+      },
+      "expect": {
+        "output": "faaf0007000112345678901234500013f96e747261636b696e675f73656e643d36302c3630faaf"
+      }
+    },
+    {
+      "name": "periodic_string_frequency",
+      "command": {
+        "type": "positionPeriodic",
+        "attributes": {
+          "frequency": "30"
+        }
+      },
+      "expect": {
+        "output": "faaf0007000112345678901234500013f974747261636b696e675f73656e643d33302c3330faaf"
+      }
+    },
+    {
+      "name": "custom_without_data",
+      "command": {
+        "type": "custom"
+      },
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "custom_too_long",
+      "command": {
+        "type": "custom",
+        "attributes": {
+          "data": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "expect": {
+        "error": "toolarge"
+      }
+    },
+    {
+      "name": "unsupported",
+      "command": {
+        "type": "engineStop"
+      },
+      "expect": {
+        "error": "unsupported"
+      }
+    }
+  ]
+}

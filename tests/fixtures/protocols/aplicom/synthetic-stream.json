@@ -1,0 +1,72 @@
+{
+  "protocol": "aplicom",
+  "transport": "tcp",
+  "description": "Gateway-style delivery: alive digits before a frame, fragmented and coalesced frames, truncated and unknown-variant frames, custom command encoding.",
+  "provenance": {
+    "kind": "synthetic",
+    "notes": "TrackCore-authored from upstream AplicomProtocolDecoderTest vectors (lines 76, 80) and AplicomFrameDecoderTest (alive prefix)."
+  },
+  "steps": [
+    {
+      "name": "alive_then_fragmented_frame",
+      "mode": "stream",
+      "chunks": [
+        "333537333030",
+        "44c3014645e8e9",
+        "1b66001f00221f0b01f456ba1e0d56ba1e0b031f842200c6ef55",
+        "0c000000000017bd1cb30004"
+      ],
+      "expect": {
+        "remainder": "",
+        "positions": [
+          {"uniqueId": "358741050989414", "latitude": 52.39709, "longitude": 13.037397}
+        ]
+      }
+    },
+    {
+      "name": "coalesced_two_frames_with_partial_tail",
+      "mode": "stream",
+      "input": "44c3014645e8e91b66001f00221f0b01f456ba1e0d56ba1e0b031f842200c6ef550c000000000017bd1cb3000444c3014645e8e91b66001f00221f0b01f456ba1e0d56ba1e0b031f842200c6ef550c000000000017bd1cb3000444c3014645e8",
+      "expect": {
+        "remainder": "44c3014645e8",
+        "positions": [{}, {}]
+      }
+    },
+    {
+      "name": "frame_split",
+      "mode": "frame",
+      "input": "3544c3014645e8e91b66001f00221f0b01f456ba1e0d56ba1e0b031f842200c6ef550c000000000017bd1cb3000444c30146",
+      "expect": {
+        "frames": ["44c3014645e8e91b66001f00221f0b01f456ba1e0d56ba1e0b031f842200c6ef550c000000000017bd1cb30004"],
+        "remainder": "44c30146"
+      }
+    },
+    {
+      "name": "truncated_body_rejected",
+      "input": "44c3014645e8e91b66001f00221f0b01f456ba1e0d56ba",
+      "frameCheck": false,
+      "expect": {"error": "invalid"}
+    },
+    {
+      "name": "truncated_header_rejected",
+      "input": "44c30146",
+      "frameCheck": false,
+      "expect": {"error": "invalid"}
+    },
+    {
+      "name": "unknown_variant_identifies_without_position",
+      "input": "5ac3014645e8e91b66000200221f0b01",
+      "expect": {"identify": "358741050989414", "positions": []}
+    },
+    {
+      "name": "custom_hex_command",
+      "command": {"type": "custom", "attributes": {"data": "0102ff"}},
+      "expect": {"output": "0102ff"}
+    },
+    {
+      "name": "unsupported_command",
+      "command": {"type": "engineStop"},
+      "expect": {"error": "unsupported"}
+    }
+  ]
+}

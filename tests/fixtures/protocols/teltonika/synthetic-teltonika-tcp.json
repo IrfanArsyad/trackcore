@@ -1,0 +1,450 @@
+{
+  "protocol": "teltonika",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "synthetic",
+    "notes": "TrackCore-authored vectors built per TeltonikaProtocolDecoder/TeltonikaFrameDecoder (Traccar v6.17.0) semantics; CRC-16/IBM computed independently"
+  },
+  "description": "Login/ACK, AVL ACK count, coalesced and fragmented streams, malformed frames, codec 12/13 responses, commands",
+  "frameCheck": true,
+  "steps": [
+    {
+      "name": "ping-before-login",
+      "input": "ff",
+      "expect": {
+        "responses": [],
+        "ackPolicy": "none"
+      }
+    },
+    {
+      "name": "avl-before-login",
+      "input": "000000000000002d08010000019ca8d72d00003f9bdfe0fc407760002a010f09002d000402ef01f0010142313801100001e240000100003c2f",
+      "expect": {
+        "error": "notidentified"
+      }
+    },
+    {
+      "name": "login",
+      "input": "000f333536333037303432343431303133",
+      "expect": {
+        "identify": "356307042441013",
+        "responses": [
+          "01"
+        ],
+        "ackPolicy": "afterCommit"
+      }
+    },
+    {
+      "name": "avl-codec8",
+      "input": "000000000000002d08010000019ca8d72d00003f9bdfe0fc407760002a010f09002d000402ef01f0010142313801100001e240000100003c2f",
+      "expect": {
+        "positions": [
+          {
+            "fixTime": "2026-03-01T10:00:00Z",
+            "valid": true,
+            "latitude": -6.2884,
+            "longitude": 106.718,
+            "altitude": 42,
+            "course": 271,
+            "speedKnots": 24.298065,
+            "attributes": {
+              "ignition": true,
+              "motion": true,
+              "power": 12.6,
+              "odometer": 123456,
+              "sat": 9,
+              "priority": 0,
+              "event": 0
+            },
+            "attributeTypes": {
+              "ignition": "boolean",
+              "power": "double",
+              "odometer": "long",
+              "sat": "integer"
+            }
+          }
+        ],
+        "responses": [
+          "00000001"
+        ],
+        "ackPolicy": "afterCommit"
+      }
+    },
+    {
+      "name": "avl-two-records",
+      "input": "000000000000004d08020000019ca8d72d00003f9bdfe0fc407760002a010f09002d000402ef01f0010142313801100001e240000000019ca8d7a230003f9c06f0fc405ff00028005a000000000101ef00000000020000592e",
+      "expect": {
+        "positions": [
+          {
+            "fixTime": "2026-03-01T10:00:00Z",
+            "valid": true,
+            "latitude": -6.2884,
+            "longitude": 106.718,
+            "altitude": 42,
+            "course": 271,
+            "speedKnots": 24.298065,
+            "attributes": {
+              "ignition": true,
+              "motion": true,
+              "power": 12.6,
+              "odometer": 123456,
+              "sat": 9,
+              "priority": 0,
+              "event": 0
+            },
+            "attributeTypes": {
+              "ignition": "boolean",
+              "power": "double",
+              "odometer": "long",
+              "sat": "integer"
+            }
+          },
+          {
+            "fixTime": "2026-03-01T10:00:30Z",
+            "valid": false,
+            "attributes": {
+              "ignition": false,
+              "sat": 0
+            }
+          }
+        ],
+        "responses": [
+          "00000002"
+        ]
+      }
+    },
+    {
+      "name": "coalesced",
+      "mode": "stream",
+      "chunks": [
+        "000000000000002d08010000019ca8d72d00003f9bdfe0fc407760002a010f09002d000402ef01f0010142313801100001e240000100003c2f000000000000004d08020000019ca8d72d00003f9bdfe0fc407760002a010f09002d000402ef01f0010142313801100001e240000000019ca8d7a230003f9c06f0fc405ff00028005a000000000101ef00000000020000592eff"
+      ],
+      "expect": {
+        "positions": [
+          {
+            "fixTime": "2026-03-01T10:00:00Z",
+            "valid": true,
+            "latitude": -6.2884,
+            "longitude": 106.718,
+            "altitude": 42,
+            "course": 271,
+            "speedKnots": 24.298065,
+            "attributes": {
+              "ignition": true,
+              "motion": true,
+              "power": 12.6,
+              "odometer": 123456,
+              "sat": 9,
+              "priority": 0,
+              "event": 0
+            },
+            "attributeTypes": {
+              "ignition": "boolean",
+              "power": "double",
+              "odometer": "long",
+              "sat": "integer"
+            }
+          },
+          {
+            "fixTime": "2026-03-01T10:00:00Z",
+            "valid": true,
+            "latitude": -6.2884,
+            "longitude": 106.718,
+            "altitude": 42,
+            "course": 271,
+            "speedKnots": 24.298065,
+            "attributes": {
+              "ignition": true,
+              "motion": true,
+              "power": 12.6,
+              "odometer": 123456,
+              "sat": 9,
+              "priority": 0,
+              "event": 0
+            },
+            "attributeTypes": {
+              "ignition": "boolean",
+              "power": "double",
+              "odometer": "long",
+              "sat": "integer"
+            }
+          },
+          {
+            "fixTime": "2026-03-01T10:00:30Z",
+            "valid": false,
+            "attributes": {
+              "ignition": false,
+              "sat": 0
+            }
+          }
+        ],
+        "responses": [
+          "00000001",
+          "00000002"
+        ],
+        "remainder": ""
+      }
+    },
+    {
+      "name": "fragmented",
+      "mode": "stream",
+      "chunks": [
+        "000000",
+        "000000002d080100",
+        "00019ca8d72d00003f9bdfe0fc407760002a010f09002d000402ef01f0",
+        "010142313801100001e240000100003c2f"
+      ],
+      "expect": {
+        "positions": [
+          {
+            "fixTime": "2026-03-01T10:00:00Z",
+            "valid": true,
+            "latitude": -6.2884,
+            "longitude": 106.718,
+            "altitude": 42,
+            "course": 271,
+            "speedKnots": 24.298065,
+            "attributes": {
+              "ignition": true,
+              "motion": true,
+              "power": 12.6,
+              "odometer": 123456,
+              "sat": 9,
+              "priority": 0,
+              "event": 0
+            },
+            "attributeTypes": {
+              "ignition": "boolean",
+              "power": "double",
+              "odometer": "long",
+              "sat": "integer"
+            }
+          }
+        ],
+        "responses": [
+          "00000001"
+        ],
+        "remainder": ""
+      }
+    },
+    {
+      "name": "partial-remainder",
+      "mode": "stream",
+      "chunks": [
+        "000000000000002d08010000019ca8d72d00003f9bdfe0fc407760002a010f09002d000402ef01f0010142313801100001e240000100003c2f000000000000002d08010000019ca8d72d00003f"
+      ],
+      "expect": {
+        "positions": [
+          {
+            "fixTime": "2026-03-01T10:00:00Z",
+            "valid": true,
+            "latitude": -6.2884,
+            "longitude": 106.718,
+            "altitude": 42,
+            "course": 271,
+            "speedKnots": 24.298065,
+            "attributes": {
+              "ignition": true,
+              "motion": true,
+              "power": 12.6,
+              "odometer": 123456,
+              "sat": 9,
+              "priority": 0,
+              "event": 0
+            },
+            "attributeTypes": {
+              "ignition": "boolean",
+              "power": "double",
+              "odometer": "long",
+              "sat": "integer"
+            }
+          }
+        ],
+        "remainder": "000000000000002d08010000019ca8d72d00003f"
+      }
+    },
+    {
+      "name": "truncated-record",
+      "frameCheck": false,
+      "input": "000000000000002d08010000019ca8d72d00003f9bdfe0fc407760002a01",
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "count-beyond-data",
+      "frameCheck": false,
+      "input": "000000000000002d08030000019ca8d72d00003f9bdfe0fc407760002a010f09002d000402ef01f0010142313801100001e240000300009e2d",
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "oversize-length",
+      "mode": "frame",
+      "input": "0000000000010000080100000000",
+      "expect": {
+        "error": "toolarge"
+      }
+    },
+    {
+      "name": "oversize-login",
+      "mode": "frame",
+      "input": "7fff3335363330373034323434",
+      "expect": {
+        "error": "toolarge"
+      }
+    },
+    {
+      "name": "negative-length",
+      "mode": "frame",
+      "input": "00000000ff000000080100000000",
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "bad-crc-verified",
+      "session": {
+        "options": {
+          "verifyCrc": "true"
+        }
+      },
+      "input": "000000000000002d08010000019ca8d72d00003f9bdfe0fc407760002a010f09002d000402ef01f0010142313801100001e240000100003c75",
+      "expect": {
+        "error": "checksum"
+      }
+    },
+    {
+      "name": "good-crc-verified",
+      "input": "000000000000002d08010000019ca8d72d00003f9bdfe0fc407760002a010f09002d000402ef01f0010142313801100001e240000100003c2f",
+      "expect": {
+        "positions": [
+          {
+            "fixTime": "2026-03-01T10:00:00Z",
+            "valid": true,
+            "latitude": -6.2884,
+            "longitude": 106.718,
+            "altitude": 42,
+            "course": 271,
+            "speedKnots": 24.298065,
+            "attributes": {
+              "ignition": true,
+              "motion": true,
+              "power": 12.6,
+              "odometer": 123456,
+              "sat": 9,
+              "priority": 0,
+              "event": 0
+            },
+            "attributeTypes": {
+              "ignition": "boolean",
+              "power": "double",
+              "odometer": "long",
+              "sat": "integer"
+            }
+          }
+        ],
+        "responses": [
+          "00000001"
+        ]
+      }
+    },
+    {
+      "name": "codec12-text-response",
+      "input": "00000000000000210c010600000019444f5554313a312054696d656f75743a494e46494e49545920010000c450",
+      "expect": {
+        "positions": [
+          {
+            "checks": "none",
+            "outdated": true,
+            "attributes": {
+              "type": 6,
+              "result": "DOUT1:1 Timeout:INFINITY"
+            },
+            "attributeTypes": {
+              "type": "integer"
+            }
+          }
+        ],
+        "commandResults": [
+          {
+            "result": "DOUT1:1 Timeout:INFINITY",
+            "uniqueId": "356307042441013"
+          }
+        ],
+        "responses": [],
+        "ackPolicy": "none"
+      }
+    },
+    {
+      "name": "codec12-binary-response",
+      "input": "000000000000000b0c0106000000030102fe010000a920",
+      "expect": {
+        "positions": [
+          {
+            "checks": "none",
+            "attributes": {
+              "result": "0102fe"
+            }
+          }
+        ],
+        "commandResults": [
+          {
+            "result": "0102fe"
+          }
+        ]
+      }
+    },
+    {
+      "name": "codec13-driver",
+      "input": "00000000000000230d01050000001b69a40e204754534c7c317c327c337c343431303030313233347c35010000b7d9",
+      "expect": {
+        "positions": [
+          {
+            "checks": "none",
+            "outdated": true,
+            "deviceTime": "2026-03-01T10:00:00Z",
+            "attributes": {
+              "driverUniqueId": "4410001234"
+            }
+          }
+        ],
+        "responses": []
+      }
+    },
+    {
+      "name": "encode-custom-text",
+      "mode": "encode",
+      "command": {
+        "type": "custom",
+        "attributes": {
+          "data": "getinfo"
+        }
+      },
+      "expect": {
+        "output": "000000000000000f0c010500000007676574696e666f0100004312"
+      }
+    },
+    {
+      "name": "encode-engine-stop",
+      "mode": "encode",
+      "command": {
+        "type": "engineStop"
+      },
+      "expect": {
+        "output": "00000000000000130c01050000000b7365746469676f7574203101000087a2"
+      }
+    },
+    {
+      "name": "encode-unsupported",
+      "mode": "encode",
+      "command": {
+        "type": "rebootDevice"
+      },
+      "expect": {
+        "error": "unsupported"
+      }
+    }
+  ]
+}

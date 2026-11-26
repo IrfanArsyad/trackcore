@@ -1,0 +1,149 @@
+{
+  "protocol": "ruptela",
+  "description": "Command encoding (RuptelaProtocolEncoder)",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "derived",
+    "notes": "Expected bytes computed from RuptelaProtocolEncoder.encodeContent (length, 100+type, content, CRC-16/KERMIT BE); custom vectors equal upstream RuptelaProtocolEncoderTest"
+  },
+  "session": {
+    "uniqueId": "123456789012345"
+  },
+  "frameCheck": false,
+  "steps": [
+    {
+      "name": "engine_stop",
+      "command": {
+        "type": "engineStop",
+        "attributes": {}
+      },
+      "expect": {
+        "output": "00146c7061737320696d6d6f62696c697a6572203130bc22"
+      }
+    },
+    {
+      "name": "engine_resume",
+      "command": {
+        "type": "engineResume",
+        "attributes": {}
+      },
+      "expect": {
+        "output": "00106c70617373207265736574696d6d6f62ee1f"
+      }
+    },
+    {
+      "name": "request_photo",
+      "command": {
+        "type": "requestPhoto",
+        "attributes": {}
+      },
+      "expect": {
+        "output": "000b890100000000007fffffff89f0"
+      }
+    },
+    {
+      "name": "configuration",
+      "command": {
+        "type": "configuration",
+        "attributes": {
+          "data": "#cfg_start@"
+        }
+      },
+      "expect": {
+        "output": "000e66236366675f7374617274400d0a0947"
+      }
+    },
+    {
+      "name": "get_version",
+      "command": {
+        "type": "getVersion",
+        "attributes": {}
+      },
+      "expect": {
+        "output": "00016717b9"
+      }
+    },
+    {
+      "name": "firmware_update",
+      "command": {
+        "type": "firmwareUpdate",
+        "attributes": {}
+      },
+      "expect": {
+        "output": "000c687c46555f535452542a0d0ab66b"
+      }
+    },
+    {
+      "name": "output_control",
+      "command": {
+        "type": "outputControl",
+        "attributes": {
+          "index": 2,
+          "data": "1"
+        }
+      },
+      "expect": {
+        "output": "00097500000002000000019bd7"
+      }
+    },
+    {
+      "name": "set_connection",
+      "command": {
+        "type": "setConnection",
+        "attributes": {
+          "server": "10.0.0.1",
+          "port": 5046
+        }
+      },
+      "expect": {
+        "output": "00126931302e302e302e312c353034362c544350b314"
+      }
+    },
+    {
+      "name": "set_odometer",
+      "command": {
+        "type": "setOdometer",
+        "attributes": {
+          "data": 123456
+        }
+      },
+      "expect": {
+        "output": "00056a0001e2402fea"
+      }
+    },
+    {
+      "name": "custom_text",
+      "command": {
+        "type": "custom",
+        "attributes": {
+          "data": " Setio 2,1"
+        }
+      },
+      "expect": {
+        "output": "000b6c20536574696f20322c31eb3e"
+      }
+    },
+    {
+      "name": "custom_hex",
+      "command": {
+        "type": "custom",
+        "attributes": {
+          "data": "000b890100000000007fffffff89f0"
+        }
+      },
+      "expect": {
+        "output": "000b890100000000007fffffff89f0"
+      }
+    },
+    {
+      "name": "unsupported",
+      "command": {
+        "type": "rebootDevice",
+        "attributes": {}
+      },
+      "expect": {
+        "error": "unsupported"
+      }
+    }
+  ]
+}

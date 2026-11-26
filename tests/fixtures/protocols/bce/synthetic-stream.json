@@ -1,0 +1,53 @@
+{
+  "protocol": "bce",
+  "transport": "tcp",
+  "description": "Handshake, fragmentation and coalescing through Frame like the gateway",
+  "provenance": {
+    "kind": "synthetic",
+    "notes": "TrackCore-authored BCE cases built from upstream BceFrameDecoder/BceProtocolDecoder logic (tools: /home/fanz/.cache/tc/bce_syn.py)"
+  },
+  "session": {},
+  "steps": [
+    {
+      "name": "handshake_fragmented",
+      "mode": "stream",
+      "chunks": [
+        "234243",
+        "45230d0a18ed450cf3140300c800",
+        "a53a62972f7bde03c0ffffc0814000e03e354135e34b42121c55fb0000000000d18c060103025d19ab00540000000000000000000000000000000000000000000000000000000000000000000000000000000000000017b5c400000000000000010104080162a72f7bde03c0ffffc0814000ef3e8e4431e34b42061c54fc0000000000d18c060103025d19ab",
+        "00540000000000000000000000000000000000000000000000000000000000000000000000000000000000000017b5c40000000000000001010000005318ed450cf31403000200a5070e"
+      ],
+      "expect": {
+        "identify": "867459045649688",
+        "frames": [
+          "18ed450cf3140300c800a53a62972f7bde03c0ffffc0814000e03e354135e34b42121c55fb0000000000d18c060103025d19ab00540000000000000000000000000000000000000000000000000000000000000000000000000000000000000017b5c400000000000000010104080162a72f7bde03c0ffffc0814000ef3e8e4431e34b42061c54fc0000000000d18c060103025d19ab00540000000000000000000000000000000000000000000000000000000000000000000000000000000000000017b5c400000000000000010100000053",
+          "18ed450cf31403000200a5070e"
+        ],
+        "remainder": "",
+        "responses": [
+          "18ed450cf31403000200193ab5",
+          "18ed450cf31403000200190782"
+        ],
+        "positions": [
+          {
+            "checks": "attributes",
+            "valid": true
+          },
+          {
+            "checks": "attributes",
+            "outdated": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "late_handshake_not_skipped",
+      "mode": "frame",
+      "input": "23424345230d0a",
+      "expect": {
+        "frames": [],
+        "remainder": "23424345230d0a"
+      }
+    }
+  ]
+}

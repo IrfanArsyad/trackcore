@@ -1,0 +1,26 @@
+{
+  "protocol": "flexapi",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "derived",
+    "source": "src/test/java/org/traccar/protocol/FlexApiProtocolDecoderTest.java",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0",
+    "notes": "values of upstream vectors decoded per FlexApiProtocolDecoder (getInt truncation, radio type, io keys); CRLF framed stream"
+  },
+  "session": {},
+  "steps": [
+    {"name": "cellular", "mode": "stream",
+     "text": "${\"topic\":\"v1/VF3102021111601/cellular1/info\",\"payload\":{\"modem1.ts\":1637225330,\"modem1.imei\":\"863674047324999\",\"modem1.imsi\":\"460111150414721\",\"modem1.iccid\":\"89860319482086580401\",\"modem1.operator\":\"46011\",\"modem1.network\":3,\"modem1.lac\":\"EA00\",\"modem1.cell_id\":\"E779B81\",\"modem1.rssi\":25}}xx\r\n",
+     "expect": {"identify": "VF3102021111601", "positions": [{"checks": "attributes", "outdated": true, "deviceTime": "2021-11-18T08:48:50Z",
+       "attributes": {"imei": "863674047324999", "imsi": "460111150414721", "iccid": "89860319482086580401"},
+       "network": {"cells": [{"mcc": 460, "mnc": 11, "lac": 59904, "cid": 242719617, "signal": -25}]}}], "remainder": ""}},
+    {"name": "obd-truncation", "text": "${\"topic\":\"v1/VF3102029000003/obd/info\",\"payload\":{\"obd.ts\":1639037377,\"obd.speed\":211,\"obd.rpm\":14531.250000}}xx",
+     "expect": {"positions": [{"checks": "attributes", "attributes": {"obdSpeed": 211.0, "rpm": 14531}, "attributeTypes": {"obdSpeed": "double", "rpm": "integer"}}]}},
+    {"name": "io", "text": "${\"topic\":\"v1/VF3102021111601/io/info\",\"payload\":{\"io.ts\":1637227722,\"io.AI1\":3.5,\"io.DI1\":1,\"io.DI1_pullup\":1,\"io.DO2\":0,\"io.IGT\":1}}xx",
+     "expect": {"positions": [{"checks": "attributes", "attributes": {"adc1": 3.5, "in1": true, "out2": false, "ignition": true, "in1_pullup": null}}]}},
+    {"name": "unknown-topic", "text": "${\"topic\":\"v1/VF3102021111601/other/info\",\"payload\":{}}xx", "expect": {}},
+    {"name": "bad-topic", "text": "${\"topic\":\"v1\",\"payload\":{}}xx", "expect": {"error": "invalid"}}
+  ]
+}

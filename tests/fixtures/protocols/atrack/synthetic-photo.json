@@ -1,0 +1,58 @@
+{
+  "protocol": "atrack",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "synthetic",
+    "notes": "TrackCore-authored @R photo transfer in two chunks (decodePhoto): each chunk is ACKed, the last one yields an outdated position with the image attribute and one Result.Media; an oversize transfer beyond option mediaBufferSize is dropped but still ACKed."
+  },
+  "session": {},
+  "frameCheck": true,
+  "steps": [
+    {
+      "name": "chunk0",
+      "input": "40520000002a000700014104d8f19682525ecd5d00020018ffd8ffe04141414141414141414141414141414141414141",
+      "expect": {
+        "identify": "352964052096642",
+        "responses": [
+          "fe0200014104d8f196820007"
+        ],
+        "mediaCount": 0
+      }
+    },
+    {
+      "name": "chunk1",
+      "input": "405200000028000700014104d8f19682525ecd5d010200164242424242424242424242424242424242424242ffd9",
+      "expect": {
+        "positions": [
+          {
+            "checks": "attributes",
+            "outdated": true,
+            "deviceTime": "2013-10-16T17:31:09Z",
+            "attributes": {
+              "image": "352964052096642.jpg"
+            }
+          }
+        ],
+        "responses": [
+          "fe0200014104d8f196820007"
+        ],
+        "mediaCount": 1
+      }
+    },
+    {
+      "name": "oversize_dropped",
+      "session": {
+        "options": {
+          "mediaBufferSize": "10"
+        }
+      },
+      "input": "40520000002a000700014104d8f19682525ecd5d00020018ffd8ffe04141414141414141414141414141414141414141",
+      "expect": {
+        "responses": [
+          "fe0200014104d8f196820007"
+        ],
+        "mediaCount": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "protocol": "jt600",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "derived",
+    "source": "src/main/java/org/traccar/protocol/Jt600ProtocolDecoder.java",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0",
+    "notes": "responses written by Jt600ProtocolDecoder when a channel exists (upstream tests pass a null channel); vectors from Jt600ProtocolDecoderTest"
+  },
+  "session": {},
+  "steps": [
+    {"name": "binary-confirm", "input": "2480433966040111002718031919195822424550114158888e15a40000f124080000000000f00f110a24991900000df0c7",
+     "expect": {"identify": "8043396604", "responseTexts": ["(P35)"], "ackPolicy": "afterCommit", "positions": [{"checks": "attributes",
+       "fixTime": "2019-03-18T19:19:58Z", "valid": false, "latitude": 22.707583333333332, "longitude": 114.26481333333334, "speedKnots": 15, "course": 328,
+       "attributes": {"odometer": 61732000, "sat": 8, "blocked": true, "status": 240, "batteryLevel": 15, "alarm": "vibration"},
+       "attributeTypes": {"odometer": "long"}}]}},
+    {"name": "u01-ack", "text": "(3301210003,U01,040812,185302,T,22.564025,N,113.242329,E,5.21,152,9,32%,00000000000011,10133,5173,22,100,1)",
+     "expect": {"identify": "3301210003", "responseTexts": ["(S39)"], "positions": [{"fixTime": "2012-08-04T18:53:02Z", "valid": true,
+       "latitude": 22.564025, "longitude": 113.242329, "speed": 2.329078, "tolerance": 0.0001, "course": 152,
+       "attributes": {"sat": 9, "batteryLevel": 32, "status": 3, "odometer": 100000, "index": 1},
+       "network": {"cells": [{"lac": 5173, "cid": 10133, "signal": -22}]}}]}},
+    {"name": "u06-ack", "text": "(3301210003,U06,1,040812,185302,T,22.564025,N,113.242329,E,5,152,9,32%,0000000000011,10133,5173,22,100,1,300,100,10)",
+     "expect": {"responseTexts": ["(S20)"], "positions": [{}]}},
+    {"name": "p45-ack", "text": "(2050018634,P45,051124,204046,9.861502,N,83.950336,W,A,1,0,1,1,0012260888,0,0,0)",
+     "expect": {"responseTexts": ["(P69,0,0)"], "positions": [{"fixTime": "2024-11-05T20:40:46Z", "longitude": -83.950336,
+       "attributes": {"eventSource": 1, "driverUniqueId": "0012260888"}}]}},
+    {"name": "u04-no-match", "text": "(3301210003,U04)", "expect": {}}
+  ]
+}

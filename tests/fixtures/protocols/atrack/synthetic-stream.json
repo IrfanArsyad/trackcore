@@ -1,0 +1,89 @@
+{
+  "protocol": "atrack",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "synthetic",
+    "notes": "TrackCore-authored framing cases (AtrackFrameDecoder): fragmented/coalesced binary, keep-alive and ASCII frames, leading CRLF resynchronisation, oversize binary length, non-numeric ASCII length, CRLF-terminated replies."
+  },
+  "session": {},
+  "steps": [
+    {
+      "name": "fragmented",
+      "mode": "stream",
+      "chunks": [
+        "40501e5800",
+        "3301e000014104d8f19682525ecd5d525ee344525ee35effc8",
+        "8815026ab4d70000020000104403de01000b0000000007d007d000fe0200",
+        "014104d8f19682000140502c373542332c3132302c373937",
+        "37392c3335383930313034383039313535342c32303138303431323134323531342c32303138303431323134323531342c32303138303431333030303635352c31363432333338392c34383137383730302c3130382c322c362e352c392c302c302c302c302c302c323030302c323030302c1a0d0a"
+      ],
+      "expect": {
+        "positions": [
+          {},
+          {}
+        ],
+        "responses": [
+          "fe0200014104d8f1968201e0",
+          "fe0200014104d8f196820001",
+          "fe02000000000000007837a3"
+        ],
+        "remainder": ""
+      }
+    },
+    {
+      "name": "leading_crlf",
+      "mode": "frame",
+      "input": "0d0a244f4b0d0a",
+      "expect": {
+        "frames": [
+          "244f4b0d0a"
+        ],
+        "remainder": ""
+      }
+    },
+    {
+      "name": "oversize_binary",
+      "mode": "frame",
+      "input": "4050000080000000",
+      "expect": {
+        "error": "toolarge"
+      }
+    },
+    {
+      "name": "oversize_text",
+      "mode": "frame",
+      "input": "40502c313233342c39393939392c",
+      "expect": {
+        "error": "toolarge"
+      }
+    },
+    {
+      "name": "bad_text_length",
+      "mode": "frame",
+      "input": "40502c313233342c4142432c",
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "partial_keepalive",
+      "mode": "frame",
+      "input": "fe0200014104d8f19682",
+      "expect": {
+        "frames": [],
+        "remainder": "fe0200014104d8f19682"
+      }
+    },
+    {
+      "name": "error_reply",
+      "mode": "frame",
+      "input": "244552524f523d3130310d0a",
+      "expect": {
+        "frames": [
+          "244552524f523d3130310d0a"
+        ],
+        "remainder": ""
+      }
+    }
+  ]
+}

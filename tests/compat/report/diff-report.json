@@ -1,0 +1,2805 @@
+{
+  "counts": {
+    "accepted": 50
+  },
+  "differences": [
+    {
+      "endpoint": "GET /api/server",
+      "path": ".attributes.distanceUnit",
+      "reference": "\u003cabsent\u003e",
+      "trackcore": "km",
+      "class": "accepted",
+      "reason": "server-wide UI defaults (admin settings ui.*) are exposed as upstream server attributes; upstream has none configured"
+    },
+    {
+      "endpoint": "GET /api/server",
+      "path": ".attributes.language",
+      "reference": "\u003cabsent\u003e",
+      "trackcore": "en",
+      "class": "accepted",
+      "reason": "server-wide UI defaults (admin settings ui.*) are exposed as upstream server attributes; upstream has none configured"
+    },
+    {
+      "endpoint": "GET /api/server",
+      "path": ".attributes.speedUnit",
+      "reference": "\u003cabsent\u003e",
+      "trackcore": "kmh",
+      "class": "accepted",
+      "reason": "server-wide UI defaults (admin settings ui.*) are exposed as upstream server attributes; upstream has none configured"
+    },
+    {
+      "endpoint": "GET /api/server",
+      "path": ".attributes.timezone",
+      "reference": "\u003cabsent\u003e",
+      "trackcore": "UTC",
+      "class": "accepted",
+      "reason": "server-wide UI defaults (admin settings ui.*) are exposed as upstream server attributes; upstream has none configured"
+    },
+    {
+      "endpoint": "GET /api/server",
+      "path": ".attributes.trackcoreVersion",
+      "reference": "\u003cabsent\u003e",
+      "trackcore": "\u003cvolatile\u003e",
+      "class": "accepted",
+      "reason": "TrackCore reports its build version in server.attributes.trackcoreVersion (version stays 6.17.0)"
+    },
+    {
+      "endpoint": "GET /api/server",
+      "path": ".attributes.volumeUnit",
+      "reference": "\u003cabsent\u003e",
+      "trackcore": "ltr",
+      "class": "accepted",
+      "reason": "server-wide UI defaults (admin settings ui.*) are exposed as upstream server attributes; upstream has none configured"
+    },
+    {
+      "endpoint": "GET /api/server",
+      "path": ".coordinateFormat",
+      "reference": null,
+      "trackcore": "dd",
+      "class": "accepted",
+      "reason": "server defaults come from TrackCore configuration (map.* defaults, ui.coordinateFormat, geocoder disabled in tests)"
+    },
+    {
+      "endpoint": "GET /api/server",
+      "path": ".latitude",
+      "reference": 0,
+      "trackcore": -6.2,
+      "class": "accepted",
+      "reason": "server defaults come from TrackCore configuration (map.* defaults, ui.coordinateFormat, geocoder disabled in tests)"
+    },
+    {
+      "endpoint": "GET /api/server",
+      "path": ".longitude",
+      "reference": 0,
+      "trackcore": 106.8167,
+      "class": "accepted",
+      "reason": "server defaults come from TrackCore configuration (map.* defaults, ui.coordinateFormat, geocoder disabled in tests)"
+    },
+    {
+      "endpoint": "GET /api/server",
+      "path": ".mapUrl",
+      "reference": null,
+      "trackcore": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+      "class": "accepted",
+      "reason": "server defaults come from TrackCore configuration (map.* defaults, ui.coordinateFormat, geocoder disabled in tests)"
+    },
+    {
+      "endpoint": "GET /api/server",
+      "path": ".zoom",
+      "reference": 0,
+      "trackcore": 11,
+      "class": "accepted",
+      "reason": "server defaults come from TrackCore configuration (map.* defaults, ui.coordinateFormat, geocoder disabled in tests)"
+    },
+    {
+      "endpoint": "POST /api/devices",
+      "path": ".status",
+      "reference": "offline",
+      "trackcore": "unknown",
+      "class": "accepted",
+      "reason": "never-connected device: TrackCore status 'unknown' (devices module), upstream 'offline'"
+    },
+    {
+      "endpoint": "GET /api/positions",
+      "path": "[1].attributes.distance",
+      "reference": 666.26301,
+      "trackcore": 666.26,
+      "class": "accepted",
+      "reason": "TrackCore stores distances with centimetre precision (differences \u003c 0.01 m)"
+    },
+    {
+      "endpoint": "GET /api/positions",
+      "path": "[1].attributes.totalDistance",
+      "reference": 666.26301,
+      "trackcore": 666.26,
+      "class": "accepted",
+      "reason": "TrackCore stores distances with centimetre precision (differences \u003c 0.01 m)"
+    },
+    {
+      "endpoint": "GET /api/positions",
+      "path": "[2].attributes.distance",
+      "reference": 652.95725,
+      "trackcore": 652.96,
+      "class": "accepted",
+      "reason": "TrackCore stores distances with centimetre precision (differences \u003c 0.01 m)"
+    },
+    {
+      "endpoint": "GET /api/positions",
+      "path": "[2].attributes.totalDistance",
+      "reference": 1319.22026,
+      "trackcore": 1319.22,
+      "class": "accepted",
+      "reason": "TrackCore stores distances with centimetre precision (differences \u003c 0.01 m)"
+    },
+    {
+      "endpoint": "GET /api/positions",
+      "path": "[3].attributes.distance",
+      "reference": 13.32586,
+      "trackcore": 13.33,
+      "class": "accepted",
+      "reason": "TrackCore stores distances with centimetre precision (differences \u003c 0.01 m)"
+    },
+    {
+      "endpoint": "GET /api/positions",
+      "path": "[3].attributes.totalDistance",
+      "reference": 1332.54612,
+      "trackcore": 1332.55,
+      "class": "accepted",
+      "reason": "TrackCore stores distances with centimetre precision (differences \u003c 0.01 m)"
+    },
+    {
+      "endpoint": "GET /api/positions",
+      "path": "[4].attributes.distance",
+      "reference": 666.30322,
+      "trackcore": 666.3,
+      "class": "accepted",
+      "reason": "TrackCore stores distances with centimetre precision (differences \u003c 0.01 m)"
+    },
+    {
+      "endpoint": "GET /api/positions",
+      "path": "[4].attributes.totalDistance",
+      "reference": 1998.84933,
+      "trackcore": 1998.85,
+      "class": "accepted",
+      "reason": "TrackCore stores distances with centimetre precision (differences \u003c 0.01 m)"
+    },
+    {
+      "endpoint": "GET /api/positions",
+      "path": "[5].attributes.distance",
+      "reference": 666.32332,
+      "trackcore": 666.32,
+      "class": "accepted",
+      "reason": "TrackCore stores distances with centimetre precision (differences \u003c 0.01 m)"
+    },
+    {
+      "endpoint": "GET /api/positions",
+      "path": "[5].attributes.totalDistance",
+      "reference": 2665.17265,
+      "trackcore": 2665.17,
+      "class": "accepted",
+      "reason": "TrackCore stores distances with centimetre precision (differences \u003c 0.01 m)"
+    },
+    {
+      "endpoint": "GET /api/positions",
+      "path": "[6].attributes.distance",
+      "reference": 666.34342,
+      "trackcore": 666.34,
+      "class": "accepted",
+      "reason": "TrackCore stores distances with centimetre precision (differences \u003c 0.01 m)"
+    },
+    {
+      "endpoint": "GET /api/positions",
+      "path": "[6].attributes.totalDistance",
+      "reference": 3331.51608,
+      "trackcore": 3331.51,
+      "class": "accepted",
+      "reason": "TrackCore stores distances with centimetre precision (differences \u003c 0.01 m)"
+    },
+    {
+      "endpoint": "GET /api/positions",
+      "path": "[7].attributes.distance",
+      "reference": 666.36353,
+      "trackcore": 666.36,
+      "class": "accepted",
+      "reason": "TrackCore stores distances with centimetre precision (differences \u003c 0.01 m)"
+    },
+    {
+      "endpoint": "GET /api/positions",
+      "path": "[7].attributes.totalDistance",
+      "reference": 3997.87961,
+      "trackcore": 3997.87,
+      "class": "accepted",
+      "reason": "TrackCore stores distances with centimetre precision (differences \u003c 0.01 m)"
+    },
+    {
+      "endpoint": "GET /api/positions",
+      "path": "[8].attributes.totalDistance",
+      "reference": 3997.87961,
+      "trackcore": 3997.87,
+      "class": "accepted",
+      "reason": "TrackCore stores distances with centimetre precision (differences \u003c 0.01 m)"
+    },
+    {
+      "endpoint": "GET /api/notifications/types",
+      "path": ".extraInTrackCore",
+      "reference": "",
+      "trackcore": "custom, geofenceDwell, textMessage",
+      "class": "accepted",
+      "reason": "TrackCore adds event types (geofenceDwell, textMessage, custom)"
+    },
+    {
+      "endpoint": "GET /api/notifications/notificators",
+      "path": ".extraInTrackCore",
+      "reference": "",
+      "trackcore": "firebase, push, pushover, sms, telegram, traccar, webhook, whatsapp",
+      "class": "accepted",
+      "reason": "channels depend on configuration (TrackCore test stack configures SMTP and offers web/push/webhook/telegram/sms…)"
+    },
+    {
+      "endpoint": "GET /api/reports/route",
+      "path": "[1].attributes.distance",
+      "reference": 666.26301,
+      "trackcore": 666.26,
+      "class": "accepted",
+      "reason": "TrackCore stores distances with centimetre precision (differences \u003c 0.01 m)"
+    },
+    {
+      "endpoint": "GET /api/reports/route",
+      "path": "[1].attributes.totalDistance",
+      "reference": 666.26301,
+      "trackcore": 666.26,
+      "class": "accepted",
+      "reason": "TrackCore stores distances with centimetre precision (differences \u003c 0.01 m)"
+    },
+    {
+      "endpoint": "GET /api/reports/route",
+      "path": "[2].attributes.distance",
+      "reference": 652.95725,
+      "trackcore": 652.96,
+      "class": "accepted",
+      "reason": "TrackCore stores distances with centimetre precision (differences \u003c 0.01 m)"
+    },
+    {
+      "endpoint": "GET /api/reports/route",
+      "path": "[2].attributes.totalDistance",
+      "reference": 1319.22026,
+      "trackcore": 1319.22,
+      "class": "accepted",
+      "reason": "TrackCore stores distances with centimetre precision (differences \u003c 0.01 m)"
+    },
+    {
+      "endpoint": "GET /api/reports/route",
+      "path": "[3].attributes.distance",
+      "reference": 13.32586,
+      "trackcore": 13.33,
+      "class": "accepted",
+      "reason": "TrackCore stores distances with centimetre precision (differences \u003c 0.01 m)"
+    },
+    {
+      "endpoint": "GET /api/reports/route",
+      "path": "[3].attributes.totalDistance",
+      "reference": 1332.54612,
+      "trackcore": 1332.55,
+      "class": "accepted",
+      "reason": "TrackCore stores distances with centimetre precision (differences \u003c 0.01 m)"
+    },
+    {
+      "endpoint": "GET /api/reports/route",
+      "path": "[4].attributes.distance",
+      "reference": 666.30322,
+      "trackcore": 666.3,
+      "class": "accepted",
+      "reason": "TrackCore stores distances with centimetre precision (differences \u003c 0.01 m)"
+    },
+    {
+      "endpoint": "GET /api/reports/route",
+      "path": "[4].attributes.totalDistance",
+      "reference": 1998.84933,
+      "trackcore": 1998.85,
+      "class": "accepted",
+      "reason": "TrackCore stores distances with centimetre precision (differences \u003c 0.01 m)"
+    },
+    {
+      "endpoint": "GET /api/reports/route",
+      "path": "[5].attributes.distance",
+      "reference": 666.32332,
+      "trackcore": 666.32,
+      "class": "accepted",
+      "reason": "TrackCore stores distances with centimetre precision (differences \u003c 0.01 m)"
+    },
+    {
+      "endpoint": "GET /api/reports/route",
+      "path": "[5].attributes.totalDistance",
+      "reference": 2665.17265,
+      "trackcore": 2665.17,
+      "class": "accepted",
+      "reason": "TrackCore stores distances with centimetre precision (differences \u003c 0.01 m)"
+    },
+    {
+      "endpoint": "GET /api/reports/route",
+      "path": "[6].attributes.distance",
+      "reference": 666.34342,
+      "trackcore": 666.34,
+      "class": "accepted",
+      "reason": "TrackCore stores distances with centimetre precision (differences \u003c 0.01 m)"
+    },
+    {
+      "endpoint": "GET /api/reports/route",
+      "path": "[6].attributes.totalDistance",
+      "reference": 3331.51608,
+      "trackcore": 3331.51,
+      "class": "accepted",
+      "reason": "TrackCore stores distances with centimetre precision (differences \u003c 0.01 m)"
+    },
+    {
+      "endpoint": "GET /api/reports/route",
+      "path": "[7].attributes.distance",
+      "reference": 666.36353,
+      "trackcore": 666.36,
+      "class": "accepted",
+      "reason": "TrackCore stores distances with centimetre precision (differences \u003c 0.01 m)"
+    },
+    {
+      "endpoint": "GET /api/reports/route",
+      "path": "[7].attributes.totalDistance",
+      "reference": 3997.87961,
+      "trackcore": 3997.87,
+      "class": "accepted",
+      "reason": "TrackCore stores distances with centimetre precision (differences \u003c 0.01 m)"
+    },
+    {
+      "endpoint": "GET /api/reports/route",
+      "path": "[8].attributes.totalDistance",
+      "reference": 3997.87961,
+      "trackcore": 3997.87,
+      "class": "accepted",
+      "reason": "TrackCore stores distances with centimetre precision (differences \u003c 0.01 m)"
+    },
+    {
+      "endpoint": "GET /api/reports/summary",
+      "path": "[0].distance",
+      "reference": 3997.87961,
+      "trackcore": 3997.87,
+      "class": "accepted",
+      "reason": "centimetre precision of TrackCore distances"
+    },
+    {
+      "endpoint": "GET /api/reports/summary",
+      "path": "[0].endOdometer",
+      "reference": 3997.87961,
+      "trackcore": 3997.87,
+      "class": "accepted",
+      "reason": "centimetre precision of TrackCore distances"
+    },
+    {
+      "endpoint": "GET /api/reports/trips",
+      "path": "[0].averageSpeed",
+      "reference": 16.19008,
+      "trackcore": 16.19004,
+      "class": "accepted",
+      "reason": "centimetre precision of TrackCore distances: averageSpeed = distance / duration (e.g. 3997.87961 m vs 3997.87 m over 480 s → 16.19008 vs 16.19004 kn)"
+    },
+    {
+      "endpoint": "GET /api/reports/trips",
+      "path": "[0].distance",
+      "reference": 3997.87961,
+      "trackcore": 3997.87,
+      "class": "accepted",
+      "reason": "centimetre precision of TrackCore distances"
+    },
+    {
+      "endpoint": "GET /api/reports/trips",
+      "path": "[0].endOdometer",
+      "reference": 3997.87961,
+      "trackcore": 3997.87,
+      "class": "accepted",
+      "reason": "centimetre precision of TrackCore distances"
+    },
+    {
+      "endpoint": "GET /api/devices/{unknown}",
+      "path": "",
+      "reference": {
+        "message": "Not Found",
+        "status": "404",
+        "url": "http://127.0.0.1:18082/api/devices/987654"
+      },
+      "trackcore": null,
+      "class": "accepted",
+      "reason": "both 404; upstream body is the Jetty error page, TrackCore sends an empty body"
+    }
+  ],
+  "exchanges": 30,
+  "generatedAt": "2026-11-26T15:57:46Z",
+  "reference": "traccar/traccar:6.17.0 at http://127.0.0.1:18082",
+  "results": [
+    {
+      "endpoint": "POST /api/session",
+      "reference": {
+        "status": 200,
+        "body": {
+          "administrator": true,
+          "attributes": {},
+          "coordinateFormat": null,
+          "deviceLimit": -1,
+          "deviceReadonly": false,
+          "disableReports": false,
+          "disabled": false,
+          "email": "admin@example.com",
+          "expirationTime": null,
+          "fixedEmail": false,
+          "id": 1,
+          "latitude": 0.0,
+          "limitCommands": false,
+          "login": null,
+          "longitude": 0.0,
+          "map": null,
+          "name": "admin",
+          "password": null,
+          "phone": null,
+          "poiLayer": null,
+          "readonly": false,
+          "temporary": false,
+          "totpKey": null,
+          "userLimit": 0,
+          "zoom": 0
+        }
+      },
+      "trackcore": {
+        "status": 200,
+        "body": {
+          "administrator": true,
+          "attributes": {},
+          "coordinateFormat": null,
+          "deviceLimit": -1,
+          "deviceReadonly": false,
+          "disableReports": false,
+          "disabled": false,
+          "email": "admin@example.test",
+          "expirationTime": null,
+          "fixedEmail": false,
+          "id": 1,
+          "latitude": 0,
+          "limitCommands": false,
+          "login": null,
+          "longitude": 0,
+          "map": null,
+          "name": "Admin",
+          "password": null,
+          "phone": null,
+          "poiLayer": null,
+          "readonly": false,
+          "temporary": false,
+          "totpKey": null,
+          "userLimit": -1,
+          "zoom": 0
+        }
+      }
+    },
+    {
+      "endpoint": "GET /api/server",
+      "reference": {
+        "status": 200,
+        "body": {
+          "announcement": null,
+          "attributes": {},
+          "bingKey": null,
+          "coordinateFormat": null,
+          "deviceReadonly": false,
+          "disableReports": false,
+          "emailEnabled": false,
+          "fixedEmail": false,
+          "forceSettings": false,
+          "geocoderEnabled": false,
+          "id": 1,
+          "latitude": 0.0,
+          "limitCommands": false,
+          "longitude": 0.0,
+          "map": null,
+          "mapUrl": null,
+          "newServer": false,
+          "openIdEnabled": false,
+          "openIdForce": false,
+          "overlayUrl": null,
+          "poiLayer": null,
+          "readonly": false,
+          "registration": false,
+          "storageSpace": [
+            994158600192,
+            1081101176832,
+            994158600192,
+            1081101176832,
+            994158600192,
+            1081101176832,
+            994158600192,
+            1081101176832,
+            994158600192,
+            1081101176832
+          ],
+          "textEnabled": false,
+          "version": "6.17.0",
+          "zoom": 0
+        }
+      },
+      "trackcore": {
+        "status": 200,
+        "body": {
+          "announcement": null,
+          "attributes": {
+            "distanceUnit": "km",
+            "language": "en",
+            "speedUnit": "kmh",
+            "timezone": "UTC",
+            "trackcoreVersion": "compat-test",
+            "volumeUnit": "ltr"
+          },
+          "bingKey": null,
+          "coordinateFormat": "dd",
+          "deviceReadonly": false,
+          "disableReports": false,
+          "emailEnabled": false,
+          "fixedEmail": false,
+          "forceSettings": false,
+          "geocoderEnabled": false,
+          "id": 1,
+          "latitude": -6.2,
+          "limitCommands": false,
+          "longitude": 106.8167,
+          "map": null,
+          "mapUrl": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+          "newServer": false,
+          "openIdEnabled": false,
+          "openIdForce": false,
+          "overlayUrl": null,
+          "poiLayer": null,
+          "readonly": false,
+          "registration": false,
+          "storageSpace": null,
+          "textEnabled": false,
+          "version": "6.17.0",
+          "zoom": 11
+        }
+      }
+    },
+    {
+      "endpoint": "POST /api/groups",
+      "reference": {
+        "status": 200,
+        "body": {
+          "attributes": {},
+          "groupId": 0,
+          "id": 9,
+          "name": "Diff group"
+        }
+      },
+      "trackcore": {
+        "status": 200,
+        "body": {
+          "attributes": {},
+          "groupId": 0,
+          "id": 1,
+          "name": "Diff group"
+        }
+      }
+    },
+    {
+      "endpoint": "POST /api/devices",
+      "reference": {
+        "status": 200,
+        "body": {
+          "attributes": {
+            "speedLimit": 30
+          },
+          "calendarId": 0,
+          "category": "car",
+          "contact": null,
+          "disabled": false,
+          "expirationTime": null,
+          "groupId": 9,
+          "id": 9,
+          "lastUpdate": null,
+          "model": null,
+          "name": "Diff device",
+          "phone": null,
+          "positionId": 0,
+          "status": "offline",
+          "uniqueId": "diff-243158644"
+        }
+      },
+      "trackcore": {
+        "status": 200,
+        "body": {
+          "attributes": {
+            "speedLimit": 30
+          },
+          "calendarId": 0,
+          "category": "car",
+          "contact": null,
+          "disabled": false,
+          "expirationTime": null,
+          "groupId": 1,
+          "id": 1,
+          "lastUpdate": null,
+          "model": null,
+          "name": "Diff device",
+          "phone": null,
+          "positionId": 0,
+          "status": "unknown",
+          "uniqueId": "diff-243158644"
+        }
+      }
+    },
+    {
+      "endpoint": "POST /api/geofences",
+      "reference": {
+        "status": 200,
+        "body": {
+          "area": "CIRCLE (48.85 2.35, 250)",
+          "attributes": {},
+          "calendarId": 0,
+          "description": null,
+          "id": 9,
+          "name": "Diff zone"
+        }
+      },
+      "trackcore": {
+        "status": 200,
+        "body": {
+          "area": "CIRCLE (48.85 2.35, 250)",
+          "attributes": {},
+          "calendarId": 0,
+          "description": null,
+          "id": 1,
+          "name": "Diff zone"
+        }
+      }
+    },
+    {
+      "endpoint": "POST /api/permissions",
+      "reference": {
+        "status": 204
+      },
+      "trackcore": {
+        "status": 204
+      }
+    },
+    {
+      "endpoint": "POST /api/calendars",
+      "reference": {
+        "status": 200,
+        "body": {
+          "attributes": {},
+          "data": "QkVHSU46VkNBTEVOREFSDQpWRVJTSU9OOjIuMA0KUFJPRElEOi0vL2RpZmYvL0VODQpCRUdJTjpWRVZFTlQNClVJRDpkaWZmDQpEVFNUQVJUOjIwMjUwMTA2VDA4MDAwMFoNCkRURU5EOjIwMjUwMTA2VDE3MDAwMFoNClJSVUxFOkZSRVE9REFJTFkNCkVORDpWRVZFTlQNCkVORDpWQ0FMRU5EQVINCg==",
+          "id": 9,
+          "name": "Diff cal"
+        }
+      },
+      "trackcore": {
+        "status": 200,
+        "body": {
+          "attributes": {},
+          "data": "QkVHSU46VkNBTEVOREFSDQpWRVJTSU9OOjIuMA0KUFJPRElEOi0vL2RpZmYvL0VODQpCRUdJTjpWRVZFTlQNClVJRDpkaWZmDQpEVFNUQVJUOjIwMjUwMTA2VDA4MDAwMFoNCkRURU5EOjIwMjUwMTA2VDE3MDAwMFoNClJSVUxFOkZSRVE9REFJTFkNCkVORDpWRVZFTlQNCkVORDpWQ0FMRU5EQVINCg==",
+          "id": 1,
+          "name": "Diff cal"
+        }
+      }
+    },
+    {
+      "endpoint": "POST /api/drivers",
+      "reference": {
+        "status": 200,
+        "body": {
+          "attributes": {},
+          "id": 9,
+          "name": "Diff driver",
+          "uniqueId": "diff-243158644-drv"
+        }
+      },
+      "trackcore": {
+        "status": 200,
+        "body": {
+          "attributes": {},
+          "id": 1,
+          "name": "Diff driver",
+          "uniqueId": "diff-243158644-drv"
+        }
+      }
+    },
+    {
+      "endpoint": "POST /api/maintenance",
+      "reference": {
+        "status": 200,
+        "body": {
+          "attributes": {},
+          "id": 9,
+          "name": "Oil",
+          "period": 1000.0,
+          "start": 0.0,
+          "type": "totalDistance"
+        }
+      },
+      "trackcore": {
+        "status": 200,
+        "body": {
+          "attributes": {},
+          "id": 1,
+          "name": "Oil",
+          "period": 1000,
+          "start": 0,
+          "type": "totalDistance"
+        }
+      }
+    },
+    {
+      "endpoint": "GET /api/positions",
+      "reference": {
+        "status": 200,
+        "body": [
+          {
+            "accuracy": 5.0,
+            "address": null,
+            "altitude": 35.0,
+            "attributes": {
+              "batteryLevel": 90.0,
+              "distance": 0.0,
+              "motion": true,
+              "totalDistance": 0.0
+            },
+            "course": 225.0,
+            "deviceId": 9,
+            "deviceTime": "2026-11-26T15:42:32.000+00:00",
+            "fixTime": "2026-11-26T15:42:32.000+00:00",
+            "geofenceIds": null,
+            "id": 73,
+            "latitude": 48.86,
+            "longitude": 2.36,
+            "network": null,
+            "protocol": "osmand",
+            "serverTime": "2026-11-26T15:57:32.074+00:00",
+            "speed": 5.0,
+            "valid": true
+          },
+          {
+            "accuracy": 5.0,
+            "address": null,
+            "altitude": 35.0,
+            "attributes": {
+              "batteryLevel": 89.0,
+              "distance": 666.263005862621,
+              "motion": true,
+              "totalDistance": 666.263005862621
+            },
+            "course": 225.0,
+            "deviceId": 9,
+            "deviceTime": "2026-11-26T15:43:32.000+00:00",
+            "fixTime": "2026-11-26T15:43:32.000+00:00",
+            "geofenceIds": null,
+            "id": 74,
+            "latitude": 48.855,
+            "longitude": 2.355,
+            "network": null,
+            "protocol": "osmand",
+            "serverTime": "2026-11-26T15:57:32.550+00:00",
+            "speed": 10.0,
+            "valid": true
+          },
+          {
+            "accuracy": 5.0,
+            "address": null,
+            "altitude": 35.0,
+            "attributes": {
+              "batteryLevel": 88.0,
+              "distance": 652.9572516085117,
+              "motion": true,
+              "totalDistance": 1319.2202574711328
+            },
+            "course": 225.0,
+            "deviceId": 9,
+            "deviceTime": "2026-11-26T15:44:32.000+00:00",
+            "fixTime": "2026-11-26T15:44:32.000+00:00",
+            "geofenceIds": [
+              9
+            ],
+            "id": 75,
+            "latitude": 48.8501,
+            "longitude": 2.3501,
+            "network": null,
+            "protocol": "osmand",
+            "serverTime": "2026-11-26T15:57:32.788+00:00",
+            "speed": 12.0,
+            "valid": true
+          },
+          {
+            "accuracy": 5.0,
+            "address": null,
+            "altitude": 35.0,
+            "attributes": {
+              "batteryLevel": 87.0,
+              "distance": 13.325859251272012,
+              "motion": true,
+              "totalDistance": 1332.5461167224048
+            },
+            "course": 225.0,
+            "deviceId": 9,
+            "deviceTime": "2026-11-26T15:45:32.000+00:00",
+            "fixTime": "2026-11-26T15:45:32.000+00:00",
+            "geofenceIds": [
+              9
+            ],
+            "id": 76,
+            "latitude": 48.85,
+            "longitude": 2.35,
+            "network": null,
+            "protocol": "osmand",
+            "serverTime": "2026-11-26T15:57:32.963+00:00",
+            "speed": 8.0,
+            "valid": true
+          },
+          {
+            "accuracy": 5.0,
+            "address": null,
+            "altitude": 35.0,
+            "attributes": {
+              "batteryLevel": 86.0,
+              "distance": 666.303215685711,
+              "motion": true,
+              "totalDistance": 1998.849332408116
+            },
+            "course": 225.0,
+            "deviceId": 9,
+            "deviceTime": "2026-11-26T15:46:32.000+00:00",
+            "fixTime": "2026-11-26T15:46:32.000+00:00",
+            "geofenceIds": null,
+            "id": 77,
+            "latitude": 48.845,
+            "longitude": 2.345,
+            "network": null,
+            "protocol": "osmand",
+            "serverTime": "2026-11-26T15:57:33.171+00:00",
+            "speed": 40.0,
+            "valid": true
+          },
+          {
+            "accuracy": 5.0,
+            "address": null,
+            "altitude": 35.0,
+            "attributes": {
+              "batteryLevel": 85.0,
+              "distance": 666.3233203981371,
+              "motion": true,
+              "totalDistance": 2665.172652806253
+            },
+            "course": 225.0,
+            "deviceId": 9,
+            "deviceTime": "2026-11-26T15:47:32.000+00:00",
+            "fixTime": "2026-11-26T15:47:32.000+00:00",
+            "geofenceIds": null,
+            "id": 78,
+            "latitude": 48.84,
+            "longitude": 2.34,
+            "network": null,
+            "protocol": "osmand",
+            "serverTime": "2026-11-26T15:57:33.456+00:00",
+            "speed": 45.0,
+            "valid": true
+          },
+          {
+            "accuracy": 5.0,
+            "address": null,
+            "altitude": 35.0,
+            "attributes": {
+              "batteryLevel": 84.0,
+              "distance": 666.3434249787306,
+              "motion": true,
+              "totalDistance": 3331.5160777849837
+            },
+            "course": 225.0,
+            "deviceId": 9,
+            "deviceTime": "2026-11-26T15:48:32.000+00:00",
+            "fixTime": "2026-11-26T15:48:32.000+00:00",
+            "geofenceIds": null,
+            "id": 79,
+            "latitude": 48.835,
+            "longitude": 2.335,
+            "network": null,
+            "protocol": "osmand",
+            "serverTime": "2026-11-26T15:57:33.711+00:00",
+            "speed": 42.0,
+            "valid": true
+          },
+          {
+            "accuracy": 5.0,
+            "address": null,
+            "altitude": 35.0,
+            "attributes": {
+              "batteryLevel": 83.0,
+              "distance": 666.3635294249631,
+              "motion": false,
+              "totalDistance": 3997.8796072099467
+            },
+            "course": 225.0,
+            "deviceId": 9,
+            "deviceTime": "2026-11-26T15:49:32.000+00:00",
+            "fixTime": "2026-11-26T15:49:32.000+00:00",
+            "geofenceIds": null,
+            "id": 80,
+            "latitude": 48.83,
+            "longitude": 2.33,
+            "network": null,
+            "protocol": "osmand",
+            "serverTime": "2026-11-26T15:57:33.895+00:00",
+            "speed": 0.0,
+            "valid": true
+          },
+          {
+            "accuracy": 5.0,
+            "address": null,
+            "altitude": 35.0,
+            "attributes": {
+              "batteryLevel": 82.0,
+              "distance": 0.0,
+              "motion": false,
+              "totalDistance": 3997.8796072099467
+            },
+            "course": 225.0,
+            "deviceId": 9,
+            "deviceTime": "2026-11-26T15:50:32.000+00:00",
+            "fixTime": "2026-11-26T15:50:32.000+00:00",
+            "geofenceIds": null,
+            "id": 81,
+            "latitude": 48.83,
+            "longitude": 2.33,
+            "network": null,
+            "protocol": "osmand",
+            "serverTime": "2026-11-26T15:57:34.094+00:00",
+            "speed": 0.0,
+            "valid": true
+          }
+        ]
+      },
+      "trackcore": {
+        "status": 200,
+        "body": [
+          {
+            "accuracy": 5,
+            "address": null,
+            "altitude": 35,
+            "attributes": {
+              "batteryLevel": 90,
+              "distance": 0,
+              "motion": true,
+              "totalDistance": 0
+            },
+            "course": 225,
+            "deviceId": 1,
+            "deviceTime": "2026-11-26T15:42:32.000+00:00",
+            "fixTime": "2026-11-26T15:42:32.000+00:00",
+            "geofenceIds": null,
+            "id": 1,
+            "latitude": 48.86,
+            "longitude": 2.36,
+            "network": null,
+            "protocol": "osmand",
+            "serverTime": "2026-11-26T15:57:32.136+00:00",
+            "speed": 5,
+            "valid": true
+          },
+          {
+            "accuracy": 5,
+            "address": null,
+            "altitude": 35,
+            "attributes": {
+              "batteryLevel": 89,
+              "distance": 666.26,
+              "motion": true,
+              "totalDistance": 666.26
+            },
+            "course": 225,
+            "deviceId": 1,
+            "deviceTime": "2026-11-26T15:43:32.000+00:00",
+            "fixTime": "2026-11-26T15:43:32.000+00:00",
+            "geofenceIds": null,
+            "id": 2,
+            "latitude": 48.855,
+            "longitude": 2.355,
+            "network": null,
+            "protocol": "osmand",
+            "serverTime": "2026-11-26T15:57:32.560+00:00",
+            "speed": 10,
+            "valid": true
+          },
+          {
+            "accuracy": 5,
+            "address": null,
+            "altitude": 35,
+            "attributes": {
+              "batteryLevel": 88,
+              "distance": 652.96,
+              "motion": true,
+              "totalDistance": 1319.22
+            },
+            "course": 225,
+            "deviceId": 1,
+            "deviceTime": "2026-11-26T15:44:32.000+00:00",
+            "fixTime": "2026-11-26T15:44:32.000+00:00",
+            "geofenceIds": [
+              1
+            ],
+            "id": 3,
+            "latitude": 48.8501,
+            "longitude": 2.3501,
+            "network": null,
+            "protocol": "osmand",
+            "serverTime": "2026-11-26T15:57:32.792+00:00",
+            "speed": 12,
+            "valid": true
+          },
+          {
+            "accuracy": 5,
+            "address": null,
+            "altitude": 35,
+            "attributes": {
+              "batteryLevel": 87,
+              "distance": 13.33,
+              "motion": true,
+              "totalDistance": 1332.55
+            },
+            "course": 225,
+            "deviceId": 1,
+            "deviceTime": "2026-11-26T15:45:32.000+00:00",
+            "fixTime": "2026-11-26T15:45:32.000+00:00",
+            "geofenceIds": [
+              1
+            ],
+            "id": 4,
+            "latitude": 48.85,
+            "longitude": 2.35,
+            "network": null,
+            "protocol": "osmand",
+            "serverTime": "2026-11-26T15:57:32.966+00:00",
+            "speed": 7.999999999999999,
+            "valid": true
+          },
+          {
+            "accuracy": 5,
+            "address": null,
+            "altitude": 35,
+            "attributes": {
+              "batteryLevel": 86,
+              "distance": 666.3,
+              "motion": true,
+              "totalDistance": 1998.85
+            },
+            "course": 225,
+            "deviceId": 1,
+            "deviceTime": "2026-11-26T15:46:32.000+00:00",
+            "fixTime": "2026-11-26T15:46:32.000+00:00",
+            "geofenceIds": null,
+            "id": 5,
+            "latitude": 48.845,
+            "longitude": 2.345,
+            "network": null,
+            "protocol": "osmand",
+            "serverTime": "2026-11-26T15:57:33.176+00:00",
+            "speed": 40,
+            "valid": true
+          },
+          {
+            "accuracy": 5,
+            "address": null,
+            "altitude": 35,
+            "attributes": {
+              "batteryLevel": 85,
+              "distance": 666.32,
+              "motion": true,
+              "totalDistance": 2665.17
+            },
+            "course": 225,
+            "deviceId": 1,
+            "deviceTime": "2026-11-26T15:47:32.000+00:00",
+            "fixTime": "2026-11-26T15:47:32.000+00:00",
+            "geofenceIds": null,
+            "id": 6,
+            "latitude": 48.84,
+            "longitude": 2.34,
+            "network": null,
+            "protocol": "osmand",
+            "serverTime": "2026-11-26T15:57:33.463+00:00",
+            "speed": 45,
+            "valid": true
+          },
+          {
+            "accuracy": 5,
+            "address": null,
+            "altitude": 35,
+            "attributes": {
+              "batteryLevel": 84,
+              "distance": 666.34,
+              "motion": true,
+              "totalDistance": 3331.51
+            },
+            "course": 225,
+            "deviceId": 1,
+            "deviceTime": "2026-11-26T15:48:32.000+00:00",
+            "fixTime": "2026-11-26T15:48:32.000+00:00",
+            "geofenceIds": null,
+            "id": 7,
+            "latitude": 48.835,
+            "longitude": 2.335,
+            "network": null,
+            "protocol": "osmand",
+            "serverTime": "2026-11-26T15:57:33.725+00:00",
+            "speed": 42,
+            "valid": true
+          },
+          {
+            "accuracy": 5,
+            "address": null,
+            "altitude": 35,
+            "attributes": {
+              "batteryLevel": 83,
+              "distance": 666.36,
+              "motion": false,
+              "totalDistance": 3997.87
+            },
+            "course": 225,
+            "deviceId": 1,
+            "deviceTime": "2026-11-26T15:49:32.000+00:00",
+            "fixTime": "2026-11-26T15:49:32.000+00:00",
+            "geofenceIds": null,
+            "id": 8,
+            "latitude": 48.83,
+            "longitude": 2.33,
+            "network": null,
+            "protocol": "osmand",
+            "serverTime": "2026-11-26T15:57:33.898+00:00",
+            "speed": 0,
+            "valid": true
+          },
+          {
+            "accuracy": 5,
+            "address": null,
+            "altitude": 35,
+            "attributes": {
+              "batteryLevel": 82,
+              "distance": 0,
+              "motion": false,
+              "totalDistance": 3997.87
+            },
+            "course": 225,
+            "deviceId": 1,
+            "deviceTime": "2026-11-26T15:50:32.000+00:00",
+            "fixTime": "2026-11-26T15:50:32.000+00:00",
+            "geofenceIds": null,
+            "id": 9,
+            "latitude": 48.83,
+            "longitude": 2.33,
+            "network": null,
+            "protocol": "osmand",
+            "serverTime": "2026-11-26T15:57:34.099+00:00",
+            "speed": 0,
+            "valid": true
+          }
+        ]
+      }
+    },
+    {
+      "endpoint": "GET /api/devices/{id}",
+      "reference": {
+        "status": 200,
+        "body": {
+          "attributes": {
+            "speedLimit": 30
+          },
+          "calendarId": 0,
+          "category": "car",
+          "contact": null,
+          "disabled": false,
+          "expirationTime": null,
+          "groupId": 9,
+          "id": 9,
+          "lastUpdate": "2026-11-26T15:57:34.098+00:00",
+          "model": null,
+          "name": "Diff device",
+          "phone": null,
+          "positionId": 81,
+          "status": "online",
+          "uniqueId": "diff-243158644"
+        }
+      },
+      "trackcore": {
+        "status": 200,
+        "body": {
+          "attributes": {
+            "speedLimit": 30
+          },
+          "calendarId": 0,
+          "category": "car",
+          "contact": null,
+          "disabled": false,
+          "expirationTime": null,
+          "groupId": 1,
+          "id": 1,
+          "lastUpdate": "2026-11-26T15:57:34.099+00:00",
+          "model": null,
+          "name": "Diff device",
+          "phone": null,
+          "positionId": 9,
+          "status": "online",
+          "uniqueId": "diff-243158644"
+        }
+      }
+    },
+    {
+      "endpoint": "GET /api/devices",
+      "reference": {
+        "status": 200,
+        "body": [
+          {
+            "attributes": {
+              "speedLimit": 30
+            },
+            "calendarId": 0,
+            "category": "car",
+            "contact": null,
+            "disabled": false,
+            "expirationTime": null,
+            "groupId": 1,
+            "id": 1,
+            "lastUpdate": "2026-11-26T15:05:05.697+00:00",
+            "model": null,
+            "name": "Diff device",
+            "phone": null,
+            "positionId": 9,
+            "status": "offline",
+            "uniqueId": "diff-83705251"
+          },
+          {
+            "attributes": {
+              "speedLimit": 30
+            },
+            "calendarId": 0,
+            "category": "car",
+            "contact": null,
+            "disabled": false,
+            "expirationTime": null,
+            "groupId": 2,
+            "id": 2,
+            "lastUpdate": "2026-11-26T15:06:53.138+00:00",
+            "model": null,
+            "name": "Diff device",
+            "phone": null,
+            "positionId": 18,
+            "status": "offline",
+            "uniqueId": "diff-399600996"
+          },
+          {
+            "attributes": {
+              "speedLimit": 30
+            },
+            "calendarId": 0,
+            "category": "car",
+            "contact": null,
+            "disabled": false,
+            "expirationTime": null,
+            "groupId": 3,
+            "id": 3,
+            "lastUpdate": "2026-11-26T15:07:39.214+00:00",
+            "model": null,
+            "name": "Diff device",
+            "phone": null,
+            "positionId": 27,
+            "status": "offline",
+            "uniqueId": "diff-939951608"
+          },
+          {
+            "attributes": {
+              "speedLimit": 30
+            },
+            "calendarId": 0,
+            "category": "car",
+            "contact": null,
+            "disabled": false,
+            "expirationTime": null,
+            "groupId": 4,
+            "id": 4,
+            "lastUpdate": "2026-11-26T15:16:24.823+00:00",
+            "model": null,
+            "name": "Diff device",
+            "phone": null,
+            "positionId": 36,
+            "status": "offline",
+            "uniqueId": "diff-719127589"
+          },
+          {
+            "attributes": {
+              "speedLimit": 30
+            },
+            "calendarId": 0,
+            "category": "car",
+            "contact": null,
+            "disabled": false,
+            "expirationTime": null,
+            "groupId": 5,
+            "id": 5,
+            "lastUpdate": "2026-11-26T15:46:53.334+00:00",
+            "model": null,
+            "name": "Diff device",
+            "phone": null,
+            "positionId": 45,
+            "status": "unknown",
+            "uniqueId": "diff-558063395"
+          },
+          {
+            "attributes": {
+              "speedLimit": 30
+            },
+            "calendarId": 0,
+            "category": "car",
+            "contact": null,
+            "disabled": false,
+            "expirationTime": null,
+            "groupId": 6,
+            "id": 6,
+            "lastUpdate": "2026-11-26T15:50:17.230+00:00",
+            "model": null,
+            "name": "Diff device",
+            "phone": null,
+            "positionId": 54,
+            "status": "online",
+            "uniqueId": "diff-738070691"
+          },
+          {
+            "attributes": {
+              "speedLimit": 30
+            },
+            "calendarId": 0,
+            "category": "car",
+            "contact": null,
+            "disabled": false,
+            "expirationTime": null,
+            "groupId": 7,
+            "id": 7,
+            "lastUpdate": "2026-11-26T15:52:06.318+00:00",
+            "model": null,
+            "name": "Diff device",
+            "phone": null,
+            "positionId": 63,
+            "status": "online",
+            "uniqueId": "diff-822732645"
+          },
+          {
+            "attributes": {
+              "speedLimit": 30
+            },
+            "calendarId": 0,
+            "category": "car",
+            "contact": null,
+            "disabled": false,
+            "expirationTime": null,
+            "groupId": 8,
+            "id": 8,
+            "lastUpdate": "2026-11-26T15:54:46.020+00:00",
+            "model": null,
+            "name": "Diff device",
+            "phone": null,
+            "positionId": 72,
+            "status": "online",
+            "uniqueId": "diff-443676785"
+          },
+          {
+            "attributes": {
+              "speedLimit": 30
+            },
+            "calendarId": 0,
+            "category": "car",
+            "contact": null,
+            "disabled": false,
+            "expirationTime": null,
+            "groupId": 9,
+            "id": 9,
+            "lastUpdate": "2026-11-26T15:57:34.098+00:00",
+            "model": null,
+            "name": "Diff device",
+            "phone": null,
+            "positionId": 81,
+            "status": "online",
+            "uniqueId": "diff-243158644"
+          }
+        ]
+      },
+      "trackcore": {
+        "status": 200,
+        "body": [
+          {
+            "attributes": {
+              "speedLimit": 30
+            },
+            "calendarId": 0,
+            "category": "car",
+            "contact": null,
+            "disabled": false,
+            "expirationTime": null,
+            "groupId": 1,
+            "id": 1,
+            "lastUpdate": "2026-11-26T15:57:34.099+00:00",
+            "model": null,
+            "name": "Diff device",
+            "phone": null,
+            "positionId": 9,
+            "status": "online",
+            "uniqueId": "diff-243158644"
+          }
+        ]
+      }
+    },
+    {
+      "endpoint": "GET /api/groups",
+      "reference": {
+        "status": 200,
+        "body": [
+          {
+            "attributes": {},
+            "groupId": 0,
+            "id": 1,
+            "name": "Diff group"
+          },
+          {
+            "attributes": {},
+            "groupId": 0,
+            "id": 2,
+            "name": "Diff group"
+          },
+          {
+            "attributes": {},
+            "groupId": 0,
+            "id": 3,
+            "name": "Diff group"
+          },
+          {
+            "attributes": {},
+            "groupId": 0,
+            "id": 4,
+            "name": "Diff group"
+          },
+          {
+            "attributes": {},
+            "groupId": 0,
+            "id": 5,
+            "name": "Diff group"
+          },
+          {
+            "attributes": {},
+            "groupId": 0,
+            "id": 6,
+            "name": "Diff group"
+          },
+          {
+            "attributes": {},
+            "groupId": 0,
+            "id": 7,
+            "name": "Diff group"
+          },
+          {
+            "attributes": {},
+            "groupId": 0,
+            "id": 8,
+            "name": "Diff group"
+          },
+          {
+            "attributes": {},
+            "groupId": 0,
+            "id": 9,
+            "name": "Diff group"
+          }
+        ]
+      },
+      "trackcore": {
+        "status": 200,
+        "body": [
+          {
+            "attributes": {},
+            "groupId": 0,
+            "id": 1,
+            "name": "Diff group"
+          }
+        ]
+      }
+    },
+    {
+      "endpoint": "GET /api/geofences",
+      "reference": {
+        "status": 200,
+        "body": [
+          {
+            "area": "CIRCLE (48.85 2.35, 250)",
+            "attributes": {},
+            "calendarId": 0,
+            "description": null,
+            "id": 1,
+            "name": "Diff zone"
+          },
+          {
+            "area": "CIRCLE (48.85 2.35, 250)",
+            "attributes": {},
+            "calendarId": 0,
+            "description": null,
+            "id": 2,
+            "name": "Diff zone"
+          },
+          {
+            "area": "CIRCLE (48.85 2.35, 250)",
+            "attributes": {},
+            "calendarId": 0,
+            "description": null,
+            "id": 3,
+            "name": "Diff zone"
+          },
+          {
+            "area": "CIRCLE (48.85 2.35, 250)",
+            "attributes": {},
+            "calendarId": 0,
+            "description": null,
+            "id": 4,
+            "name": "Diff zone"
+          },
+          {
+            "area": "CIRCLE (48.85 2.35, 250)",
+            "attributes": {},
+            "calendarId": 0,
+            "description": null,
+            "id": 5,
+            "name": "Diff zone"
+          },
+          {
+            "area": "CIRCLE (48.85 2.35, 250)",
+            "attributes": {},
+            "calendarId": 0,
+            "description": null,
+            "id": 6,
+            "name": "Diff zone"
+          },
+          {
+            "area": "CIRCLE (48.85 2.35, 250)",
+            "attributes": {},
+            "calendarId": 0,
+            "description": null,
+            "id": 7,
+            "name": "Diff zone"
+          },
+          {
+            "area": "CIRCLE (48.85 2.35, 250)",
+            "attributes": {},
+            "calendarId": 0,
+            "description": null,
+            "id": 8,
+            "name": "Diff zone"
+          },
+          {
+            "area": "CIRCLE (48.85 2.35, 250)",
+            "attributes": {},
+            "calendarId": 0,
+            "description": null,
+            "id": 9,
+            "name": "Diff zone"
+          }
+        ]
+      },
+      "trackcore": {
+        "status": 200,
+        "body": [
+          {
+            "area": "CIRCLE (48.85 2.35, 250)",
+            "attributes": {},
+            "calendarId": 0,
+            "description": null,
+            "id": 1,
+            "name": "Diff zone"
+          }
+        ]
+      }
+    },
+    {
+      "endpoint": "GET /api/calendars",
+      "reference": {
+        "status": 200,
+        "body": [
+          {
+            "attributes": {},
+            "data": "QkVHSU46VkNBTEVOREFSDQpWRVJTSU9OOjIuMA0KUFJPRElEOi0vL2RpZmYvL0VODQpCRUdJTjpWRVZFTlQNClVJRDpkaWZmDQpEVFNUQVJUOjIwMjUwMTA2VDA4MDAwMFoNCkRURU5EOjIwMjUwMTA2VDE3MDAwMFoNClJSVUxFOkZSRVE9REFJTFkNCkVORDpWRVZFTlQNCkVORDpWQ0FMRU5EQVINCg==",
+            "id": 1,
+            "name": "Diff cal"
+          },
+          {
+            "attributes": {},
+            "data": "QkVHSU46VkNBTEVOREFSDQpWRVJTSU9OOjIuMA0KUFJPRElEOi0vL2RpZmYvL0VODQpCRUdJTjpWRVZFTlQNClVJRDpkaWZmDQpEVFNUQVJUOjIwMjUwMTA2VDA4MDAwMFoNCkRURU5EOjIwMjUwMTA2VDE3MDAwMFoNClJSVUxFOkZSRVE9REFJTFkNCkVORDpWRVZFTlQNCkVORDpWQ0FMRU5EQVINCg==",
+            "id": 2,
+            "name": "Diff cal"
+          },
+          {
+            "attributes": {},
+            "data": "QkVHSU46VkNBTEVOREFSDQpWRVJTSU9OOjIuMA0KUFJPRElEOi0vL2RpZmYvL0VODQpCRUdJTjpWRVZFTlQNClVJRDpkaWZmDQpEVFNUQVJUOjIwMjUwMTA2VDA4MDAwMFoNCkRURU5EOjIwMjUwMTA2VDE3MDAwMFoNClJSVUxFOkZSRVE9REFJTFkNCkVORDpWRVZFTlQNCkVORDpWQ0FMRU5EQVINCg==",
+            "id": 3,
+            "name": "Diff cal"
+          },
+          {
+            "attributes": {},
+            "data": "QkVHSU46VkNBTEVOREFSDQpWRVJTSU9OOjIuMA0KUFJPRElEOi0vL2RpZmYvL0VODQpCRUdJTjpWRVZFTlQNClVJRDpkaWZmDQpEVFNUQVJUOjIwMjUwMTA2VDA4MDAwMFoNCkRURU5EOjIwMjUwMTA2VDE3MDAwMFoNClJSVUxFOkZSRVE9REFJTFkNCkVORDpWRVZFTlQNCkVORDpWQ0FMRU5EQVINCg==",
+            "id": 4,
+            "name": "Diff cal"
+          },
+          {
+            "attributes": {},
+            "data": "QkVHSU46VkNBTEVOREFSDQpWRVJTSU9OOjIuMA0KUFJPRElEOi0vL2RpZmYvL0VODQpCRUdJTjpWRVZFTlQNClVJRDpkaWZmDQpEVFNUQVJUOjIwMjUwMTA2VDA4MDAwMFoNCkRURU5EOjIwMjUwMTA2VDE3MDAwMFoNClJSVUxFOkZSRVE9REFJTFkNCkVORDpWRVZFTlQNCkVORDpWQ0FMRU5EQVINCg==",
+            "id": 5,
+            "name": "Diff cal"
+          },
+          {
+            "attributes": {},
+            "data": "QkVHSU46VkNBTEVOREFSDQpWRVJTSU9OOjIuMA0KUFJPRElEOi0vL2RpZmYvL0VODQpCRUdJTjpWRVZFTlQNClVJRDpkaWZmDQpEVFNUQVJUOjIwMjUwMTA2VDA4MDAwMFoNCkRURU5EOjIwMjUwMTA2VDE3MDAwMFoNClJSVUxFOkZSRVE9REFJTFkNCkVORDpWRVZFTlQNCkVORDpWQ0FMRU5EQVINCg==",
+            "id": 6,
+            "name": "Diff cal"
+          },
+          {
+            "attributes": {},
+            "data": "QkVHSU46VkNBTEVOREFSDQpWRVJTSU9OOjIuMA0KUFJPRElEOi0vL2RpZmYvL0VODQpCRUdJTjpWRVZFTlQNClVJRDpkaWZmDQpEVFNUQVJUOjIwMjUwMTA2VDA4MDAwMFoNCkRURU5EOjIwMjUwMTA2VDE3MDAwMFoNClJSVUxFOkZSRVE9REFJTFkNCkVORDpWRVZFTlQNCkVORDpWQ0FMRU5EQVINCg==",
+            "id": 7,
+            "name": "Diff cal"
+          },
+          {
+            "attributes": {},
+            "data": "QkVHSU46VkNBTEVOREFSDQpWRVJTSU9OOjIuMA0KUFJPRElEOi0vL2RpZmYvL0VODQpCRUdJTjpWRVZFTlQNClVJRDpkaWZmDQpEVFNUQVJUOjIwMjUwMTA2VDA4MDAwMFoNCkRURU5EOjIwMjUwMTA2VDE3MDAwMFoNClJSVUxFOkZSRVE9REFJTFkNCkVORDpWRVZFTlQNCkVORDpWQ0FMRU5EQVINCg==",
+            "id": 8,
+            "name": "Diff cal"
+          },
+          {
+            "attributes": {},
+            "data": "QkVHSU46VkNBTEVOREFSDQpWRVJTSU9OOjIuMA0KUFJPRElEOi0vL2RpZmYvL0VODQpCRUdJTjpWRVZFTlQNClVJRDpkaWZmDQpEVFNUQVJUOjIwMjUwMTA2VDA4MDAwMFoNCkRURU5EOjIwMjUwMTA2VDE3MDAwMFoNClJSVUxFOkZSRVE9REFJTFkNCkVORDpWRVZFTlQNCkVORDpWQ0FMRU5EQVINCg==",
+            "id": 9,
+            "name": "Diff cal"
+          }
+        ]
+      },
+      "trackcore": {
+        "status": 200,
+        "body": [
+          {
+            "attributes": {},
+            "data": "QkVHSU46VkNBTEVOREFSDQpWRVJTSU9OOjIuMA0KUFJPRElEOi0vL2RpZmYvL0VODQpCRUdJTjpWRVZFTlQNClVJRDpkaWZmDQpEVFNUQVJUOjIwMjUwMTA2VDA4MDAwMFoNCkRURU5EOjIwMjUwMTA2VDE3MDAwMFoNClJSVUxFOkZSRVE9REFJTFkNCkVORDpWRVZFTlQNCkVORDpWQ0FMRU5EQVINCg==",
+            "id": 1,
+            "name": "Diff cal"
+          }
+        ]
+      }
+    },
+    {
+      "endpoint": "GET /api/drivers",
+      "reference": {
+        "status": 200,
+        "body": [
+          {
+            "attributes": {},
+            "id": 1,
+            "name": "Diff driver",
+            "uniqueId": "diff-83705251-drv"
+          },
+          {
+            "attributes": {},
+            "id": 2,
+            "name": "Diff driver",
+            "uniqueId": "diff-399600996-drv"
+          },
+          {
+            "attributes": {},
+            "id": 3,
+            "name": "Diff driver",
+            "uniqueId": "diff-939951608-drv"
+          },
+          {
+            "attributes": {},
+            "id": 4,
+            "name": "Diff driver",
+            "uniqueId": "diff-719127589-drv"
+          },
+          {
+            "attributes": {},
+            "id": 5,
+            "name": "Diff driver",
+            "uniqueId": "diff-558063395-drv"
+          },
+          {
+            "attributes": {},
+            "id": 6,
+            "name": "Diff driver",
+            "uniqueId": "diff-738070691-drv"
+          },
+          {
+            "attributes": {},
+            "id": 7,
+            "name": "Diff driver",
+            "uniqueId": "diff-822732645-drv"
+          },
+          {
+            "attributes": {},
+            "id": 8,
+            "name": "Diff driver",
+            "uniqueId": "diff-443676785-drv"
+          },
+          {
+            "attributes": {},
+            "id": 9,
+            "name": "Diff driver",
+            "uniqueId": "diff-243158644-drv"
+          }
+        ]
+      },
+      "trackcore": {
+        "status": 200,
+        "body": [
+          {
+            "attributes": {},
+            "id": 1,
+            "name": "Diff driver",
+            "uniqueId": "diff-243158644-drv"
+          }
+        ]
+      }
+    },
+    {
+      "endpoint": "GET /api/maintenance",
+      "reference": {
+        "status": 200,
+        "body": [
+          {
+            "attributes": {},
+            "id": 1,
+            "name": "Oil",
+            "period": 1000.0,
+            "start": 0.0,
+            "type": "totalDistance"
+          },
+          {
+            "attributes": {},
+            "id": 2,
+            "name": "Oil",
+            "period": 1000.0,
+            "start": 0.0,
+            "type": "totalDistance"
+          },
+          {
+            "attributes": {},
+            "id": 3,
+            "name": "Oil",
+            "period": 1000.0,
+            "start": 0.0,
+            "type": "totalDistance"
+          },
+          {
+            "attributes": {},
+            "id": 4,
+            "name": "Oil",
+            "period": 1000.0,
+            "start": 0.0,
+            "type": "totalDistance"
+          },
+          {
+            "attributes": {},
+            "id": 5,
+            "name": "Oil",
+            "period": 1000.0,
+            "start": 0.0,
+            "type": "totalDistance"
+          },
+          {
+            "attributes": {},
+            "id": 6,
+            "name": "Oil",
+            "period": 1000.0,
+            "start": 0.0,
+            "type": "totalDistance"
+          },
+          {
+            "attributes": {},
+            "id": 7,
+            "name": "Oil",
+            "period": 1000.0,
+            "start": 0.0,
+            "type": "totalDistance"
+          },
+          {
+            "attributes": {},
+            "id": 8,
+            "name": "Oil",
+            "period": 1000.0,
+            "start": 0.0,
+            "type": "totalDistance"
+          },
+          {
+            "attributes": {},
+            "id": 9,
+            "name": "Oil",
+            "period": 1000.0,
+            "start": 0.0,
+            "type": "totalDistance"
+          }
+        ]
+      },
+      "trackcore": {
+        "status": 200,
+        "body": [
+          {
+            "attributes": {},
+            "id": 1,
+            "name": "Oil",
+            "period": 1000,
+            "start": 0,
+            "type": "totalDistance"
+          }
+        ]
+      }
+    },
+    {
+      "endpoint": "GET /api/notifications/types",
+      "reference": {
+        "status": 200,
+        "body": [
+          {
+            "type": "commandResult"
+          },
+          {
+            "type": "deviceOnline"
+          },
+          {
+            "type": "deviceUnknown"
+          },
+          {
+            "type": "deviceOffline"
+          },
+          {
+            "type": "deviceInactive"
+          },
+          {
+            "type": "queuedCommandSent"
+          },
+          {
+            "type": "deviceMoving"
+          },
+          {
+            "type": "deviceStopped"
+          },
+          {
+            "type": "deviceOverspeed"
+          },
+          {
+            "type": "deviceFuelDrop"
+          },
+          {
+            "type": "deviceFuelIncrease"
+          },
+          {
+            "type": "geofenceEnter"
+          },
+          {
+            "type": "geofenceExit"
+          },
+          {
+            "type": "geofenceCrossed"
+          },
+          {
+            "type": "proximityEnter"
+          },
+          {
+            "type": "proximityExit"
+          },
+          {
+            "type": "unaccompaniedMotion"
+          },
+          {
+            "type": "alarm"
+          },
+          {
+            "type": "ignitionOn"
+          },
+          {
+            "type": "ignitionOff"
+          },
+          {
+            "type": "maintenance"
+          },
+          {
+            "type": "driverChanged"
+          },
+          {
+            "type": "media"
+          }
+        ]
+      },
+      "trackcore": {
+        "status": 200,
+        "body": [
+          {
+            "type": "commandResult"
+          },
+          {
+            "type": "deviceOnline"
+          },
+          {
+            "type": "deviceUnknown"
+          },
+          {
+            "type": "deviceOffline"
+          },
+          {
+            "type": "deviceInactive"
+          },
+          {
+            "type": "queuedCommandSent"
+          },
+          {
+            "type": "deviceMoving"
+          },
+          {
+            "type": "deviceStopped"
+          },
+          {
+            "type": "deviceOverspeed"
+          },
+          {
+            "type": "deviceFuelDrop"
+          },
+          {
+            "type": "deviceFuelIncrease"
+          },
+          {
+            "type": "geofenceEnter"
+          },
+          {
+            "type": "geofenceExit"
+          },
+          {
+            "type": "geofenceDwell"
+          },
+          {
+            "type": "geofenceCrossed"
+          },
+          {
+            "type": "proximityEnter"
+          },
+          {
+            "type": "proximityExit"
+          },
+          {
+            "type": "unaccompaniedMotion"
+          },
+          {
+            "type": "alarm"
+          },
+          {
+            "type": "ignitionOn"
+          },
+          {
+            "type": "ignitionOff"
+          },
+          {
+            "type": "maintenance"
+          },
+          {
+            "type": "textMessage"
+          },
+          {
+            "type": "driverChanged"
+          },
+          {
+            "type": "media"
+          },
+          {
+            "type": "custom"
+          }
+        ]
+      }
+    },
+    {
+      "endpoint": "GET /api/notifications/notificators",
+      "reference": {
+        "status": 200,
+        "body": [
+          {
+            "type": "web"
+          },
+          {
+            "type": "command"
+          },
+          {
+            "type": "mail"
+          }
+        ]
+      },
+      "trackcore": {
+        "status": 200,
+        "body": [
+          {
+            "type": "web"
+          },
+          {
+            "type": "push"
+          },
+          {
+            "type": "mail"
+          },
+          {
+            "type": "telegram"
+          },
+          {
+            "type": "sms"
+          },
+          {
+            "type": "webhook"
+          },
+          {
+            "type": "command"
+          },
+          {
+            "type": "pushover"
+          },
+          {
+            "type": "firebase"
+          },
+          {
+            "type": "traccar"
+          },
+          {
+            "type": "whatsapp"
+          }
+        ]
+      }
+    },
+    {
+      "endpoint": "GET /api/commands/types",
+      "reference": {
+        "status": 200,
+        "body": [
+          {
+            "type": "custom"
+          }
+        ]
+      },
+      "trackcore": {
+        "status": 200,
+        "body": [
+          {
+            "type": "custom"
+          }
+        ]
+      }
+    },
+    {
+      "endpoint": "GET /api/reports/route",
+      "reference": {
+        "status": 200,
+        "body": [
+          {
+            "accuracy": 5.0,
+            "address": null,
+            "altitude": 35.0,
+            "attributes": {
+              "batteryLevel": 90.0,
+              "distance": 0.0,
+              "motion": true,
+              "totalDistance": 0.0
+            },
+            "course": 225.0,
+            "deviceId": 9,
+            "deviceTime": "2026-11-26T15:42:32.000+00:00",
+            "fixTime": "2026-11-26T15:42:32.000+00:00",
+            "geofenceIds": null,
+            "id": 73,
+            "latitude": 48.86,
+            "longitude": 2.36,
+            "network": null,
+            "protocol": "osmand",
+            "serverTime": "2026-11-26T15:57:32.074+00:00",
+            "speed": 5.0,
+            "valid": true
+          },
+          {
+            "accuracy": 5.0,
+            "address": null,
+            "altitude": 35.0,
+            "attributes": {
+              "batteryLevel": 89.0,
+              "distance": 666.263005862621,
+              "motion": true,
+              "totalDistance": 666.263005862621
+            },
+            "course": 225.0,
+            "deviceId": 9,
+            "deviceTime": "2026-11-26T15:43:32.000+00:00",
+            "fixTime": "2026-11-26T15:43:32.000+00:00",
+            "geofenceIds": null,
+            "id": 74,
+            "latitude": 48.855,
+            "longitude": 2.355,
+            "network": null,
+            "protocol": "osmand",
+            "serverTime": "2026-11-26T15:57:32.550+00:00",
+            "speed": 10.0,
+            "valid": true
+          },
+          {
+            "accuracy": 5.0,
+            "address": null,
+            "altitude": 35.0,
+            "attributes": {
+              "batteryLevel": 88.0,
+              "distance": 652.9572516085117,
+              "motion": true,
+              "totalDistance": 1319.2202574711328
+            },
+            "course": 225.0,
+            "deviceId": 9,
+            "deviceTime": "2026-11-26T15:44:32.000+00:00",
+            "fixTime": "2026-11-26T15:44:32.000+00:00",
+            "geofenceIds": [
+              9
+            ],
+            "id": 75,
+            "latitude": 48.8501,
+            "longitude": 2.3501,
+            "network": null,
+            "protocol": "osmand",
+            "serverTime": "2026-11-26T15:57:32.788+00:00",
+            "speed": 12.0,
+            "valid": true
+          },
+          {
+            "accuracy": 5.0,
+            "address": null,
+            "altitude": 35.0,
+            "attributes": {
+              "batteryLevel": 87.0,
+              "distance": 13.325859251272012,
+              "motion": true,
+              "totalDistance": 1332.5461167224048
+            },
+            "course": 225.0,
+            "deviceId": 9,
+            "deviceTime": "2026-11-26T15:45:32.000+00:00",
+            "fixTime": "2026-11-26T15:45:32.000+00:00",
+            "geofenceIds": [
+              9
+            ],
+            "id": 76,
+            "latitude": 48.85,
+            "longitude": 2.35,
+            "network": null,
+            "protocol": "osmand",
+            "serverTime": "2026-11-26T15:57:32.963+00:00",
+            "speed": 8.0,
+            "valid": true
+          },
+          {
+            "accuracy": 5.0,
+            "address": null,
+            "altitude": 35.0,
+            "attributes": {
+              "batteryLevel": 86.0,
+              "distance": 666.303215685711,
+              "motion": true,
+              "totalDistance": 1998.849332408116
+            },
+            "course": 225.0,
+            "deviceId": 9,
+            "deviceTime": "2026-11-26T15:46:32.000+00:00",
+            "fixTime": "2026-11-26T15:46:32.000+00:00",
+            "geofenceIds": null,
+            "id": 77,
+            "latitude": 48.845,
+            "longitude": 2.345,
+            "network": null,
+            "protocol": "osmand",
+            "serverTime": "2026-11-26T15:57:33.171+00:00",
+            "speed": 40.0,
+            "valid": true
+          },
+          {
+            "accuracy": 5.0,
+            "address": null,
+            "altitude": 35.0,
+            "attributes": {
+              "batteryLevel": 85.0,
+              "distance": 666.3233203981371,
+              "motion": true,
+              "totalDistance": 2665.172652806253
+            },
+            "course": 225.0,
+            "deviceId": 9,
+            "deviceTime": "2026-11-26T15:47:32.000+00:00",
+            "fixTime": "2026-11-26T15:47:32.000+00:00",
+            "geofenceIds": null,
+            "id": 78,
+            "latitude": 48.84,
+            "longitude": 2.34,
+            "network": null,
+            "protocol": "osmand",
+            "serverTime": "2026-11-26T15:57:33.456+00:00",
+            "speed": 45.0,
+            "valid": true
+          },
+          {
+            "accuracy": 5.0,
+            "address": null,
+            "altitude": 35.0,
+            "attributes": {
+              "batteryLevel": 84.0,
+              "distance": 666.3434249787306,
+              "motion": true,
+              "totalDistance": 3331.5160777849837
+            },
+            "course": 225.0,
+            "deviceId": 9,
+            "deviceTime": "2026-11-26T15:48:32.000+00:00",
+            "fixTime": "2026-11-26T15:48:32.000+00:00",
+            "geofenceIds": null,
+            "id": 79,
+            "latitude": 48.835,
+            "longitude": 2.335,
+            "network": null,
+            "protocol": "osmand",
+            "serverTime": "2026-11-26T15:57:33.711+00:00",
+            "speed": 42.0,
+            "valid": true
+          },
+          {
+            "accuracy": 5.0,
+            "address": null,
+            "altitude": 35.0,
+            "attributes": {
+              "batteryLevel": 83.0,
+              "distance": 666.3635294249631,
+              "motion": false,
+              "totalDistance": 3997.8796072099467
+            },
+            "course": 225.0,
+            "deviceId": 9,
+            "deviceTime": "2026-11-26T15:49:32.000+00:00",
+            "fixTime": "2026-11-26T15:49:32.000+00:00",
+            "geofenceIds": null,
+            "id": 80,
+            "latitude": 48.83,
+            "longitude": 2.33,
+            "network": null,
+            "protocol": "osmand",
+            "serverTime": "2026-11-26T15:57:33.895+00:00",
+            "speed": 0.0,
+            "valid": true
+          },
+          {
+            "accuracy": 5.0,
+            "address": null,
+            "altitude": 35.0,
+            "attributes": {
+              "batteryLevel": 82.0,
+              "distance": 0.0,
+              "motion": false,
+              "totalDistance": 3997.8796072099467
+            },
+            "course": 225.0,
+            "deviceId": 9,
+            "deviceTime": "2026-11-26T15:50:32.000+00:00",
+            "fixTime": "2026-11-26T15:50:32.000+00:00",
+            "geofenceIds": null,
+            "id": 81,
+            "latitude": 48.83,
+            "longitude": 2.33,
+            "network": null,
+            "protocol": "osmand",
+            "serverTime": "2026-11-26T15:57:34.094+00:00",
+            "speed": 0.0,
+            "valid": true
+          }
+        ]
+      },
+      "trackcore": {
+        "status": 200,
+        "body": [
+          {
+            "accuracy": 5,
+            "address": null,
+            "altitude": 35,
+            "attributes": {
+              "batteryLevel": 90,
+              "distance": 0,
+              "motion": true,
+              "totalDistance": 0
+            },
+            "course": 225,
+            "deviceId": 1,
+            "deviceTime": "2026-11-26T15:42:32.000+00:00",
+            "fixTime": "2026-11-26T15:42:32.000+00:00",
+            "geofenceIds": null,
+            "id": 1,
+            "latitude": 48.86,
+            "longitude": 2.36,
+            "network": null,
+            "protocol": "osmand",
+            "serverTime": "2026-11-26T15:57:32.136+00:00",
+            "speed": 5,
+            "valid": true
+          },
+          {
+            "accuracy": 5,
+            "address": null,
+            "altitude": 35,
+            "attributes": {
+              "batteryLevel": 89,
+              "distance": 666.26,
+              "motion": true,
+              "totalDistance": 666.26
+            },
+            "course": 225,
+            "deviceId": 1,
+            "deviceTime": "2026-11-26T15:43:32.000+00:00",
+            "fixTime": "2026-11-26T15:43:32.000+00:00",
+            "geofenceIds": null,
+            "id": 2,
+            "latitude": 48.855,
+            "longitude": 2.355,
+            "network": null,
+            "protocol": "osmand",
+            "serverTime": "2026-11-26T15:57:32.560+00:00",
+            "speed": 10,
+            "valid": true
+          },
+          {
+            "accuracy": 5,
+            "address": null,
+            "altitude": 35,
+            "attributes": {
+              "batteryLevel": 88,
+              "distance": 652.96,
+              "motion": true,
+              "totalDistance": 1319.22
+            },
+            "course": 225,
+            "deviceId": 1,
+            "deviceTime": "2026-11-26T15:44:32.000+00:00",
+            "fixTime": "2026-11-26T15:44:32.000+00:00",
+            "geofenceIds": [
+              1
+            ],
+            "id": 3,
+            "latitude": 48.8501,
+            "longitude": 2.3501,
+            "network": null,
+            "protocol": "osmand",
+            "serverTime": "2026-11-26T15:57:32.792+00:00",
+            "speed": 12,
+            "valid": true
+          },
+          {
+            "accuracy": 5,
+            "address": null,
+            "altitude": 35,
+            "attributes": {
+              "batteryLevel": 87,
+              "distance": 13.33,
+              "motion": true,
+              "totalDistance": 1332.55
+            },
+            "course": 225,
+            "deviceId": 1,
+            "deviceTime": "2026-11-26T15:45:32.000+00:00",
+            "fixTime": "2026-11-26T15:45:32.000+00:00",
+            "geofenceIds": [
+              1
+            ],
+            "id": 4,
+            "latitude": 48.85,
+            "longitude": 2.35,
+            "network": null,
+            "protocol": "osmand",
+            "serverTime": "2026-11-26T15:57:32.966+00:00",
+            "speed": 7.999999999999999,
+            "valid": true
+          },
+          {
+            "accuracy": 5,
+            "address": null,
+            "altitude": 35,
+            "attributes": {
+              "batteryLevel": 86,
+              "distance": 666.3,
+              "motion": true,
+              "totalDistance": 1998.85
+            },
+            "course": 225,
+            "deviceId": 1,
+            "deviceTime": "2026-11-26T15:46:32.000+00:00",
+            "fixTime": "2026-11-26T15:46:32.000+00:00",
+            "geofenceIds": null,
+            "id": 5,
+            "latitude": 48.845,
+            "longitude": 2.345,
+            "network": null,
+            "protocol": "osmand",
+            "serverTime": "2026-11-26T15:57:33.176+00:00",
+            "speed": 40,
+            "valid": true
+          },
+          {
+            "accuracy": 5,
+            "address": null,
+            "altitude": 35,
+            "attributes": {
+              "batteryLevel": 85,
+              "distance": 666.32,
+              "motion": true,
+              "totalDistance": 2665.17
+            },
+            "course": 225,
+            "deviceId": 1,
+            "deviceTime": "2026-11-26T15:47:32.000+00:00",
+            "fixTime": "2026-11-26T15:47:32.000+00:00",
+            "geofenceIds": null,
+            "id": 6,
+            "latitude": 48.84,
+            "longitude": 2.34,
+            "network": null,
+            "protocol": "osmand",
+            "serverTime": "2026-11-26T15:57:33.463+00:00",
+            "speed": 45,
+            "valid": true
+          },
+          {
+            "accuracy": 5,
+            "address": null,
+            "altitude": 35,
+            "attributes": {
+              "batteryLevel": 84,
+              "distance": 666.34,
+              "motion": true,
+              "totalDistance": 3331.51
+            },
+            "course": 225,
+            "deviceId": 1,
+            "deviceTime": "2026-11-26T15:48:32.000+00:00",
+            "fixTime": "2026-11-26T15:48:32.000+00:00",
+            "geofenceIds": null,
+            "id": 7,
+            "latitude": 48.835,
+            "longitude": 2.335,
+            "network": null,
+            "protocol": "osmand",
+            "serverTime": "2026-11-26T15:57:33.725+00:00",
+            "speed": 42,
+            "valid": true
+          },
+          {
+            "accuracy": 5,
+            "address": null,
+            "altitude": 35,
+            "attributes": {
+              "batteryLevel": 83,
+              "distance": 666.36,
+              "motion": false,
+              "totalDistance": 3997.87
+            },
+            "course": 225,
+            "deviceId": 1,
+            "deviceTime": "2026-11-26T15:49:32.000+00:00",
+            "fixTime": "2026-11-26T15:49:32.000+00:00",
+            "geofenceIds": null,
+            "id": 8,
+            "latitude": 48.83,
+            "longitude": 2.33,
+            "network": null,
+            "protocol": "osmand",
+            "serverTime": "2026-11-26T15:57:33.898+00:00",
+            "speed": 0,
+            "valid": true
+          },
+          {
+            "accuracy": 5,
+            "address": null,
+            "altitude": 35,
+            "attributes": {
+              "batteryLevel": 82,
+              "distance": 0,
+              "motion": false,
+              "totalDistance": 3997.87
+            },
+            "course": 225,
+            "deviceId": 1,
+            "deviceTime": "2026-11-26T15:50:32.000+00:00",
+            "fixTime": "2026-11-26T15:50:32.000+00:00",
+            "geofenceIds": null,
+            "id": 9,
+            "latitude": 48.83,
+            "longitude": 2.33,
+            "network": null,
+            "protocol": "osmand",
+            "serverTime": "2026-11-26T15:57:34.099+00:00",
+            "speed": 0,
+            "valid": true
+          }
+        ]
+      }
+    },
+    {
+      "endpoint": "GET /api/reports/events",
+      "reference": {
+        "status": 200,
+        "body": [
+          {
+            "attributes": {},
+            "deviceId": 9,
+            "eventTime": "2026-11-26T15:43:32.000+00:00",
+            "geofenceId": 0,
+            "id": 33,
+            "maintenanceId": 0,
+            "positionId": 74,
+            "type": "deviceMoving"
+          },
+          {
+            "attributes": {},
+            "deviceId": 9,
+            "eventTime": "2026-11-26T15:44:32.000+00:00",
+            "geofenceId": 9,
+            "id": 34,
+            "maintenanceId": 0,
+            "positionId": 75,
+            "type": "geofenceEnter"
+          },
+          {
+            "attributes": {
+              "speed": 40.0,
+              "speedLimit": 30.0
+            },
+            "deviceId": 9,
+            "eventTime": "2026-11-26T15:46:32.000+00:00",
+            "geofenceId": 0,
+            "id": 35,
+            "maintenanceId": 0,
+            "positionId": 77,
+            "type": "deviceOverspeed"
+          },
+          {
+            "attributes": {},
+            "deviceId": 9,
+            "eventTime": "2026-11-26T15:46:32.000+00:00",
+            "geofenceId": 9,
+            "id": 36,
+            "maintenanceId": 0,
+            "positionId": 77,
+            "type": "geofenceExit"
+          }
+        ]
+      },
+      "trackcore": {
+        "status": 200,
+        "body": [
+          {
+            "attributes": {},
+            "deviceId": 1,
+            "eventTime": "2026-11-26T15:43:32.000+00:00",
+            "geofenceId": 0,
+            "id": 1,
+            "maintenanceId": 0,
+            "positionId": 2,
+            "type": "deviceMoving"
+          },
+          {
+            "attributes": {
+              "geofenceName": "Diff zone"
+            },
+            "deviceId": 1,
+            "eventTime": "2026-11-26T15:44:32.000+00:00",
+            "geofenceId": 1,
+            "id": 2,
+            "maintenanceId": 0,
+            "positionId": 3,
+            "type": "geofenceEnter"
+          },
+          {
+            "attributes": {
+              "speed": 20.577825335418552,
+              "speedLimit": 15.433369001563914
+            },
+            "deviceId": 1,
+            "eventTime": "2026-11-26T15:46:32.000+00:00",
+            "geofenceId": 0,
+            "id": 3,
+            "maintenanceId": 0,
+            "positionId": 5,
+            "type": "deviceOverspeed"
+          },
+          {
+            "attributes": {
+              "duration": 120,
+              "enterTime": "2026-11-26T15:44:32Z",
+              "geofenceName": "Diff zone"
+            },
+            "deviceId": 1,
+            "eventTime": "2026-11-26T15:46:32.000+00:00",
+            "geofenceId": 1,
+            "id": 4,
+            "maintenanceId": 0,
+            "positionId": 5,
+            "type": "geofenceExit"
+          }
+        ]
+      }
+    },
+    {
+      "endpoint": "GET /api/reports/summary",
+      "reference": {
+        "status": 200,
+        "body": [
+          {
+            "averageSpeed": 0.0,
+            "deviceId": 9,
+            "deviceName": "Diff device",
+            "distance": 3997.8796072099467,
+            "endHours": 0,
+            "endOdometer": 3997.8796072099467,
+            "endTime": "2026-11-26T15:50:32.000+00:00",
+            "engineHours": 0,
+            "maxSpeed": 45.0,
+            "spentFuel": 0.0,
+            "startHours": 0,
+            "startOdometer": 0.0,
+            "startTime": "2026-11-26T15:42:32.000+00:00"
+          }
+        ]
+      },
+      "trackcore": {
+        "status": 200,
+        "body": [
+          {
+            "averageSpeed": 0,
+            "deviceId": 1,
+            "deviceName": "Diff device",
+            "distance": 3997.87,
+            "endHours": 0,
+            "endOdometer": 3997.87,
+            "endTime": "2026-11-26T15:50:32.000+00:00",
+            "engineHours": 0,
+            "maxSpeed": 45,
+            "spentFuel": 0,
+            "startHours": 0,
+            "startOdometer": 0,
+            "startTime": "2026-11-26T15:42:32.000+00:00"
+          }
+        ]
+      }
+    },
+    {
+      "endpoint": "GET /api/reports/trips",
+      "reference": {
+        "status": 200,
+        "body": [
+          {
+            "averageSpeed": 16.190079782664547,
+            "business": false,
+            "deviceId": 9,
+            "deviceName": "Diff device",
+            "distance": 3997.8796072099467,
+            "driverName": null,
+            "driverUniqueId": null,
+            "duration": 480000,
+            "endAddress": null,
+            "endLat": 48.83,
+            "endLon": 2.33,
+            "endOdometer": 3997.8796072099467,
+            "endPositionId": 81,
+            "endTime": "2026-11-26T15:50:32.000+00:00",
+            "maxSpeed": 45.0,
+            "spentFuel": 0.0,
+            "startAddress": null,
+            "startLat": 48.86,
+            "startLon": 2.36,
+            "startOdometer": 0.0,
+            "startPositionId": 73,
+            "startTime": "2026-11-26T15:42:32.000+00:00"
+          }
+        ]
+      },
+      "trackcore": {
+        "status": 200,
+        "body": [
+          {
+            "averageSpeed": 16.190040876666664,
+            "business": false,
+            "deviceId": 1,
+            "deviceName": "Diff device",
+            "distance": 3997.87,
+            "driverName": null,
+            "driverUniqueId": null,
+            "duration": 480000,
+            "endAddress": null,
+            "endLat": 48.83,
+            "endLon": 2.33,
+            "endOdometer": 3997.87,
+            "endPositionId": 9,
+            "endTime": "2026-11-26T15:50:32.000+00:00",
+            "maxSpeed": 45,
+            "spentFuel": 0,
+            "startAddress": null,
+            "startLat": 48.86,
+            "startLon": 2.36,
+            "startOdometer": 0,
+            "startPositionId": 1,
+            "startTime": "2026-11-26T15:42:32.000+00:00"
+          }
+        ]
+      }
+    },
+    {
+      "endpoint": "GET /api/reports/stops",
+      "reference": {
+        "status": 200,
+        "body": []
+      },
+      "trackcore": {
+        "status": 200,
+        "body": []
+      }
+    },
+    {
+      "endpoint": "GET /api/reports/geofences",
+      "reference": {
+        "status": 200,
+        "body": []
+      },
+      "trackcore": {
+        "status": 200,
+        "body": []
+      }
+    },
+    {
+      "endpoint": "GET /api/devices/{unknown}",
+      "reference": {
+        "status": 404,
+        "body": {
+          "message": "Not Found",
+          "status": "404",
+          "url": "http://127.0.0.1:18082/api/devices/987654"
+        }
+      },
+      "trackcore": {
+        "status": 404
+      }
+    },
+    {
+      "endpoint": "POST /api/devices (invalid)",
+      "reference": {
+        "status": 400,
+        "raw": "Unexpected character ('b' (code 98)): was expecting double-quote to start field name\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 2]"
+      },
+      "trackcore": {
+        "status": 400,
+        "raw": "malformed JSON: invalid character 'b' looking for beginning of object key string"
+      }
+    },
+    {
+      "endpoint": "GET /api/devices (no session)",
+      "reference": {
+        "status": 401,
+        "raw": "jakarta.ws.rs.WebApplicationException: HTTP 401 Unauthorized\n\tat org.traccar.api.security.SecurityRequestFilter.filter(SecurityRequestFilter.java:107)\n\tat org.glassfish.jersey.server.ContainerFilterin…"
+      },
+      "trackcore": {
+        "status": 401,
+        "raw": "HTTP 401 Unauthorized"
+      }
+    },
+    {
+      "endpoint": "GET /api/session (no session)",
+      "reference": {
+        "status": 404,
+        "raw": "jakarta.ws.rs.WebApplicationException: HTTP 404 Not Found\n\tat org.traccar.api.resource.SessionResource.get(SessionResource.java:104)\n\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invok…"
+      },
+      "trackcore": {
+        "status": 404
+      }
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "protocol": "navis",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "upstream-test",
+    "source": "src/test/java/org/traccar/protocol/NavisFrameDecoderTest.java",
+    "method": "testDecodeFlex30Negotiation",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0"
+  },
+  "session": {},
+  "steps": [
+    {
+      "line": 47,
+      "mode": "frame",
+      "input": "404e544301000000000000002a005e6c2a3e464c4558b01e1efffffe300a08080ffffe08000000580028002bc0000000000000b4000000000000",
+      "expect": {
+        "frames": [
+          "404e544301000000000000002a005e6c2a3e464c4558b01e1efffffe300a08080ffffe08000000580028002bc0000000000000b4000000000000"
+        ]
+      }
+    }
+  ]
+}

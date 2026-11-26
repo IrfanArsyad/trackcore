@@ -1,0 +1,21 @@
+{
+  "protocol": "gps103",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "derived",
+    "source": "src/main/java/org/traccar/protocol/Gps103ProtocolDecoder.java",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0",
+    "notes": "photo reassembly: 'vtN' announces N packets (newMediaBuffer); 'vr' chunks carry index(LE16), 2 skipped bytes, data and 2 trailing bytes; the last chunk yields an outdated position with the image"
+  },
+  "session": {},
+  "steps": [
+    {"name": "announce", "text": "imei:864180034124375,vt2,190116192753,,F,172750.000,A,3649.2186,N,00235.8411,W,0.00,0,,0,0,51.93%,,+22;",
+     "expect": {"positions": [{"attributes": {"event": null, "fuel1": 51.93, "temp1": 22}, "attributeTypes": {"temp1": "integer"}}]}},
+    {"name": "chunk0", "text": "imei:864180034124375,vr,00000000aabbcc1234;", "expect": {"mediaCount": 0}},
+    {"name": "chunk1", "text": "imei:864180034124375,vr,01000000ddee1234;", "expect": {"mediaCount": 1, "positions": [
+      {"checks": "attributes", "outdated": true, "attributes": {"image": "864180034124375-1780315200.jpg"}}]}},
+    {"name": "chunk-without-announce", "text": "imei:864180034124375,vr,01000000ddee1234;", "expect": {"error": "invalid"}}
+  ]
+}

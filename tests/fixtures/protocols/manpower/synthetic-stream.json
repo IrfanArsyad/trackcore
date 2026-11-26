@@ -1,0 +1,12 @@
+{
+  "protocol": "manpower",
+  "transport": "tcp",
+  "provenance": {"kind": "synthetic", "notes": "';' framed stream built from ManPowerProtocolDecoderTest vectors: coalesced frames, partial frame and a non-matching frame"},
+  "session": {},
+  "steps": [
+    {"name": "coalesced", "mode": "stream",
+     "text": "simei:352581250259539,,,tracker,51,24,1.73,130426023608,A,3201.5462,N,03452.2975,E,0.01,28B9,1DED,425,01,,,,,,,,,;bogus;simei:3525",
+     "expect": {"identify": "352581250259539", "positions": [{"fixTime": "2013-04-26T02:36:08Z", "valid": true, "latitude": 32.02577, "longitude": 34.871625,
+       "tolerance": 0.00001, "speedKnots": 0.01, "attributes": {"status": "tracker"}}], "remainder": "73696d65693a33353235"}}
+  ]
+}

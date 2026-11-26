@@ -1,0 +1,128 @@
+{
+  "protocol": "meitrack",
+  "transport": "tcp",
+  "description": "Command encoding for the types the upstream encoder supports beyond MeitrackProtocolEncoderTest.",
+  "provenance": {
+    "kind": "derived",
+    "source": "src/main/java/org/traccar/protocol/MeitrackProtocolEncoder.java",
+    "notes": "Expected outputs derived from the upstream encoder format and Checksum.sum."
+  },
+  "session": {
+    "uniqueId": "123456789012345"
+  },
+  "steps": [
+    {
+      "command": {
+        "type": "engineStop"
+      },
+      "expect": {
+        "outputText": "@@A33,123456789012345,C01,0,12222*DA\r\n"
+      }
+    },
+    {
+      "command": {
+        "type": "engineResume"
+      },
+      "expect": {
+        "outputText": "@@A33,123456789012345,C01,0,02222*D9\r\n"
+      }
+    },
+    {
+      "command": {
+        "type": "alarmArm"
+      },
+      "expect": {
+        "outputText": "@@A33,123456789012345,C01,0,22122*DA\r\n"
+      }
+    },
+    {
+      "command": {
+        "type": "alarmDisarm"
+      },
+      "expect": {
+        "outputText": "@@A33,123456789012345,C01,0,22022*D9\r\n"
+      }
+    },
+    {
+      "session": {
+        "options": {
+          "alternative": "true"
+        }
+      },
+      "command": {
+        "type": "alarmArm"
+      },
+      "expect": {
+        "outputText": "@@A27,123456789012345,B21,1*BA\r\n"
+      }
+    },
+    {
+      "command": {
+        "type": "alarmDisarm"
+      },
+      "expect": {
+        "outputText": "@@A27,123456789012345,B21,0*B9\r\n"
+      }
+    },
+    {
+      "command": {
+        "type": "requestPhoto",
+        "attributes": {
+          "index": 3
+        }
+      },
+      "expect": {
+        "outputText": "@@A46,123456789012345,D03,3,camera_picture.jpg*1E\r\n"
+      }
+    },
+    {
+      "command": {
+        "type": "custom",
+        "attributes": {
+          "data": "F02"
+        }
+      },
+      "expect": {
+        "outputText": "@@A25,123456789012345,F02*5E\r\n"
+      }
+    },
+    {
+      "command": {
+        "type": "sendSms",
+        "attributes": {
+          "phone": "123"
+        }
+      },
+      "expect": {
+        "outputText": "@@A36,123456789012345,C02,0,123,null*62\r\n"
+      }
+    },
+    {
+      "command": {
+        "type": "custom"
+      },
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "command": {
+        "type": "custom",
+        "attributes": {
+          "data": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "expect": {
+        "error": "toolarge"
+      }
+    },
+    {
+      "command": {
+        "type": "rebootDevice"
+      },
+      "expect": {
+        "error": "unsupported"
+      }
+    }
+  ]
+}

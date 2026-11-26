@@ -1,0 +1,157 @@
+{
+  "protocol": "atrack",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "synthetic",
+    "notes": "TrackCore-authored: binary report field values, ACK bytes (0xFE02 + unit id + index), keep-alive echo, alarmMap/decimalFuel options, truncated record after the ACK; values computed from the upstream vector 40501e58... (AtrackProtocolDecoderTest line 133)."
+  },
+  "session": {},
+  "frameCheck": true,
+  "steps": [
+    {
+      "name": "report_ack",
+      "input": "40501e58003301e000014104d8f19682525ecd5d525ee344525ee35effc88815026ab4d70000020000104403de01000b0000000007d007d000",
+      "expect": {
+        "identify": "352964052096642",
+        "positions": [
+          {
+            "fixTime": "2013-10-16T17:31:09Z",
+            "deviceTime": "2013-10-16T19:04:36Z",
+            "valid": true,
+            "latitude": 40.547543,
+            "longitude": -3.635179,
+            "course": 0,
+            "speedKnots": 5.939527,
+            "attributes": {
+              "type": 2,
+              "odometer": 416400,
+              "hdop": 99.0,
+              "input": 1,
+              "output": 0,
+              "adc1": 0.0,
+              "temp1": 200.0,
+              "temp2": 200.0,
+              "driverUniqueId": null,
+              "alarm": null
+            },
+            "attributeTypes": {
+              "type": "integer",
+              "odometer": "long",
+              "hdop": "double",
+              "temp1": "double"
+            }
+          }
+        ],
+        "responses": [
+          "fe0200014104d8f1968201e0"
+        ],
+        "ackPolicy": "afterCommit"
+      }
+    },
+    {
+      "name": "keepalive_echo",
+      "input": "fe0200014104d8f196820001",
+      "expect": {
+        "responses": [
+          "fe0200014104d8f196820001"
+        ],
+        "ackPolicy": "immediate"
+      }
+    },
+    {
+      "name": "alarm_map",
+      "session": {
+        "options": {
+          "alarmMap": "2=sos,5=powerCut,bad"
+        }
+      },
+      "input": "40501e58003301e000014104d8f19682525ecd5d525ee344525ee35effc88815026ab4d70000020000104403de01000b0000000007d007d000",
+      "expect": {
+        "positions": [
+          {
+            "attributes": {
+              "alarm": "sos",
+              "type": 2
+            }
+          }
+        ],
+        "responses": [
+          "fe0200014104d8f1968201e0"
+        ]
+      }
+    },
+    {
+      "name": "fuls_hex",
+      "session": {
+        "options": {
+          "alarmMap": ""
+        }
+      },
+      "input": "4050b5ed004a2523000310c83713f8c05a88b43e5a88b43f5a88b43f021e0ad5fffdc0a800f3020003059100080000000000000007d007d046554c533a463d3230393120743d3137204e3d3039303100",
+      "expect": {
+        "identify": "862877033691328",
+        "positions": [
+          {
+            "attributes": {
+              "fuel": 230.5,
+              "message": null
+            }
+          }
+        ],
+        "responses": [
+          "fe02000310c83713f8c02523"
+        ]
+      }
+    },
+    {
+      "name": "fuls_decimal",
+      "session": {
+        "options": {
+          "decimalFuel": "true"
+        }
+      },
+      "input": "4050b5ed004a2523000310c83713f8c05a88b43e5a88b43f5a88b43f021e0ad5fffdc0a800f3020003059100080000000000000007d007d046554c533a463d3230393120743d3137204e3d3039303100",
+      "expect": {
+        "positions": [
+          {
+            "attributes": {
+              "fuel": 90.1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "truncated_record_keeps_ack",
+      "frameCheck": false,
+      "session": {
+        "options": {
+          "custom": "true",
+          "decimalFuel": "false"
+        }
+      },
+      "input": "40501e58003301e000014104d8f19682525ecd5d525ee344525ee35effc88815026ab4d70000020000104403de01000b0000000007d007d000",
+      "expect": {
+        "responses": [
+          "fe0200014104d8f1968201e0"
+        ]
+      }
+    },
+    {
+      "name": "header_only",
+      "frameCheck": false,
+      "input": "40501e58003301e000014104",
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "two_bytes",
+      "frameCheck": false,
+      "input": "4050",
+      "expect": {
+        "error": "invalid"
+      }
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{{- /*
+Default English notification templates. Subjects/digests are ported from the
+upstream Velocity templates (templates/notifications/en/*.vm, Traccar v6.17.0,
+Apache-2.0). Every event type defines "<type>.subject" and "<type>.digest";
+"body" is the shared HTML layout (html/template, contextually escaped).
+Data: see TemplateData in templates.go.
+*/ -}}
+{{define "commandResult.subject"}}{{.Device.Name}}: command result received{{end}}
+{{define "commandResult.digest"}}{{.Device.Name}} command result received: {{attr .Event.Attributes "result"}} at {{.Time}}{{end}}
+{{define "deviceOnline.subject"}}{{.Device.Name}}: online{{end}}
+{{define "deviceOnline.digest"}}{{.Device.Name}} online at {{.Time}}{{end}}
+{{define "deviceUnknown.subject"}}{{.Device.Name}}: status is unknown{{end}}
+{{define "deviceUnknown.digest"}}{{.Device.Name}} status is unknown at {{.Time}}{{end}}
+{{define "deviceOffline.subject"}}{{.Device.Name}}: offline{{end}}
+{{define "deviceOffline.digest"}}{{.Device.Name}} offline at {{.Time}}{{end}}
+{{define "deviceInactive.subject"}}{{.Device.Name}}: inactive{{end}}
+{{define "deviceInactive.digest"}}{{.Device.Name}} has been inactive since {{.LastUpdate}}{{end}}
+{{define "queuedCommandSent.subject"}}{{.Device.Name}}: queued command sent{{end}}
+{{define "queuedCommandSent.digest"}}{{.Device.Name}} queued command {{attr .Event.Attributes "commandType"}} sent at {{.Time}}{{end}}
+{{define "deviceMoving.subject"}}{{.Device.Name}}: moving{{end}}
+{{define "deviceMoving.digest"}}{{.Device.Name}} moving at {{.Time}}{{end}}
+{{define "deviceStopped.subject"}}{{.Device.Name}}: stopped{{end}}
+{{define "deviceStopped.digest"}}{{.Device.Name}} stopped at {{.Time}}{{end}}
+{{define "deviceOverspeed.subject"}}{{.Device.Name}}: exceeds the speed{{end}}
+{{define "deviceOverspeed.digest"}}{{.Device.Name}} exceeds the speed {{.Speed}}{{if .Geofence}} in {{.Geofence.Name}}{{end}} at {{.Time}}{{end}}
+{{define "deviceFuelDrop.subject"}}{{.Device.Name}}: fuel drop{{end}}
+{{define "deviceFuelDrop.digest"}}{{.Device.Name}} fuel drop at {{.Time}}{{end}}
+{{define "deviceFuelIncrease.subject"}}{{.Device.Name}}: fuel increase{{end}}
+{{define "deviceFuelIncrease.digest"}}{{.Device.Name}} fuel increase at {{.Time}}{{end}}
+{{define "geofenceEnter.subject"}}{{.Device.Name}}: has entered geofence{{end}}
+{{define "geofenceEnter.digest"}}{{.Device.Name}} has entered geofence {{.GeofenceName}} at {{.Time}}{{end}}
+{{define "geofenceExit.subject"}}{{.Device.Name}}: has exited geofence{{end}}
+{{define "geofenceExit.digest"}}{{.Device.Name}} has exited geofence {{.GeofenceName}} at {{.Time}}{{end}}
+{{define "geofenceDwell.subject"}}{{.Device.Name}}: dwelling in geofence{{end}}
+{{define "geofenceDwell.digest"}}{{.Device.Name}} is dwelling in geofence {{.GeofenceName}} at {{.Time}}{{end}}
+{{define "alarm.subject"}}{{.Device.Name}}: alarm!{{end}}
+{{define "alarm.digest"}}{{.Device.Name}} alarm: {{.Alarm}} at {{.Time}}{{end}}
+{{define "ignitionOn.subject"}}{{.Device.Name}}: ignition ON{{end}}
+{{define "ignitionOn.digest"}}{{.Device.Name}} ignition ON at {{.Time}}{{end}}
+{{define "ignitionOff.subject"}}{{.Device.Name}}: ignition OFF{{end}}
+{{define "ignitionOff.digest"}}{{.Device.Name}} ignition OFF at {{.Time}}{{end}}
+{{define "maintenance.subject"}}{{.Device.Name}}: maintenance is required{{end}}
+{{define "maintenance.digest"}}{{.Device.Name}} maintenance {{.MaintenanceName}} is required at {{.Time}}{{end}}
+{{define "textMessage.subject"}}{{.Device.Name}}: text message received{{end}}
+{{define "textMessage.digest"}}{{.Device.Name}} text message: {{attr .Event.Attributes "message"}} at {{.Time}}{{end}}
+{{define "driverChanged.subject"}}{{.Device.Name}}: driver has changed{{end}}
+{{define "driverChanged.digest"}}Driver {{.DriverName}} has changed in {{.Device.Name}} at {{.Time}}{{end}}
+{{define "media.subject"}}{{.Device.Name}}: media received{{end}}
+{{define "media.digest"}}{{.Device.Name}} has sent {{or (attr .Event.Attributes "media") "media"}} at {{.Time}}{{end}}
+{{define "proximity.subject"}}{{.Device.Name}}: proximity{{end}}
+{{define "proximity.digest"}}{{.Device.Name}} proximity alert at {{.Time}}{{end}}
+{{define "custom.subject"}}{{.Device.Name}}: {{or (attr .Event.Attributes "title") "custom event"}}{{end}}
+{{define "custom.digest"}}{{.Device.Name}}: {{or (attr .Event.Attributes "message") "custom event"}} at {{.Time}}{{end}}
+{{define "geofenceCrossed.subject"}}{{.Device.Name}}: has crossed geofence{{end}}
+{{define "geofenceCrossed.digest"}}{{.Device.Name}} has crossed geofence {{.GeofenceName}} at {{.Time}}{{end}}
+{{define "proximityEnter.subject"}}{{.Device.Name}}: proximity enter{{end}}
+{{define "proximityEnter.digest"}}{{.Device.Name}} came close to {{or (attr .Event.Attributes "otherDeviceName") "another device"}} at {{.Time}}{{end}}
+{{define "proximityExit.subject"}}{{.Device.Name}}: proximity exit{{end}}
+{{define "proximityExit.digest"}}{{.Device.Name}} moved away from {{or (attr .Event.Attributes "otherDeviceName") "another device"}} at {{.Time}}{{end}}
+{{define "unaccompaniedMotion.subject"}}{{.Device.Name}}: unaccompanied motion{{end}}
+{{define "unaccompaniedMotion.digest"}}{{.Device.Name}} is moving without an accompanying device at {{.Time}}{{end}}
+{{define "test.subject"}}Test notification{{end}}
+{{define "test.digest"}}Test notification from TrackCore at {{.Time}}{{end}}
+{{define "body"}}<!DOCTYPE html>
+<html>
+<body>
+{{if .Device.Name}}Device: {{.Device.Name}}<br>{{end}}
+{{.Digest}}<br>
+Time: {{.Time}}<br>
+{{if .Point}}Point: {{if .Link}}<a href="{{.Link}}">{{.Point}}</a>{{else}}{{.Point}}{{end}}<br>{{end}}
+{{if .WebURL}}<br><a href="{{.WebURL}}/settings/notifications">Notification settings</a>{{end}}
+</body>
+</html>{{end}}

@@ -1,0 +1,27 @@
+{
+  "protocol": "apel",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "derived",
+    "source": "src/test/java/org/traccar/protocol/ApelProtocolDecoderTest.java",
+    "method": "testDecode",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0",
+    "notes": "the upstream test method has no active assertions; these frames are the hex vectors commented out in it, in their natural session order (login, T104 state, last log index, three archive records). Expected values derived from ApelProtocolDecoder source; responses carry CRC32 (zlib) trailers"
+  },
+  "session": {},
+  "frameCheck": true,
+  "steps": [
+    {"name": "login", "input": "0c002900f12a00000f003235303032363533343135313036340f0033353638393530333632373938313101002000000000",
+     "expect": {"identify": "356895036279811"}},
+    {"name": "state-t104", "input": "5c00380046e6a95136b693277f11b41a00172709f2ff03160002b9bc630007000000000000000000000000000000c31071090000880500000000000000000000",
+     "expect": {"ackPolicy": "afterCommit", "positions": [{"fixTime": "2013-06-01T12:17:10Z", "valid": true, "course": 23.43, "altitude": -14,
+       "attributes": {"hdop": 23, "sat": 3, "rssi": 22, "event": 512, "odometer": 6536377, "input": 7, "output": 0, "count1": 2417, "adc8": 4291, "count2": 1416},
+       "attributeTypes": {"odometer": "long", "event": "integer"}}]}},
+    {"name": "last-log-index", "input": "7900040069ea030000000000", "expect": {}},
+    {"name": "archive", "input": "8300c20003006aea03005c003800223aab5107a393276617b41a0030d506e3000414010250bf630007000000000000000000000000000000c3107209000089050000000000006bea03005c003800403aab5107a393276617b41a0030d506e3000414010250bf630007000000000000000000000000000000c3107209000089050000000000006cea03005c0038005e3aab5107a393276617b41a0030d506e3000414010250bf630007000000000000000000000000000000c31072090000890500000000000000000000",
+     "expect": {"positions": [{"attributes": {"archive": true, "index": 256619}, "attributeTypes": {"index": "long"}},
+       {"attributes": {"index": 256620}}, {"attributes": {"index": 256621}}]}}
+  ]
+}

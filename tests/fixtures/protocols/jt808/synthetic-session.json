@@ -1,0 +1,145 @@
+{
+  "protocol": "jt808",
+  "transport": "tcp",
+  "description": "identity, ACK/response bytes and text frames on one connection",
+  "provenance": {
+    "kind": "synthetic",
+    "notes": "TrackCore-authored; inputs are upstream test vectors or messages built to the JT/T 808 layout; expected responses follow Jt808ProtocolDecoder.formatMessage + Jt808FrameEncoder (verified by hand: lengths and XOR)"
+  },
+  "session": {},
+  "frameCheck": true,
+  "steps": [
+    {
+      "name": "text_before_identity_ignored",
+      "text": "(740190311185,1,001,ELOCK,3,529439)",
+      "expect": {}
+    },
+    {
+      "name": "register",
+      "input": "7e0100002d013511221122000500000000373031303748422d52303347424400000000000000000000003233363631303402cbd5424136383630387e",
+      "expect": {
+        "identify": "13511221122",
+        "ackPolicy": "afterCommit",
+        "responses": [
+          "7e8100000f0135112211220000000500303133353131323231313232b87e"
+        ]
+      }
+    },
+    {
+      "name": "auth",
+      "input": "7e0102000e013511221122000661757468656e7469636174696f6e3f7e",
+      "expect": {
+        "identify": "13511221122",
+        "responses": [
+          "7e8001000501351122112200000006010200b57e"
+        ]
+      }
+    },
+    {
+      "name": "text_result_after_identity",
+      "text": "(740190311185,1,001,ELOCK,3,529439)",
+      "expect": {
+        "positions": [
+          {
+            "checks": "attributes",
+            "outdated": true,
+            "attributes": {
+              "result": "(740190311185,1,001,ELOCK,3,529439)"
+            }
+          }
+        ],
+        "commandResults": [
+          {
+            "result": "(740190311185,1,001,ELOCK,3,529439)"
+          }
+        ],
+        "responses": []
+      }
+    },
+    {
+      "name": "base2_time_echo",
+      "text": "(794104004140,1,001,BASE,2,TIME)",
+      "expect": {
+        "responseTexts": [
+          "(794104004140,1,001,BASE,2,20260601120000)"
+        ]
+      }
+    },
+    {
+      "name": "heartbeat_general_response",
+      "input": "7e0002000004304832546500b7ca7e",
+      "expect": {
+        "identify": "43048325465",
+        "responses": [
+          "7e80010005043048325465000000b70002004e7e"
+        ]
+      }
+    },
+    {
+      "name": "time_sync_response",
+      "input": "7e0109000001391234567800090000007e",
+      "expect": {
+        "identify": "13912345678",
+        "responses": [
+          "7e81090008013912345678000007ea06010c000000567e"
+        ]
+      }
+    },
+    {
+      "name": "escaped_id_in_response",
+      "input": "7e0002000001391234567d01000900007e",
+      "expect": {
+        "identify": "13446301835492",
+        "responses": [
+          "7e8001000501391234567d0100000009000200ba7e"
+        ]
+      }
+    },
+    {
+      "name": "alternative_delimiter",
+      "input": "e70002000000013912345678000a00e7",
+      "expect": {
+        "identify": "13912345678",
+        "responses": [
+          "e780010005000139123456780000000a000200bce7"
+        ]
+      }
+    },
+    {
+      "name": "protocol_version_register",
+      "input": "7e0100405c010000086649607758216452180000000000000000000000000000004d443330300000000000000000000000000000000000000000000000000038363634393630373735383231363400000000000000000000000000000004000000000000000000000000000000007a7e",
+      "expect": {
+        "identify": "866496077582164",
+        "responses": [
+          "7e81004017010000086649607758216400005218003030303030383636343936303737353832313634bf7e"
+        ]
+      }
+    },
+    {
+      "name": "short_response_0x4401",
+      "input": "7e550184337401903111850622072002454206133574075359513a0000080100000001aa00005ded05e203000000000c06005affb5ffb40a0302dc65100100137e",
+      "expect": {
+        "identify": "740190311185",
+        "positions": [
+          {
+            "checks": "attributes",
+            "attributes": {
+              "charge": true
+            }
+          }
+        ],
+        "responses": [
+          "7e4401000374019031118501550100537e"
+        ]
+      }
+    },
+    {
+      "name": "unknown_type_no_response",
+      "input": "7e0f0f000001391234567800090000007e",
+      "expect": {
+        "identify": "13912345678",
+        "responses": []
+      }
+    }
+  ]
+}

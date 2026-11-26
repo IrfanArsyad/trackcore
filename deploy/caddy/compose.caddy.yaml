@@ -1,0 +1,28 @@
+# Optional TLS reverse proxy (Caddy) in front of TrackCore.
+#   docker compose -f compose.yaml -f deploy/caddy/compose.caddy.yaml up -d
+# Set TRACKCORE_HTTP_BIND=127.0.0.1 in .env so port 8082 is not exposed
+# publicly while Caddy serves 80/443.
+services:
+  caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    depends_on: [trackcore]
+    environment:
+      TRACKCORE_DOMAIN: ${TRACKCORE_DOMAIN:?set TRACKCORE_DOMAIN in .env}
+      ACME_EMAIL: ${ACME_EMAIL:-}
+    ports:
+      - "80:80/tcp"
+      - "443:443/tcp"
+      - "443:443/udp"   # HTTP/3
+    volumes:
+      - ./deploy/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks: [edge]
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  caddy-data:
+  caddy-config:

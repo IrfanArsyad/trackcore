@@ -1,0 +1,222 @@
+{
+  "protocol": "suntech",
+  "transport": "tcp",
+  "description": "TCP fragmentation and coalescing through Frame (text, binary universal and zip frames)",
+  "provenance": {
+    "kind": "synthetic",
+    "notes": "Upstream SuntechProtocolDecoderTest vectors (Traccar v6.17.0) concatenated with their CR delimiter and split at arbitrary points, plus a leading stray CR; checks Frame/Decode on streams."
+  },
+  "session": {},
+  "steps": [
+    {
+      "name": "coalescedText",
+      "mode": "stream",
+      "input": "53413230305354543b3331373635323b3034323b32303132303731383b31353a33373a31323b31366434313b2d31352e3631383735353b2d3035362e3038333234313b3030302e3032343b3030302e30303b383b313b34313534383b31322e31373b3130303030303b323b313937390d53543931303b416c6572743b3132333435363b3431303b32303134313031383b31383a33303a31323b2b33372e3437383737343b2b3132362e3838393639303b3030302e3030303b3030302e30303b303b342e303b313b363030320d",
+      "expect": {
+        "identify": "123456",
+        "positions": [
+          {
+            "fixTime": "2012-07-18T15:37:12Z",
+            "valid": true,
+            "latitude": -15.618755,
+            "longitude": -56.083241,
+            "attributes": {
+              "type": "STT",
+              "versionFw": "042",
+              "odometer": 41548,
+              "power": 12.17,
+              "ignition": true,
+              "in1": false,
+              "out1": false,
+              "status": 2,
+              "index": 1979,
+              "sat": 8
+            },
+            "attributeTypes": {
+              "odometer": "integer",
+              "power": "double",
+              "index": "integer"
+            }
+          },
+          {
+            "fixTime": "2014-10-18T18:30:12Z",
+            "valid": false,
+            "latitude": 37.478774,
+            "longitude": 126.88969,
+            "attributes": {
+              "alarm": "general",
+              "versionFw": "410"
+            }
+          }
+        ],
+        "remainder": ""
+      }
+    },
+    {
+      "name": "fragmentedText",
+      "mode": "stream",
+      "chunks": [
+        "53413230305354543b33",
+        "31373635323b3034323b32303132303731383b31353a33373a31323b31366434313b2d31352e3631383735353b2d3035362e",
+        "3038333234313b3030302e3032343b3030302e30303b383b313b34313534383b31322e31373b3130303030303b323b313937390d5354393130",
+        "3b416c6572743b3132333435363b3431303b32303134313031383b31383a33303a31323b2b33372e3437383737343b2b3132362e3838393639303b3030302e3030303b3030302e30303b303b342e303b313b363030320d"
+      ],
+      "expect": {
+        "positions": [
+          {
+            "fixTime": "2012-07-18T15:37:12Z",
+            "valid": true,
+            "latitude": -15.618755,
+            "longitude": -56.083241,
+            "attributes": {
+              "type": "STT",
+              "versionFw": "042",
+              "odometer": 41548,
+              "power": 12.17,
+              "ignition": true,
+              "in1": false,
+              "out1": false,
+              "status": 2,
+              "index": 1979,
+              "sat": 8
+            },
+            "attributeTypes": {
+              "odometer": "integer",
+              "power": "double",
+              "index": "integer"
+            }
+          },
+          {
+            "fixTime": "2014-10-18T18:30:12Z",
+            "valid": false,
+            "latitude": 37.478774,
+            "longitude": 126.88969,
+            "attributes": {
+              "alarm": "general",
+              "versionFw": "410"
+            }
+          }
+        ],
+        "remainder": ""
+      }
+    },
+    {
+      "name": "uexWithInnerCrLf",
+      "mode": "stream",
+      "input": "53543630305545583b3030383732383332373b32303b3532303b32303139303231383b31303a35363a35313b30626631613839333b3333343b32303b326631393b31383b2b32302e3531343139353b2d3130302e3734333539373b3030302e3031353b3030302e30303b393b313b333732303830383b31322e38393b3030303030303b34343b745f303d30443b4e5f303d303535312e303b745f313d31343b4e5f313d303339462e303b515f443d30420d0a3b39453b3031303434303b342e313b310d",
+      "expect": {
+        "identify": "008728327",
+        "positions": [
+          {
+            "fixTime": "2019-02-18T10:56:51Z",
+            "latitude": 20.514195,
+            "longitude": -100.743597,
+            "attributes": {
+              "temp0": 13,
+              "temp1": 20,
+              "fuel0": 1361,
+              "fuel1": 927,
+              "drivingQuality": 11,
+              "fuel": 2288.0,
+              "type": "UEX"
+            },
+            "attributeTypes": {
+              "temp0": "integer",
+              "fuel": "double"
+            }
+          }
+        ],
+        "remainder": ""
+      }
+    },
+    {
+      "name": "mixedBinaryAndZip",
+      "mode": "stream",
+      "chunks": [
+        "81004e05200013",
+        "383fffff3401000301130a0512080400000000000000000000000047f9d5846a06810072225214010100020300a8002604c1000004b000000470000025a100000000000025c4000000a60200",
+        "3210511340877028813f180c170016041051290c0635652d793653000038001a30e601665e56",
+        "00000001007500027127040001030d53413230305354543b3331373635323b3034323b32303132303731383b31353a33373a31323b31366434313b2d31352e3631383735353b2d3035362e3038333234313b3030302e3032343b3030302e30303b383b313b34313534383b31322e31373b3130303030303b323b313937390d"
+      ],
+      "expect": {
+        "positions": [
+          {
+            "checks": "attributes"
+          },
+          {
+            "checks": "attributes"
+          },
+          {
+            "fixTime": "2012-07-18T15:37:12Z",
+            "valid": true,
+            "latitude": -15.618755,
+            "longitude": -56.083241,
+            "attributes": {
+              "type": "STT",
+              "versionFw": "042",
+              "odometer": 41548,
+              "power": 12.17,
+              "ignition": true,
+              "in1": false,
+              "out1": false,
+              "status": 2,
+              "index": 1979,
+              "sat": 8
+            },
+            "attributeTypes": {
+              "odometer": "integer",
+              "power": "double",
+              "index": "integer"
+            }
+          }
+        ],
+        "remainder": ""
+      }
+    },
+    {
+      "name": "partialKept",
+      "mode": "stream",
+      "input": "53413230305354543b3331373635323b3034323b32303132303731383b31353a33373a31323b31366434313b2d31352e3631383735353b2d3035362e3038333234313b3030302e3032343b3030302e30303b383b313b34313534383b31322e31373b3130303030303b323b313937390d53543931303b416c6572743b3132333435363b34",
+      "expect": {
+        "positions": [
+          {
+            "fixTime": "2012-07-18T15:37:12Z",
+            "valid": true,
+            "latitude": -15.618755,
+            "longitude": -56.083241,
+            "attributes": {
+              "type": "STT",
+              "versionFw": "042",
+              "odometer": 41548,
+              "power": 12.17,
+              "ignition": true,
+              "in1": false,
+              "out1": false,
+              "status": 2,
+              "index": 1979,
+              "sat": 8
+            },
+            "attributeTypes": {
+              "odometer": "integer",
+              "power": "double",
+              "index": "integer"
+            }
+          }
+        ],
+        "remainder": "53543931303b416c6572743b3132333435363b34"
+      }
+    },
+    {
+      "name": "frames",
+      "mode": "frame",
+      "input": "0d53413230305354543b3331373635323b3034323b32303132303731383b31353a33373a31323b31366434313b2d31352e3631383735353b2d3035362e3038333234313b3030302e3032343b3030302e30303b383b313b34313534383b31322e31373b3130303030303b323b313937390d81004e05200013383fffff3401000301130a0512080400000000000000000000000047f9d5846a06810072225214010100020300a8002604c1000004b000000470000025a100000000000025c4000000a653543931303b416c6572743b3132333435363b3431303b32303134313031",
+      "expect": {
+        "frames": [
+          "53413230305354543b3331373635323b3034323b32303132303731383b31353a33373a31323b31366434313b2d31352e3631383735353b2d3035362e3038333234313b3030302e3032343b3030302e30303b383b313b34313534383b31322e31373b3130303030303b323b313937390d",
+          "81004e05200013383fffff3401000301130a0512080400000000000000000000000047f9d5846a06810072225214010100020300a8002604c1000004b000000470000025a100000000000025c4000000a6"
+        ],
+        "remainder": "53543931303b416c6572743b3132333435363b3431303b32303134313031"
+      }
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "protocol": "aplicom",
+  "transport": "tcp",
+  "description": "Field-level expectations for upstream AplicomProtocolDecoderTest vectors (upstream only asserts Checks.ATTRIBUTES / position()); values hand-decoded from the frame bytes following AplicomProtocolDecoder.",
+  "provenance": {
+    "kind": "derived",
+    "source": "src/test/java/org/traccar/protocol/AplicomProtocolDecoderTest.java",
+    "method": "testDecode",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0",
+    "notes": "D frame (line 80): selector 0x00221f, valid fix, driver id concatenation \"0\"+\"398269619\"; F frame (line 40) and H frame (line 48) attribute values; speeds in m/s."
+  },
+  "frameCheck": true,
+  "steps": [
+    {
+      "line": 80,
+      "input": "44c3014645e8e91b66001f00221f0b01f456ba1e0d56ba1e0b031f842200c6ef550c000000000017bd1cb30004",
+      "expect": {
+        "identify": "358741050989414",
+        "responses": [],
+        "ackPolicy": "none",
+        "positions": [
+          {
+            "uniqueId": "358741050989414",
+            "valid": true,
+            "fixTime": "2016-02-09T17:12:43Z",
+            "deviceTime": "2016-02-09T17:12:45Z",
+            "latitude": 52.39709,
+            "longitude": 13.037397,
+            "speed": 0,
+            "course": 0,
+            "attributes": {"event": 11, "eventInfo": 1, "satVisible": 12, "maximumSpeed": 0, "driverUniqueId": "0398269619"},
+            "attributeTypes": {"event": "integer", "satVisible": "integer", "driverUniqueId": "string"}
+          }
+        ]
+      }
+    },
+    {
+      "line": 40,
+      "input": "46c30144f667c1711f00340007ff750058b8f77701037c06b8000000330033000000000b760000425e0100640000b3a90185d5823155000131070204000219641004",
+      "expect": {
+        "positions": [
+          {
+            "checks": "attributes",
+            "outdated": true,
+            "deviceTime": "2017-03-03T04:56:23Z",
+            "attributes": {"event": 117, "rpm": 892, "rpmMax": 1720, "engineTemp": 51, "hours": 10562400000,
+              "serviceDistance": 16990, "fuel": 100, "fuelUsed": 45993, "odometer": 25548162, "obdSpeed": 49,
+              "speedMax": 85, "tachographSpeed": 49, "axle0": 6500, "axle1": 4100},
+            "attributeTypes": {"hours": "long", "fuelUsed": "long", "odometer": "long", "rpm": "integer"}
+          }
+        ]
+      }
+    },
+    {
+      "line": 48,
+      "input": "48c1014143b4493145004900203f6d014b5557c20003000015060110ff00c800000000000000003d01141e283c500100260404010200000000000000000000000000c8000000000000010200110019001e0064019003e8",
+      "expect": {
+        "identify": "353234020020549",
+        "positions": [
+          {
+            "checks": "attributes",
+            "outdated": true,
+            "attributes": {"h1Data": "100.0% 0.0% 0.0% 0.0% 0.0% 0.0%", "h1Total": 61, "h1XLimits": "20 30 40 60 80",
+              "h1YLimits": null, "h2XLimits": "17 25 30", "h2YLimits": "100 400 1000", "h2Index": 1},
+            "attributeTypes": {"h1Total": "long", "h1XLength": "integer"}
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "protocol": "suntech",
+  "transport": "tcp",
+  "description": "Malformed, truncated and unidentified messages",
+  "provenance": {
+    "kind": "synthetic",
+    "notes": "TrackCore-authored mutations of upstream SuntechProtocolDecoderTest vectors (Traccar v6.17.0): upstream throws (no position) on bad numbers, missing fields and short buffers."
+  },
+  "session": {},
+  "steps": [
+    {
+      "name": "badNumber",
+      "frameCheck": false,
+      "text": "SA200STT;317652;042;20120718;15:37:12;16d41;-15.618755;-056.083241;000.024;000.00;8;1;4x548;12.17;100000;2;1979",
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "badDate",
+      "frameCheck": false,
+      "text": "SA200STT;317652;042;20121318;15:37:12;16d41;-15.618755;-056.083241;000.024;000.00;8;1;41548;12.17;100000;2;1979",
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "missingFields",
+      "frameCheck": false,
+      "text": "SA200STT;317652;042;20120718;15:37:12;16d41",
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "universalBadMask",
+      "frameCheck": false,
+      "text": "STT;0560001616;ZZ;56",
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "unknownLegacyType",
+      "frameCheck": false,
+      "text": "SA200ALV;317652",
+      "expect": {
+        "identify": "317652"
+      }
+    },
+    {
+      "name": "unknownPrefix",
+      "frameCheck": false,
+      "text": "XYZ12;1;2;3",
+      "expect": {}
+    },
+    {
+      "name": "unidentified",
+      "frameCheck": false,
+      "text": "ST910;Location;;500;20170319;12:18:17;-22.846014;-046.322176;000.000;000.00;0;3.8;0;1;9159",
+      "expect": {}
+    },
+    {
+      "name": "truncatedBinary",
+      "frameCheck": false,
+      "input": "81004e05200013383fffff3401000301130a051208040000000000000000",
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "truncatedZip",
+      "frameCheck": false,
+      "input": "02003210511340877028813f180c170016041051",
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "zipOtherType",
+      "frameCheck": false,
+      "input": "02003211511340877028813f180c170016041051290c0635652d793653000038001a30e601665e560000000100750002712704000103",
+      "expect": {}
+    },
+    {
+      "name": "negativeZipLength",
+      "mode": "stream",
+      "input": "02ffff0000",
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "binaryNeedMore",
+      "mode": "frame",
+      "input": "81004e05200013383fffff3401000301130a0512080400000000000000000000000047f9d5846a06",
+      "expect": {
+        "frames": [],
+        "remainder": "81004e05200013383fffff3401000301130a0512080400000000000000000000000047f9d5846a06"
+      }
+    },
+    {
+      "name": "resultMessage",
+      "frameCheck": false,
+      "text": "ST300CMD;Res;511848119;319H;Disable1",
+      "expect": {
+        "identify": "511848119",
+        "positions": [
+          {
+            "checks": "attributes",
+            "outdated": true,
+            "attributes": {
+              "result": "319H;Disable1",
+              "type": "CMD"
+            }
+          }
+        ],
+        "ackPolicy": "none",
+        "responses": []
+      }
+    }
+  ]
+}

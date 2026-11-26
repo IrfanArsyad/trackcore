@@ -1,0 +1,34 @@
+{
+  "protocol": "jido",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "upstream-test",
+    "source": "src/test/java/org/traccar/protocol/JidoProtocolDecoderTest.java",
+    "method": "testDecode",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0"
+  },
+  "session": {},
+  "frameCheck": true,
+  "steps": [
+    {
+      "line": 13,
+      "text": "*12345678910101000,01,A,130517,160435,1820.5845,N,07833.2478,E,20,0,067,045,05,28,26,1,075,Y,1,0000,0000,0000,59",
+      "expect": {
+        "positions": [
+          {}
+        ]
+      }
+    },
+    {
+      "line": 17,
+      "text": "*12345678910101000,03,130517,160435,1820.5845,N,07833.2478,E,1,58",
+      "expect": {
+        "positions": [
+          {}
+        ]
+      }
+    }
+  ]
+}

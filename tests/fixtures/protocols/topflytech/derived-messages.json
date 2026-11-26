@@ -1,0 +1,57 @@
+{
+  "protocol": "topflytech",
+  "transport": "tcp",
+  "description": "Field-level expectations for the upstream TopflytechProtocolDecoderTest vector (line 13), computed with the upstream Parser semantics",
+  "provenance": {
+    "kind": "derived",
+    "source": "src/test/java/org/traccar/protocol/TopflytechProtocolDecoderTest.java",
+    "method": "testDecode",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0",
+    "notes": "upstream asserts only position(); values per PATTERN groups, DEG_MIN_HEM coordinates, YMD_HMS UTC; delimiter appended as on the wire"
+  },
+  "session": {},
+  "frameCheck": true,
+  "steps": [
+    {
+      "name": "framed_vector",
+      "text": "(880316890094910BP00XG00b600000000L00074b54S00000000R0C0F0014000100f0130531152205A0706.1395S11024.0965E000.0251.25)",
+      "expect": {
+        "identify": "880316890094910",
+        "ackPolicy": "none",
+        "responses": [],
+        "positions": [
+          {
+            "uniqueId": "880316890094910",
+            "fixTime": "2013-05-31T15:22:05Z",
+            "deviceTime": "2013-05-31T15:22:05Z",
+            "valid": true,
+            "latitude": -7.102325,
+            "longitude": 110.40160833333333,
+            "speedKnots": 0.0,
+            "course": 251.25,
+            "altitude": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "void_fix_speed",
+      "text": "(123456789012345XYZ991231235959V8959.9999N17959.9999W012.512.0)",
+      "expect": {
+        "positions": [
+          {
+            "checks": "none",
+            "fixTime": "2099-12-31T23:59:59Z",
+            "valid": false,
+            "latitude": 89.99999833333332,
+            "longitude": -179.99999833333334,
+            "speedKnots": 12.5,
+            "course": 12.0
+          }
+        ]
+      }
+    }
+  ]
+}

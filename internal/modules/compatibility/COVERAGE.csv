@@ -1,0 +1,118 @@
+method,path,operationId,status,test,notes
+GET,/api/audit,getAudit,SUPPORTED,TestUpstreamContract/getAudit,native /api/v1/admin/audit
+GET,/api/health,getHealth,SUPPORTED,TestUpstreamContract/getHealth;tests/compat:TestManagerLoginFlow,OK when the database answers (upstream also checks message throughput)
+GET,/api/commands,getCommands,SUPPORTED,TestUpstreamContract/getCommands;tests/compat:TestManagerLoginFlow,
+POST,/api/commands,postCommands,SUPPORTED,TestUpstreamContract/postCommands;tests/compat:TestManagerLoginFlow,
+GET,/api/commands/{id},getCommandsId,SUPPORTED,TestUpstreamContract/getCommandsId,
+PUT,/api/commands/{id},putCommandsId,SUPPORTED,TestUpstreamContract/putCommandsId,
+DELETE,/api/commands/{id},deleteCommandsId,SUPPORTED,TestUpstreamContract/deleteCommandsId,
+GET,/api/commands/send,getCommandsSend,SUPPORTED,TestUpstreamContract/getCommandsSend;tests/compat:TestManagerLoginFlow,
+POST,/api/commands/send,postCommandsSend,SUPPORTED,TestUpstreamContract/postCommandsSend;TestErrorMapping;tests/compat:TestManagerLoginFlow,random Idempotency-Key per request; 202 when queued offline or pending approval
+GET,/api/commands/types,getCommandsTypes,SUPPORTED,TestUpstreamContract/getCommandsTypes;tests/compat:TestManagerLoginFlow;tests/compat:TestDifferentialReference,
+GET,/api/orders,getOrders,SUPPORTED,TestUpstreamContract/getOrders,
+POST,/api/orders,postOrders,SUPPORTED,TestUpstreamContract/postOrders;TestErrorMapping,
+GET,/api/orders/{id},getOrdersId,SUPPORTED,TestUpstreamContract/getOrdersId,
+PUT,/api/orders/{id},putOrdersId,SUPPORTED,TestUpstreamContract/putOrdersId,
+DELETE,/api/orders/{id},deleteOrdersId,SUPPORTED,TestUpstreamContract/deleteOrdersId,
+GET,/api/devices,getDevices,SUPPORTED,TestUpstreamContract/getDevices;TestAuthenticationModes;TestListFiltersAndPrincipalForwarding;tests/compat:TestManagerLoginFlow;tests/compat:TestCrossTenantDenied;tests/compat:TestImportTraccarDatabase;tests/compat:TestDifferentialReference,admins see every tenant device (upstream: linked devices unless all=true)
+POST,/api/devices,postDevices,SUPPORTED,TestUpstreamContract/postDevices;TestErrorMapping;tests/compat:TestManagerLoginFlow;tests/compat:TestTraccarClientOsmAnd;tests/compat:TestImportTraccarDatabase;tests/compat:TestDifferentialReference,
+GET,/api/devices/{id},getDevicesId,SUPPORTED,TestUpstreamContract/getDevicesId;TestErrorMapping;tests/compat:TestManagerLoginFlow;tests/compat:TestCrossTenantDenied;tests/compat:TestDifferentialReference;tests/compat:TestDifferentialImport,
+PUT,/api/devices/{id},putDevicesId,SUPPORTED,TestUpstreamContract/putDevicesId;TestAuthenticationModes;tests/compat:TestManagerLoginFlow;tests/compat:TestCrossTenantDenied,
+DELETE,/api/devices/{id},deleteDevicesId,SUPPORTED,TestUpstreamContract/deleteDevicesId;TestAuthenticationModes;tests/compat:TestCrossTenantDenied;tests/compat:TestImportTraccarDatabase,
+PUT,/api/devices/{id}/accumulators,putDevicesIdAccumulators,SUPPORTED,TestUpstreamContract/putDevicesIdAccumulators,native PUT /positions/accumulators/{id}
+POST,/api/devices/{id}/image,postDevicesIdImage,UNSUPPORTED,TestUnsupportedRoutes,device images are not stored (no device image store; use /api/v1/media)
+POST,/api/share/device,postShareDevice,UNSUPPORTED,TestUnsupportedRoutes,upstream share tokens are login tokens for a temporary user; TrackCore shares are public links (/api/v1/shares)
+POST,/api/share/group,postShareGroup,UNSUPPORTED,TestUnsupportedRoutes,upstream share tokens are login tokens for a temporary user; TrackCore shares are public links (/api/v1/shares)
+GET,/api/groups,getGroups,SUPPORTED,TestUpstreamContract/getGroups;tests/compat:TestDifferentialReference,
+POST,/api/groups,postGroups,SUPPORTED,TestUpstreamContract/postGroups;tests/compat:TestManagerLoginFlow;tests/compat:TestDifferentialReference,
+GET,/api/groups/{id},getGroupsId,SUPPORTED,TestUpstreamContract/getGroupsId;tests/compat:TestImportTraccarDatabase;tests/compat:TestDifferentialImport,
+PUT,/api/groups/{id},putGroupsId,SUPPORTED,TestUpstreamContract/putGroupsId,
+DELETE,/api/groups/{id},deleteGroupsId,SUPPORTED,TestUpstreamContract/deleteGroupsId,
+POST,/api/password/reset,postPasswordReset,SUPPORTED,TestUpstreamContract/postPasswordReset,
+POST,/api/password/update,postPasswordUpdate,SUPPORTED,TestUpstreamContract/postPasswordUpdate,
+GET,/api/permissions,getPermissions,SUPPORTED,TestUpstreamContract/getPermissions;TestErrorMapping,"administrator only, as upstream"
+POST,/api/permissions,postPermissions,SUPPORTED,TestUpstreamContract/postPermissions;TestErrorMapping;tests/compat:TestManagerLoginFlow;tests/compat:TestCrossTenantDenied;tests/compat:TestDifferentialReference,managedUserId owner/property and device->device links rejected
+DELETE,/api/permissions,deletePermissions,SUPPORTED,TestUpstreamContract/deletePermissions,
+POST,/api/permissions/bulk,postPermissionsBulk,SUPPORTED,TestUpstreamContract/postPermissionsBulk;TestErrorMapping,
+DELETE,/api/permissions/bulk,deletePermissionsBulk,SUPPORTED,TestUpstreamContract/deletePermissionsBulk,
+GET,/api/positions,getPositions,SUPPORTED,TestUpstreamContract/getPositions;tests/compat:TestManagerLoginFlow;tests/compat:TestTraccarClientOsmAnd;tests/compat:TestCrossTenantDenied;tests/compat:TestImportTraccarDatabase;tests/compat:TestDifferentialReference;tests/compat:TestDifferentialImport,range bounded by tracking.maxQueryRange
+DELETE,/api/positions,deletePositions,SUPPORTED,TestUpstreamContract/deletePositions,
+DELETE,/api/positions/{id},deletePositionsId,SUPPORTED,TestUpstreamContract/deletePositionsId,"deletes the device positions at that fixTime (native range [fix, fix+1us))"
+GET,/api/positions/kml,getPositionsKml,SUPPORTED,TestUpstreamContract/getPositionsKml;tests/compat:TestTraccarClientOsmAnd,native /history/export
+GET,/api/positions/csv,getPositionsCsv,SUPPORTED,TestUpstreamContract/getPositionsCsv,native /history/export
+GET,/api/positions/gpx,getPositionsGpx,SUPPORTED,TestUpstreamContract/getPositionsGpx,native /history/export
+GET,/api/server,getServer,SUPPORTED,TestUpstreamContract/getServer;tests/compat:TestManagerLoginFlow;tests/compat:TestDifferentialReference,version reports 6.17.0 (TrackCore build in attributes.trackcoreVersion); admin settings overlay for server admins
+PUT,/api/server,putServer,SUPPORTED,TestUpstreamContract/putServer,mapped to /api/v1/admin/settings keys (server admin)
+GET,/api/server/geocode,getServerGeocode,SUPPORTED,TestUpstreamContract/getServerGeocode,
+GET,/api/server/timezones,getServerTimezones,SUPPORTED,TestUpstreamContract/getServerTimezones,IANA zone list (tzdata) instead of the JVM list
+POST,/api/server/file/{path},postServerFilePath,UNSUPPORTED,TestUnsupportedRoutes,JVM/server maintenance operation without TrackCore equivalent
+GET,/api/server/gc,getServerGc,UNSUPPORTED,TestUnsupportedRoutes,JVM/server maintenance operation without TrackCore equivalent
+GET,/api/server/cache,getServerCache,UNSUPPORTED,TestUnsupportedRoutes,JVM/server maintenance operation without TrackCore equivalent
+POST,/api/server/reboot,postServerReboot,UNSUPPORTED,TestUnsupportedRoutes,JVM/server maintenance operation without TrackCore equivalent
+GET,/api/session,getSession,SUPPORTED,TestUpstreamContract/getSession;TestAuthenticationModes;tests/compat:TestManagerLoginFlow;tests/compat:TestDifferentialReference,404 without session as upstream; ?token= takes TrackCore API tokens (tct_...)
+POST,/api/session,postSession,SUPPORTED,TestUpstreamContract/postSession;TestAuthenticationModes;tests/compat:TestManagerLoginFlow;tests/compat:TestImportTraccarDatabase;tests/compat:TestDifferentialReference;tests/compat:TestDifferentialImport,form email/password/code; TOTP -> 401 WWW-Authenticate: TOTP; lockout -> 429 (TrackCore brute-force policy)
+DELETE,/api/session,deleteSession,SUPPORTED,TestUpstreamContract/deleteSession;TestAuthenticationModes;tests/compat:TestManagerLoginFlow,
+GET,/api/session/{id},getSessionId,UNSUPPORTED,TestUnsupportedRoutes,administrator impersonation is not offered; use per-user API tokens
+POST,/api/session/token,postSessionToken,SUPPORTED,TestUpstreamContract/postSessionToken;tests/compat:TestManagerLoginFlow,issues a TrackCore API token (native POST /tokens; requires a cookie session)
+POST,/api/session/token/revoke,postSessionTokenRevoke,SUPPORTED,TestUpstreamContract/postSessionTokenRevoke,revokes one of the caller's TrackCore tokens
+GET,/api/session/openid/auth,getSessionOpenidAuth,SUPPORTED,TestUpstreamContract/getSessionOpenidAuth,303 to /api/v1/session/oidc/login
+GET,/api/session/openid/callback,getSessionOpenidCallback,SUPPORTED,TestUpstreamContract/getSessionOpenidCallback,303 to /api/v1/session/oidc/callback
+GET,/api/users,getUsers,SUPPORTED,TestUpstreamContract/getUsers;tests/compat:TestCrossTenantDenied,
+POST,/api/users,postUsers,SUPPORTED,TestUpstreamContract/postUsers;tests/compat:TestCrossTenantDenied,anonymous -> /api/v1/register (when registration enabled)
+POST,/api/users/totp,postUsersTotp,SUPPORTED,TestUpstreamContract/postUsersTotp,returns the TOTP secret (native POST /account/totp; requires a cookie session)
+GET,/api/users/{id},getUsersId,SUPPORTED,TestUpstreamContract/getUsersId,
+PUT,/api/users/{id},putUsersId,SUPPORTED,TestUpstreamContract/putUsersId,
+DELETE,/api/users/{id},deleteUsersId,SUPPORTED,TestUpstreamContract/deleteUsersId,
+GET,/api/notifications,getNotifications,SUPPORTED,TestUpstreamContract/getNotifications,
+POST,/api/notifications,postNotifications,SUPPORTED,TestUpstreamContract/postNotifications,
+GET,/api/notifications/{id},getNotificationsId,SUPPORTED,TestUpstreamContract/getNotificationsId,
+PUT,/api/notifications/{id},putNotificationsId,SUPPORTED,TestUpstreamContract/putNotificationsId,
+DELETE,/api/notifications/{id},deleteNotificationsId,SUPPORTED,TestUpstreamContract/deleteNotificationsId,
+GET,/api/notifications/types,getNotificationsTypes,SUPPORTED,TestUpstreamContract/getNotificationsTypes;tests/compat:TestDifferentialReference,
+GET,/api/notifications/notificators,getNotificationsNotificators,SUPPORTED,TestUpstreamContract/getNotificationsNotificators;tests/compat:TestDifferentialReference,
+POST,/api/notifications/test,postNotificationsTest,SUPPORTED,TestUpstreamContract/postNotificationsTest,
+POST,/api/notifications/test/{notificator},postNotificationsTestNotificator,SUPPORTED,TestUpstreamContract/postNotificationsTestNotificator,
+POST,/api/notifications/send/{notificator},postNotificationsSendNotificator,UNSUPPORTED,TestUnsupportedRoutes,free-form messages to users through a notificator are not offered
+GET,/api/geofences,getGeofences,SUPPORTED,TestUpstreamContract/getGeofences;tests/compat:TestDifferentialReference,
+POST,/api/geofences,postGeofences,SUPPORTED,TestUpstreamContract/postGeofences;tests/compat:TestCrossTenantDenied;tests/compat:TestDifferentialReference,
+GET,/api/geofences/{id},getGeofencesId,SUPPORTED,TestUpstreamContract/getGeofencesId;TestErrorMapping;tests/compat:TestCrossTenantDenied;tests/compat:TestImportTraccarDatabase;tests/compat:TestDifferentialImport,
+PUT,/api/geofences/{id},putGeofencesId,SUPPORTED,TestUpstreamContract/putGeofencesId,
+DELETE,/api/geofences/{id},deleteGeofencesId,SUPPORTED,TestUpstreamContract/deleteGeofencesId,
+GET,/api/events/{id},getEventsId,SUPPORTED,TestUpstreamContract/getEventsId;tests/compat:TestImportTraccarDatabase,
+GET,/api/reports/combined,getReportsCombined,SUPPORTED,TestUpstreamContract/getReportsCombined,
+GET,/api/reports/route,getReportsRoute,SUPPORTED,TestUpstreamContract/getReportsRoute;tests/compat:TestManagerLoginFlow;tests/compat:TestDifferentialReference,
+GET,/api/reports/route/{type},getReportsRouteType,SUPPORTED,TestUpstreamContract/getReportsRouteType,xlsx only (mail -> 501)
+GET,/api/reports/events,getReportsEvents,SUPPORTED,TestUpstreamContract/getReportsEvents;tests/compat:TestDifferentialReference;tests/compat:TestDifferentialImport,
+GET,/api/reports/events/{type},getReportsEventsType,SUPPORTED,TestUpstreamContract/getReportsEventsType,xlsx only (mail -> 501)
+GET,/api/reports/geofences,getReportsGeofences,SUPPORTED,TestUpstreamContract/getReportsGeofences;tests/compat:TestDifferentialReference,
+GET,/api/reports/summary,getReportsSummary,SUPPORTED,TestUpstreamContract/getReportsSummary;tests/compat:TestDifferentialReference,
+GET,/api/reports/summary/{type},getReportsSummaryType,SUPPORTED,TestUpstreamContract/getReportsSummaryType,xlsx only (mail -> 501)
+GET,/api/reports/trips,getReportsTrips,SUPPORTED,TestUpstreamContract/getReportsTrips;tests/compat:TestDifferentialReference,
+GET,/api/reports/trips/{type},getReportsTripsType,SUPPORTED,TestUpstreamContract/getReportsTripsType,xlsx only (mail -> 501)
+GET,/api/reports/stops,getReportsStops,SUPPORTED,TestUpstreamContract/getReportsStops;tests/compat:TestDifferentialReference,
+GET,/api/reports/stops/{type},getReportsStopsType,SUPPORTED,TestUpstreamContract/getReportsStopsType,xlsx only (mail -> 501)
+GET,/api/reports/devices/{type},getReportsDevicesType,UNSUPPORTED,TestUnsupportedRoutes,device list spreadsheet report not implemented (use /api/v1/devices/export)
+GET,/api/statistics,getStatistics,SUPPORTED,TestUpstreamContract/getStatistics,activeUsers/requests/mail/sms/geocoder counters not tracked (0)
+GET,/api/stream/{deviceId}/{channel}/live.m3u8,getStreamDeviceIdChannelLiveM3u8,UNSUPPORTED,TestUnsupportedRoutes,live video streaming (HLS) not implemented
+GET,/api/stream/{deviceId}/{channel}/{index}.ts,getStreamDeviceIdChannelIndexTs,UNSUPPORTED,TestUnsupportedRoutes,live video streaming (HLS) not implemented
+GET,/api/calendars,getCalendars,SUPPORTED,TestUpstreamContract/getCalendars;tests/compat:TestDifferentialReference,
+POST,/api/calendars,postCalendars,SUPPORTED,TestUpstreamContract/postCalendars;tests/compat:TestDifferentialReference,
+GET,/api/calendars/{id},getCalendarsId,SUPPORTED,TestUpstreamContract/getCalendarsId;tests/compat:TestImportTraccarDatabase,
+PUT,/api/calendars/{id},putCalendarsId,SUPPORTED,TestUpstreamContract/putCalendarsId,
+DELETE,/api/calendars/{id},deleteCalendarsId,SUPPORTED,TestUpstreamContract/deleteCalendarsId,
+GET,/api/attributes/computed,getAttributesComputed,SUPPORTED,TestUpstreamContract/getAttributesComputed;tests/compat:TestImportTraccarDatabase,
+POST,/api/attributes/computed,postAttributesComputed,SUPPORTED,TestUpstreamContract/postAttributesComputed;TestErrorMapping,JEXL converted to CEL; unsupported JEXL rejected with diagnostics
+POST,/api/attributes/computed/test,postAttributesComputedTest,SUPPORTED,TestUpstreamContract/postAttributesComputedTest,JEXL converted then evaluated natively
+GET,/api/attributes/computed/{id},getAttributesComputedId,SUPPORTED,TestUpstreamContract/getAttributesComputedId,expression returned as stored CEL
+PUT,/api/attributes/computed/{id},putAttributesComputedId,SUPPORTED,TestUpstreamContract/putAttributesComputedId,JEXL converted to CEL; unchanged stored expression kept
+DELETE,/api/attributes/computed/{id},deleteAttributesComputedId,SUPPORTED,TestUpstreamContract/deleteAttributesComputedId,
+GET,/api/drivers,getDrivers,SUPPORTED,TestUpstreamContract/getDrivers;tests/compat:TestDifferentialReference,
+POST,/api/drivers,postDrivers,SUPPORTED,TestUpstreamContract/postDrivers;TestErrorMapping;tests/compat:TestDifferentialReference,
+GET,/api/drivers/{id},getDriversId,SUPPORTED,TestUpstreamContract/getDriversId,
+PUT,/api/drivers/{id},putDriversId,SUPPORTED,TestUpstreamContract/putDriversId,
+DELETE,/api/drivers/{id},deleteDriversId,SUPPORTED,TestUpstreamContract/deleteDriversId,
+GET,/api/maintenance,getMaintenance,SUPPORTED,TestUpstreamContract/getMaintenance;tests/compat:TestDifferentialReference,
+POST,/api/maintenance,postMaintenance,SUPPORTED,TestUpstreamContract/postMaintenance;tests/compat:TestDifferentialReference,
+GET,/api/maintenance/{id},getMaintenanceId,SUPPORTED,TestUpstreamContract/getMaintenanceId,
+PUT,/api/maintenance/{id},putMaintenanceId,SUPPORTED,TestUpstreamContract/putMaintenanceId,
+DELETE,/api/maintenance/{id},deleteMaintenanceId,SUPPORTED,TestUpstreamContract/deleteMaintenanceId,

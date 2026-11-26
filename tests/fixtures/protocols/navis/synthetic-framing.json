@@ -1,0 +1,80 @@
+{
+  "protocol": "navis",
+  "transport": "tcp",
+  "description": "FLEX framing bounds with a preset frame decoder record size (upstream frameDecoder.setFlexDataSize)",
+  "provenance": {
+    "kind": "synthetic",
+    "notes": "TrackCore framing cases: unknown FLEX type, negative signed record count, oversize declared length, incomplete ~E"
+  },
+  "session": {
+    "values": {
+      "navis.frameFlexDataSize": 1000
+    }
+  },
+  "steps": [
+    {
+      "name": "keepalive",
+      "mode": "frame",
+      "input": "7f7f",
+      "expect": {
+        "frames": [
+          "7f",
+          "7f"
+        ],
+        "remainder": ""
+      }
+    },
+    {
+      "name": "unknown-type",
+      "mode": "frame",
+      "input": "7e5a000000",
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "not-flex",
+      "mode": "frame",
+      "input": "41424344",
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "negative-count",
+      "mode": "frame",
+      "input": "7e418000",
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "oversize-array",
+      "mode": "frame",
+      "input": "7e417f00",
+      "expect": {
+        "error": "toolarge"
+      }
+    },
+    {
+      "name": "incomplete-extra",
+      "mode": "frame",
+      "input": "7e450200050a",
+      "expect": {
+        "frames": [],
+        "remainder": "7e450200050a"
+      }
+    },
+    {
+      "name": "ntcb-in-flex-mode",
+      "mode": "frame",
+      "input": "404e5443010000007b00000000000000",
+      "expect": {
+        "frames": [
+          "404e5443010000007b00000000000000"
+        ],
+        "remainder": ""
+      }
+    }
+  ]
+}

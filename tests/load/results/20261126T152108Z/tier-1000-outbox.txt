@@ -1,0 +1,2 @@
+events.device-status|pending|379
+notifications.events|pending|158

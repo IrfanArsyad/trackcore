@@ -1,0 +1,18 @@
+{
+  "protocol": "dsf22",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "derived",
+    "source": "src/test/java/org/traccar/protocol/Dsf22ProtocolDecoderTest.java",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0",
+    "notes": "0x01 acknowledgement written when a channel exists (upstream tests pass a null channel); upstream vector streamed in fragments; truncated record"
+  },
+  "session": {},
+  "steps": [
+    {"name": "fragmented", "mode": "stream", "chunks": ["4642000101a8ee5f0eca5ff4", "21b33f524e32610401"],
+     "expect": {"identify": "256", "responseTexts": ["\u0001"], "ackPolicy": "afterCommit", "positions": [{"checks": "attributes", "valid": true, "fixTime": "2011-08-22T11:38:27Z", "latitude": 24.116804, "longitude": 56.9663434, "speed": 13.888889, "tolerance": 0.0001, "attributes": {"fuel": 1.121, "status": 1, "ignition": true, "in1": false, "out1": false}}], "remainder": ""}},
+    {"name": "truncated", "input": "4642000102a8ee5f0eca5ff421b33f524e32610401", "expect": {"error": "invalid"}}
+  ]
+}

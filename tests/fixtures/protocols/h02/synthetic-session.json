@@ -1,0 +1,32 @@
+{
+  "protocol": "h02",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "derived",
+    "source": "src/main/java/org/traccar/protocol/H02ProtocolDecoder.java",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0",
+    "notes": "responses written by H02ProtocolDecoder when a channel exists (upstream tests pass a null channel); session clock 2026-06-01T12:00:00Z; values derived from upstream vectors"
+  },
+  "session": {},
+  "steps": [
+    {"name": "heartbeat-echo", "text": "*HQ,135790246811220,HTBT,100#",
+     "expect": {"identify": "135790246811220", "responseTexts": ["*HQ,135790246811220,HTBT#"], "ackPolicy": "immediate",
+       "positions": [{"checks": "attributes", "outdated": true, "attributes": {"batteryLevel": 100}}]}},
+    {"name": "v1-ack", "text": "*HQ,2705171109,V1,213324,A,5002.5849,N,01433.7822,E,0.00,000,140613,FFFFFFFF#",
+     "expect": {"responseTexts": ["*HQ,2705171109,V4,V1,20260601120000#"], "ackPolicy": "afterCommit",
+       "positions": [{"fixTime": "2013-06-14T21:33:24Z", "valid": true, "latitude": 50.043081666666666, "longitude": 14.56303666666666,
+         "attributes": {"status": 4294967295, "ignition": true, "alarm": null}, "attributeTypes": {"status": "long"}}]}},
+    {"name": "r12-ack-option", "session": {"options": {"ack": "true"}}, "text": "*HQ,4210051415,V5,164549,A,0956.3869,N,08406.7068,W,000.00,000,221215,FFFFFBFF#",
+     "expect": {"responseTexts": ["*HQ,4210051415,R12,120000#"], "positions": [{"attributes": {"ignition": false}}]}},
+    {"name": "binary-r12", "input": "2441091144271222470112142233983006114026520E000000FFFFFBFFFF0014060000000001CC00262B0F170A",
+     "expect": {"identify": "4109114427", "responseTexts": ["*HQ,4109114427,R12,120000#"], "positions": [{"valid": true,
+       "fixTime": "2014-12-01T12:22:47Z", "latitude": 22.566383333333334, "longitude": 114.0442, "attributes": {"status": 4294966271}}]}},
+    {"name": "nbr", "session": {"options": {"ack": "false"}}, "text": "*HQ,4109179024,NBR,103732,722,310,0,6,8106,32010,23,8101,22007,25,8106,12010,17,8101,22010,15,8106,12011,14,8106,32011,14,100217,FFFFFBFF#",
+     "expect": {"responseTexts": ["*HQ,4109179024,V4,NBR,20260601120000#"], "positions": [{"checks": "attributes", "outdated": true,
+       "deviceTime": "2017-02-10T10:37:32Z", "network": {"cells": [{"mcc": 722, "mnc": 310, "lac": 8106, "cid": 32010, "signal": -23}, {}, {}, {}, {}, {}]}}]}},
+    {"name": "no-type", "text": "*HQ,4109198974,#", "expect": {}},
+    {"name": "x-frame-ignored", "input": "5800009814991024031101175540227006012321670c000095fffffbffff0033", "expect": {}}
+  ]
+}

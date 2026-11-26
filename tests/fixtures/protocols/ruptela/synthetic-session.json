@@ -1,0 +1,92 @@
+{
+  "protocol": "ruptela",
+  "description": "Identity, ACKs and fragmentation on one connection",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "synthetic",
+    "notes": "TrackCore-authored scenario reusing upstream RuptelaProtocolDecoderTest vectors (lines 14, 18, 25); expected header values hand-decoded from the bytes"
+  },
+  "session": {},
+  "frameCheck": true,
+  "steps": [
+    {
+      "name": "extended_fragmented",
+      "mode": "stream",
+      "chunks": [
+        "014600",
+        "03115c885fa8c6440003674f43df002000fb7291ce13fc9230040e400618003d0500080f00ce0001990100823d0086",
+        "00008700008800000201000300000400019500019601001b1e00ad0000b03d01a201070083000000890000008b00030016009d0017009f001d33d6001e1038020041000a6b3f00960000ebf201002201d042f31d000030674f43df002100fb7291ce13fc9230040e400618003d0500080803a000005f3c00607600613c00622000630400650000670009023000000399003d039c0009039806c6005e1b180064004600660000006b066a0282000901039a00005a67030068555531444a46303000693537303637383230006a3500000000000000674f43df002200fb7291ce13fc9230040e400618003d0500080302d2ff047cff047eff04019700f60198000302d3ffff03b6000002028500005a6702f2000068a800092b"
+      ],
+      "expect": {
+        "identify": "863514052765894",
+        "responses": [
+          "0002640113bc"
+        ],
+        "ackPolicy": "afterCommit",
+        "remainder": "",
+        "positions": [
+          {
+            "fixTime": "2024-12-03T17:46:07Z",
+            "valid": true,
+            "longitude": -7.637765,
+            "latitude": 33.53196,
+            "altitude": 103.8,
+            "course": 163.9,
+            "speed": 16.944444444444443,
+            "tolerance": 0.001,
+            "attributes": {
+              "sat": 24,
+              "hdop": 0.5,
+              "driverUniqueId": "01d042f31d000030"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "identification",
+      "input": "002e000316d53d58d6020f4573303430302e30332e36382e30340000c2b3090d0e950000827b000003e80000003c003c1681",
+      "expect": {
+        "identify": "869530043209218",
+        "responses": [
+          "00027301cb25"
+        ]
+      }
+    },
+    {
+      "name": "records",
+      "input": "00800003167d765c155d01000160cd0a310000faae43f7176ee45702332b0c12000006070d05007300cfff260082008600870088000f00d7021100d801c900061d0000c500001e0e988300008900008b000002d0000c9bca720c889a0b047e00000000000000007f0000000000000000800000000000000000810000000000000000a341",
+      "expect": {
+        "identify": "869153042601309",
+        "responses": [
+          "0002640113bc"
+        ],
+        "positions": [
+          {
+            "fixTime": "2021-06-18T21:03:45Z",
+            "valid": true,
+            "longitude": -8.9242633,
+            "latitude": 39.3143383,
+            "altitude": 56.3,
+            "course": 110.2,
+            "speed": 0,
+            "attributes": {
+              "sat": 18,
+              "hdop": 0.6
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "heartbeat",
+      "input": "00090000000000bc614e1065ce",
+      "expect": {
+        "identify": "000000012345678",
+        "responses": [
+          "00027401862d"
+        ]
+      }
+    }
+  ]
+}

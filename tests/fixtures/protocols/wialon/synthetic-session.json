@@ -1,0 +1,92 @@
+{
+  "protocol": "wialon",
+  "transport": "tcp",
+  "description": "Login, heartbeat, data, black box, message and replies over a TCP session (framed lines, fragmentation).",
+  "provenance": {
+    "kind": "synthetic",
+    "notes": "TrackCore-authored from WialonProtocolDecoder.sendResponse semantics: #AL#1 after login, #AP# heartbeat, #AD#1 per decoded #D#/#SD#, #AB#<messages> per #B#, #AM#1 per #M#."
+  },
+  "session": {},
+  "steps": [
+    {
+      "name": "data before login is not identified",
+      "mode": "stream",
+      "text": "#SD#270413;205601;5544.6025;N;03739.6834;E;1;2;3;4\r\n",
+      "expect": {"responseTexts": []}
+    },
+    {
+      "name": "heartbeat before login",
+      "mode": "stream",
+      "text": "#P#\r\n",
+      "expect": {"responseTexts": ["#AP#\r\n"]}
+    },
+    {
+      "name": "login identifies",
+      "mode": "stream",
+      "text": "#L#123456789012345;secret\r\n",
+      "expect": {"identify": "123456789012345", "responseTexts": ["#AL#1\r\n"], "ackPolicy": "afterCommit"}
+    },
+    {
+      "name": "short data fragmented",
+      "mode": "stream",
+      "chunks": ["2353442332373034", "31333b3230353630313b353534342e363032353b4e3b30333733392e363833343b453b313b323b333b340d", "0a"],
+      "expect": {
+        "positions": [
+          {"fixTime": "2013-04-27T20:56:01Z", "valid": true, "latitude": 55.74338, "longitude": 37.66139, "speed": 0.2777778, "course": 2, "altitude": 3, "attributes": {"sat": 4}}
+        ],
+        "responseTexts": ["#AD#1\r\n"]
+      }
+    },
+    {
+      "name": "extended data with params, accuracy, battery and LF-only delimiter",
+      "mode": "stream",
+      "text": "#D#270413;205601;5544.6025;S;03739.6834;W;36;90;120.5;2;1.5;3;1;1.5,2.5;AB12;accuracy:2:7.5,bat:1:87,temp:1:21.6,flag:3:TRUE,name:3:v1\n",
+      "expect": {
+        "positions": [
+          {"tolerance": 0.0001, "valid": false, "latitude": -55.74338, "longitude": -37.66139, "speed": 10, "accuracy": 7.5,
+           "attributes": {"sat": 2, "hdop": 1.5, "input": "3", "output": "1", "adc1": "1.5", "adc2": "2.5", "driverUniqueId": "AB12",
+                          "batteryLevel": 87, "deviceTemp": 21, "flag": true, "name": "v1", "accuracy": null, "bat": null, "temp": null},
+           "attributeTypes": {"batteryLevel": "integer", "deviceTemp": "integer", "hdop": "double"}}
+        ],
+        "responseTexts": ["#AD#1\r\n"]
+      }
+    },
+    {
+      "name": "black box coalesced with heartbeat",
+      "mode": "stream",
+      "text": "#B#270413;205601;5544.6025;N;03739.6834;E;1;2;3;4|270413;205701;5544.6025;N;03739.6834;E;1;2;3;4|garbage\r\n#P#\r\n",
+      "expect": {
+        "positions": [
+          {"attributes": {"archive": true}},
+          {"fixTime": "2013-04-27T20:57:01Z", "attributes": {"archive": true}}
+        ],
+        "responseTexts": ["#AB#3\r\n", "#AP#\r\n"]
+      }
+    },
+    {
+      "name": "driver message",
+      "mode": "stream",
+      "text": "#M#hello driver\r\n",
+      "expect": {
+        "positions": [{"checks": "attributes", "outdated": true, "valid": false, "attributes": {"result": "hello driver"}}],
+        "responseTexts": ["#AM#1\r\n"]
+      }
+    },
+    {
+      "name": "unknown type and non-matching data are ignored",
+      "mode": "stream",
+      "text": "#X#1\r\n#D#garbage\r\nnot wialon\r\n\r\n",
+      "expect": {"responseTexts": []}
+    },
+    {
+      "name": "bad battery value rejects the frame like the upstream NumberFormatException",
+      "text": "#D#NA;NA;NA;NA;NA;NA;NA;NA;NA;NA;NA;NA;NA;;NA;bat:3:full",
+      "expect": {"error": "invalid"}
+    },
+    {
+      "name": "login with only a version field",
+      "text": "#L#2.0",
+      "expect": {"error": "invalid"}
+    }
+  ]
+}

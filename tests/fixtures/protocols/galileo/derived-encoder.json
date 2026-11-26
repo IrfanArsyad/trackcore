@@ -1,0 +1,49 @@
+{
+  "protocol": "galileo",
+  "description": "Command encoding (GalileoProtocolEncoder)",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "synthetic",
+    "notes": "Expected bytes computed from GalileoProtocolEncoder.encodeText (CRC16/MODBUS LE); custom vector equals upstream GalileoProtocolEncoderTest"
+  },
+  "session": {
+    "uniqueId": "123456789012345"
+  },
+  "frameCheck": false,
+  "steps": [
+    {
+      "name": "output_control",
+      "command": {
+        "type": "outputControl",
+        "attributes": {
+          "index": 1,
+          "data": "1"
+        }
+      },
+      "expect": {
+        "output": "01210003313233343536373839303132333435040000e000000000e1074f757420312c3190d4"
+      }
+    },
+    {
+      "name": "custom",
+      "command": {
+        "type": "custom",
+        "attributes": {
+          "data": "status"
+        }
+      },
+      "expect": {
+        "output": "01200003313233343536373839303132333435040000e000000000e1067374617475731f64"
+      }
+    },
+    {
+      "name": "unsupported",
+      "command": {
+        "type": "engineStop"
+      },
+      "expect": {
+        "error": "unsupported"
+      }
+    }
+  ]
+}

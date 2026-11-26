@@ -1,0 +1,132 @@
+/*
+ * TrackCore semantic design tokens (TC-28-002).
+ * Source palette: trackcore/design/tokens.json (Design system V4).
+ * Components must use the semantic names below, never raw hex values.
+ *
+ * Contrast notes (WCAG 2.1, against the matching surface):
+ *  - --tc-text-muted: the palette's #737373 is 4.4:1 on the #F7F7F5 sidebar (fails AA),
+ *    so #707070 is used (4.6:1 on #F7F7F5, 4.95:1 on white) — visually identical.
+ *  - --tc-primary #FF914D is used as a fill with --tc-on-primary #202124 text (7.6:1);
+ *    it is never used for warning text.
+ *  - Status fills (#F59E0B idle, #929292 stationary) fail AA as text, so every status
+ *    has a separate *-text token that passes 4.5:1.
+ */
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+  --tc-bg: #f7f7f5; /* neutral warm app/sidebar background */
+  --tc-bg-hover: #ededea;
+  --tc-bg-active: #e6e6e2;
+  --tc-surface: #ffffff;
+  --tc-surface-muted: #fafaf9;
+  --tc-surface-raised: #ffffff;
+  --tc-border: #e5e5e5;
+  --tc-border-strong: #d4d4d4;
+  --tc-text: #202124;
+  --tc-text-muted: #707070;
+  --tc-text-subtle: #8a8a8a;
+  --tc-primary: #ff914d;
+  --tc-primary-hover: #f57f35;
+  --tc-primary-soft: #fff1e8;
+  --tc-on-primary: #202124;
+  --tc-focus: #1f6feb;
+  --tc-overlay: rgb(32 33 36 / 0.45);
+  --tc-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 16px rgb(0 0 0 / 0.08);
+
+  --tc-moving: #008567;
+  --tc-moving-text: #00785d;
+  --tc-moving-soft: #e3f4ef;
+  --tc-idle: #f59e0b;
+  --tc-idle-text: #a35200;
+  --tc-idle-soft: #fef3dc;
+  --tc-stationary: #929292;
+  --tc-stationary-text: #626262;
+  --tc-stationary-soft: #f0f0f0;
+  --tc-alarm: #dc2626;
+  --tc-alarm-text: #c81e1e;
+  --tc-alarm-soft: #fde8e8;
+  --tc-online: #008567;
+  --tc-offline: #626262;
+  --tc-unknown: #8a6d00;
+  --tc-info: #1d5fd1;
+  --tc-info-soft: #e7effc;
+  --tc-success: #00785d;
+  --tc-danger: #c81e1e;
+  --tc-danger-soft: #fde8e8;
+  --tc-warning-text: #8a4600;
+  --tc-warning-soft: #fef3dc;
+
+  --tc-speed-1: #008567;
+  --tc-speed-2: #6aa84f;
+  --tc-speed-3: #e0a400;
+  --tc-speed-4: #e86a17;
+  --tc-speed-5: #c81e1e;
+
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --tc-bg: #161618;
+  --tc-bg-hover: #222225;
+  --tc-bg-active: #2a2a2e;
+  --tc-surface: #1e1e21;
+  --tc-surface-muted: #232327;
+  --tc-surface-raised: #26262a;
+  --tc-border: #333338;
+  --tc-border-strong: #45454b;
+  --tc-text: #ececec;
+  --tc-text-muted: #a8a8a8;
+  --tc-text-subtle: #8f8f8f;
+  --tc-primary: #ff914d;
+  --tc-primary-hover: #ffa468;
+  --tc-primary-soft: #3a2618;
+  --tc-on-primary: #202124;
+  --tc-focus: #6ea8ff;
+  --tc-overlay: rgb(0 0 0 / 0.6);
+  --tc-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 16px rgb(0 0 0 / 0.45);
+
+  --tc-moving: #2fbf8f;
+  --tc-moving-text: #4fd3a5;
+  --tc-moving-soft: #133328;
+  --tc-idle: #f59e0b;
+  --tc-idle-text: #fbbf24;
+  --tc-idle-soft: #3a2a0b;
+  --tc-stationary: #9a9a9a;
+  --tc-stationary-text: #b5b5b5;
+  --tc-stationary-soft: #2b2b2e;
+  --tc-alarm: #f05252;
+  --tc-alarm-text: #f98080;
+  --tc-alarm-soft: #3b1717;
+  --tc-online: #4fd3a5;
+  --tc-offline: #b5b5b5;
+  --tc-unknown: #e3c04b;
+  --tc-info: #7aa7f5;
+  --tc-info-soft: #17243d;
+  --tc-success: #4fd3a5;
+  --tc-danger: #f98080;
+  --tc-danger-soft: #3b1717;
+  --tc-warning-text: #fbbf24;
+  --tc-warning-soft: #3a2a0b;
+
+  --tc-speed-1: #2fbf8f;
+  --tc-speed-2: #8bc34a;
+  --tc-speed-3: #f2c037;
+  --tc-speed-4: #ff8a3d;
+  --tc-speed-5: #f05252;
+
+}
+
+:root {
+  --tc-sidebar-width: 232px;
+  --tc-sidebar-collapsed: 68px;
+  --tc-header-height: 60px;
+  --tc-panel-width: 360px;
+  --tc-panel-min: 340px;
+  --tc-panel-max: 380px;
+  --tc-radius-sm: 6px;
+  --tc-radius: 8px;
+  --tc-radius-lg: 10px;
+  --tc-radius-xl: 12px;
+  --tc-font: 'Inter Variable', Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+  --tc-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}

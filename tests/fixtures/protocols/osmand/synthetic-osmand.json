@@ -1,0 +1,158 @@
+{
+  "protocol": "osmand",
+  "transport": "http",
+  "description": "Form body, JSON body typing, missing identity, malformed numbers/escapes, Netty QueryStringDecoder ordering and separators, speed units, response statuses",
+  "provenance": {
+    "kind": "synthetic",
+    "notes": "TrackCore-authored requests following OsmAndProtocolDecoder (Traccar v6.17.0) and Netty QueryStringDecoder semantics"
+  },
+  "steps": [
+    {
+      "name": "post-form-body",
+      "http": {
+        "method": "POST",
+        "url": "/",
+        "headers": {"Content-Type": "application/x-www-form-urlencoded"},
+        "body": "id=123456&lat=-6.3&lon=106.7&timestamp=1700000000&speed=10&bearing=45&altitude=12.5&accuracy=7&ignition=true&rpm=933&driverUniqueId=drv%2B1&note=hello+world"
+      },
+      "expect": {
+        "httpStatus": 200,
+        "identify": "123456",
+        "ackPolicy": "afterCommit",
+        "positions": [
+          {
+            "uniqueId": "123456",
+            "fixTime": "2023-11-14T22:13:20Z",
+            "valid": true,
+            "latitude": -6.3,
+            "longitude": 106.7,
+            "speedKnots": 10,
+            "course": 45,
+            "altitude": 12.5,
+            "accuracy": 7,
+            "attributes": {"ignition": true, "rpm": 933, "driverUniqueId": "drv+1", "note": "hello world"},
+            "attributeTypes": {"ignition": "boolean", "rpm": "double", "driverUniqueId": "string"}
+          }
+        ]
+      }
+    },
+    {
+      "name": "json-body",
+      "http": {
+        "method": "POST",
+        "url": "/",
+        "headers": {"Content-Type": "application/json; charset=utf-8"},
+        "body": "{\"device_id\":\"dev-9\",\"location\":{\"timestamp\":\"2026-02-03T04:05:06.250+07:00\",\"coords\":{\"latitude\":-6.29,\"longitude\":106.72,\"accuracy\":15,\"speed\":5.5,\"heading\":90,\"altitude\":30},\"is_moving\":true,\"odometer\":1234.9,\"event\":\"motionchange\",\"mock\":false,\"battery\":{\"level\":0.5,\"is_charging\":true},\"activity\":{\"type\":\"in_vehicle\"},\"alarm\":\"sos\",\"extras\":{\"alarm\":\"ignored\",\"count\":7,\"ratio\":1.5,\"scaled\":1.5e1,\"flag\":true,\"empty\":\"\",\"obj\":{\"a\":1}}}}"
+      },
+      "expect": {
+        "httpStatus": 200,
+        "identify": "dev-9",
+        "positions": [
+          {
+            "fixTime": "2026-02-02T21:05:06.25Z",
+            "valid": true,
+            "latitude": -6.29,
+            "longitude": 106.72,
+            "speed": 5.5,
+            "course": 90,
+            "altitude": 30,
+            "accuracy": 15,
+            "attributes": {"motion": true, "odometer": 1234, "event": "motionchange", "mock": false, "batteryLevel": 50,
+              "charge": true, "activity": "in_vehicle", "alarm": "sos", "count": 7, "ratio": 1.5, "scaled": 15, "flag": true,
+              "empty": null, "obj": null},
+            "attributeTypes": {"odometer": "integer", "batteryLevel": "integer", "count": "long", "ratio": "double", "scaled": "long"}
+          }
+        ]
+      }
+    },
+    {
+      "name": "json-without-coords-is-outdated",
+      "http": {
+        "method": "POST",
+        "url": "/",
+        "headers": {"Content-Type": "application/json"},
+        "body": "{\"device_id\":\"dev-9\",\"location\":{\"timestamp\":\"2026-02-03T04:05:06Z\",\"event\":\"heartbeat\"}}"
+      },
+      "expect": {"httpStatus": 200, "positions": [{"checks": "none", "outdated": true, "attributes": {"event": "heartbeat"}}]}
+    },
+    {
+      "name": "missing-id",
+      "http": {"url": "/?lat=1&lon=2&timestamp=1700000000"},
+      "expect": {"httpStatus": 400}
+    },
+    {
+      "name": "empty-id",
+      "http": {"url": "/?id=&lat=1&lon=2"},
+      "expect": {"error": "notidentified", "httpStatus": 400}
+    },
+    {
+      "name": "json-missing-device-id",
+      "http": {"method": "POST", "url": "/", "headers": {"Content-Type": "application/json"}, "body": "{\"location\":{\"timestamp\":\"2026-02-03T04:05:06Z\"}}"},
+      "expect": {"httpStatus": 400}
+    },
+    {
+      "name": "json-malformed",
+      "http": {"method": "POST", "url": "/", "headers": {"Content-Type": "application/json"}, "body": "{\"device_id\":"},
+      "expect": {"error": "invalid", "httpStatus": 400}
+    },
+    {
+      "name": "json-coords-not-numbers",
+      "http": {"method": "POST", "url": "/", "headers": {"Content-Type": "application/json"},
+        "body": "{\"device_id\":\"x\",\"location\":{\"timestamp\":\"2026-02-03T04:05:06Z\",\"coords\":{\"latitude\":null,\"longitude\":1,\"speed\":0,\"heading\":0,\"accuracy\":1,\"altitude\":0}}}"},
+      "expect": {"error": "invalid", "httpStatus": 400}
+    },
+    {
+      "name": "invalid-latitude",
+      "http": {"url": "/?id=1&lat=abc&lon=2"},
+      "expect": {"error": "invalid", "httpStatus": 400}
+    },
+    {
+      "name": "invalid-escape",
+      "http": {"url": "/?id=1&note=%zz"},
+      "expect": {"error": "invalid", "httpStatus": 400}
+    },
+    {
+      "name": "invalid-timestamp",
+      "http": {"url": "/?id=1&timestamp=2016-13-45T99:00:00Z"},
+      "expect": {"error": "invalid", "httpStatus": 400}
+    },
+    {
+      "name": "millisecond-and-local-timestamps",
+      "http": {"url": "/?id=1&lat=1&lon=2&timestamp=1442068686579"},
+      "expect": {"positions": [{"fixTime": "2015-09-12T14:38:06.579Z"}]}
+    },
+    {
+      "name": "local-format-utc-default",
+      "http": {"url": "/?id=1&lat=1&lon=2&timestamp=2014-06-04+09%3A10%3A11"},
+      "expect": {"positions": [{"fixTime": "2014-06-04T09:10:11Z"}]}
+    },
+    {
+      "name": "semicolon-separator-and-ordering",
+      "http": {"url": "/?lat=1;id=7;lat=2;lon=3;valid=0"},
+      "expect": {"identify": "7", "positions": [{"latitude": 2, "longitude": 3, "valid": false, "checks": "none"}]}
+    },
+    {
+      "name": "location-cell-wifi",
+      "http": {"url": "/?id=5&timestamp=1700000000&location=-6.1,106.6&cell=510,10,1234,56789,-70&wifi=00-11-22-33-44-55,-60&charge=TRUE&batt=55"},
+      "expect": {"positions": [{"latitude": -6.1, "longitude": 106.6,
+        "attributes": {"charge": true, "batteryLevel": 55},
+        "network": {"cells": [{"mcc": 510, "mnc": 10, "lac": 1234, "cid": 56789, "signal": -70}], "wifi": [{"mac": "00:11:22:33:44:55", "signal": -60}]}}]}
+    },
+    {
+      "name": "invalid-cell",
+      "http": {"url": "/?id=5&cell=510,10"},
+      "expect": {"error": "invalid", "httpStatus": 400}
+    },
+    {
+      "name": "speed-unit-kmh",
+      "session": {"options": {"speed": "kmh"}},
+      "http": {"url": "/?id=5&lat=1&lon=1&speed=36"},
+      "expect": {"positions": [{"checks": "none", "speedKnots": 19.438452}]}
+    },
+    {
+      "name": "no-coordinates-outdated",
+      "http": {"url": "/?id=5&timestamp=1700000000&batt=10"},
+      "expect": {"positions": [{"outdated": true, "latitude": 0, "longitude": 0}]}
+    }
+  ]
+}

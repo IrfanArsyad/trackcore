@@ -1,0 +1,49 @@
+{
+  "protocol": "navis",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "upstream-test",
+    "source": "src/test/java/org/traccar/protocol/NavisProtocolDecoderTest.java",
+    "method": "testDecodeFlex20",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0"
+  },
+  "session": {},
+  "frameCheck": true,
+  "steps": [
+    {
+      "line": 70,
+      "input": "404e544301000000a9eef602130043fb2a3e533a383639363936303439373337333835",
+      "expect": {}
+    },
+    {
+      "line": 73,
+      "input": "404e544301000000a9eef6021a003f8e2a3e464c4558b014147afffff008080800000e00000000000000",
+      "expect": {}
+    },
+    {
+      "line": 76,
+      "input": "7e5428000000280000002111d16b435c00a900154bd16b435ce19e030259f6920133050000b7623e429300c9e7f03f2ba45a3e1f001f007b6c5910850f0100001629080a000000000000060947",
+      "expect": {
+        "positions": [
+          {
+            "fixTime": "2019-01-19T18:26:25Z",
+            "valid": true,
+            "latitude": 56.31952,
+            "longitude": 44.01423
+          }
+        ]
+      }
+    },
+    {
+      "line": 80,
+      "input": "7e4101270000000b17b16b435c00a9000d4bb26b435caaa2030229f29201620500000000000093004493d53fee892d3e1f001f00ac6c591081f00000001700080a0000000000000609f2",
+      "expect": {
+        "positions": [
+          {}
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "protocol": "gt06",
+  "transport": "tcp",
+  "description": "checksum option, truncated frames, unknown types, garbage",
+  "provenance": {
+    "kind": "synthetic",
+    "notes": "TrackCore-authored GT06 frames built from the Gt06ProtocolDecoder (Traccar v6.17.0) layouts; CRC16-X25 per upstream Checksum; no device payloads"
+  },
+  "session": {
+    "uniqueId": "352887071911998"
+  },
+  "steps": [
+    {
+      "name": "bad_crc_ignored_by_default",
+      "input": "78782222180305060708c900ad04a80b72f0dc32d07b01fe0a04d200ddd50100000005903a0d0a",
+      "expect": {
+        "positions": [
+          {
+            "checks": "none",
+            "latitude": -6.2994
+          }
+        ]
+      }
+    },
+    {
+      "name": "bad_crc_rejected",
+      "session": {
+        "options": {
+          "checksum": "true"
+        }
+      },
+      "input": "78782222180305060708c900ad04a80b72f0dc32d07b01fe0a04d200ddd50100000005903a0d0a",
+      "expect": {
+        "error": "checksum"
+      }
+    },
+    {
+      "name": "good_crc_accepted",
+      "input": "78782222180305060708c900ad04a80b72f0dc32d07b01fe0a04d200ddd501000000056f3a0d0a",
+      "expect": {
+        "positions": [
+          {
+            "checks": "none",
+            "latitude": -6.2994
+          }
+        ]
+      }
+    },
+    {
+      "name": "truncated_body",
+      "session": {
+        "options": {
+          "checksum": "false"
+        }
+      },
+      "input": "78782222180305060708c9000d0a",
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "too_short",
+      "input": "78780d",
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "unknown_type_acked",
+      "input": "78780799010200103dad0d0a",
+      "expect": {
+        "responses": [
+          "787805990010976f0d0a"
+        ]
+      }
+    },
+    {
+      "name": "command_echo_not_acked",
+      "input": "7878078101020011c2440d0a",
+      "expect": {
+        "responses": []
+      }
+    },
+    {
+      "name": "frame_garbage_resync",
+      "mode": "frame",
+      "input": "00ff010278780d010352887071911998000479d00d0a7878",
+      "expect": {
+        "frames": [
+          "78780d010352887071911998000479d00d0a"
+        ],
+        "remainder": "7878"
+      }
+    },
+    {
+      "name": "frame_partial_needmore",
+      "mode": "frame",
+      "input": "78782222180305060708c900ad04a80b72f0dc32d07b01fe0a04d200ddd501000000056f",
+      "expect": {
+        "frames": [],
+        "remainder": "78782222180305060708c900ad04a80b72f0dc32d07b01fe0a04d200ddd501000000056f"
+      }
+    }
+  ]
+}

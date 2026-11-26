@@ -1,0 +1,45 @@
+{
+  "protocol": "navis",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "upstream-test",
+    "source": "src/test/java/org/traccar/protocol/NavisFrameDecoderTest.java",
+    "method": "testDecodeNtcb",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0"
+  },
+  "session": {},
+  "steps": [
+    {
+      "line": 15,
+      "mode": "frame",
+      "input": "404e5443010000000000000059009adb2a3e54250000000000ff1500040b0a1008291838001200760ee600000000000000000000000f1500040b0a10ac20703fb1aec23f00000000320149668f430000000000000000000000000000000000000000000000f3808080",
+      "expect": {
+        "frames": [
+          "404e5443010000000000000059009adb2a3e54250000000000ff1500040b0a1008291838001200760ee600000000000000000000000f1500040b0a10ac20703fb1aec23f00000000320149668f430000000000000000000000000000000000000000000000f3808080"
+        ]
+      }
+    },
+    {
+      "line": 18,
+      "mode": "frame",
+      "input": "404e5443010000000000000013004e452a3e533a383636373935303331343130363839",
+      "expect": {
+        "frames": [
+          "404e5443010000000000000013004e452a3e533a383636373935303331343130363839"
+        ]
+      }
+    },
+    {
+      "line": 21,
+      "mode": "frame",
+      "input": "7f",
+      "expect": {
+        "frames": [
+          "7f"
+        ]
+      }
+    }
+  ]
+}

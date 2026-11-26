@@ -1,0 +1,50 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE properties SYSTEM 'http://java.sun.com/dtd/properties.dtd'>
+<!-- Synthetic traccar.xml exercising every translation status (TC-29-005). No real credentials. -->
+<properties>
+    <entry key='config.default'>./conf/default.xml</entry>
+    <entry key='database.driver'>org.postgresql.Driver</entry>
+    <entry key='database.url'>jdbc:postgresql://db:5432/traccar</entry>
+    <entry key='database.user'>traccar</entry>
+    <entry key='database.password'>example-db-password</entry>
+    <entry key='web.port'>8082</entry>
+    <entry key='web.url'>https://track.example.com</entry>
+    <entry key='web.origin'>https://a.example.com,https://b.example.com</entry>
+    <entry key='web.sessionTimeout'>3600</entry>
+    <entry key='web.path'>./web</entry>
+    <entry key='status.timeout'>600</entry>
+    <entry key='filter.enable'>true</entry>
+    <entry key='filter.invalid'>true</entry>
+    <entry key='filter.future'>86400</entry>
+    <entry key='filter.maxSpeed'>194.384</entry>
+    <entry key='filter.skipAttributes'>alarm,result</entry>
+    <entry key='speedLimit'>50</entry>
+    <entry key='event.motion.speedThreshold'>0.01</entry>
+    <entry key='event.overspeed.minimalDuration'>15</entry>
+    <entry key='report.trip.minimalTripDuration'>300</entry>
+    <entry key='geocoder.enable'>true</entry>
+    <entry key='geocoder.type'>nominatim</entry>
+    <entry key='geocoder.key'>example-geocoder-key</entry>
+    <entry key='mail.smtp.host'>smtp.example.com</entry>
+    <entry key='mail.smtp.port'>587</entry>
+    <entry key='mail.smtp.password'>example-smtp-password</entry>
+    <entry key='notificator.types'>web,mail,pushover,unknownchannel</entry>
+    <entry key='notificator.pushover.token'>example-pushover-token</entry>
+    <entry key='logger.level'>warning</entry>
+    <entry key='logger.file'>./logs/tracker-server.log</entry>
+    <entry key='ldap.url'>ldap://ldap.example.com</entry>
+    <entry key='forward.url'>https://hooks.example.com/{uniqueId}</entry>
+    <entry key='osmand.port'>5055</entry>
+    <entry key='gt06.port'>5023</entry>
+    <entry key='gt06.timeout'>120</entry>
+    <entry key='teltonika.port'>5027</entry>
+    <entry key='teltonika.extended'>true</entry>
+    <entry key='h02.port'>5013</entry>
+    <entry key='nosuchprotocol.port'>6000</entry>
+    <entry key='protocols.enable'>osmand,gt06</entry>
+    <entry key='decoder.timezone'>Europe/Berlin</entry>
+    <entry key='coordinates.filter'>true</entry>
+    <entry key='coordinates.minError'>5</entry>
+    <entry key='filter.distance'>not-a-number</entry>
+    <entry key='totally.unknown.key'>1</entry>
+</properties>

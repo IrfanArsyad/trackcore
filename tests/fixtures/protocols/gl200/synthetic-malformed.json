@@ -1,0 +1,23 @@
+{
+  "protocol": "gl200",
+  "transport": "tcp",
+  "description": "Malformed and truncated messages: decoder exceptions surface as ErrInvalidFrame, unknown messages decode to nothing",
+  "provenance": {"kind": "synthetic", "notes": "TrackCore-authored cases built from Gl200FrameDecoder/Gl200TextProtocolDecoder/Gl200BinaryProtocolDecoder (Traccar v6.17.0) layouts and upstream test vectors; no device payloads"},
+  "session": {},
+  "frameCheck": false,
+  "steps": [
+    {"name": "truncated-fri", "text": "+RESP:GTFRI,02010C,867844001274144,,0,0,1$", "expect": {"error": "invalid"}},
+    {"name": "non-numeric-count", "text": "+RESP:GTFRI,02010C,867844001274144,,0,0,X,1,18.0,233,118.1,7.615551,51.515600,20140106130516,0262,0007,79E6,B956,,72,20140106140524,09CE$", "expect": {"error": "invalid"}},
+    {"name": "bad-send-time", "text": "+RESP:GTFRI,02010C,867844001274144,,0,0,1,1,18.0,233,118.1,7.615551,51.515600,20140106130516,0262,0007,79E6,B956,,72,20141306140524,09CE$", "expect": {"error": "invalid"}},
+    {"name": "short-type", "text": "+RESP:GT", "expect": {"error": "invalid"}},
+    {"name": "too-short-for-header", "text": "+AC", "expect": {"error": "invalid"}},
+    {"name": "ack-without-imei", "text": "+ACK:GTRTO$", "expect": {"error": "invalid"}},
+    {"name": "no-type-marker", "text": "HELLO,WORLD,1234567890$", "expect": {}},
+    {"name": "empty-imei-dropped", "text": "+RESP:GTFRI,02010C,,,0,0,1,1,18.0,233,118.1,7.615551,51.515600,20140106130516,0262,0007,79E6,B956,,72,20140106140524,09CE$", "expect": {}},
+    {"name": "unknown-binary-header", "input": "2b42534800000000000000000000", "expect": {}},
+    {"name": "truncated-binary-event", "input": "2b4556540c00fc1fbf005c4501010108563254030003430564312a41090100000000003f007dff75", "expect": {"error": "invalid"}},
+    {"name": "truncated-binary-frame", "input": "2b000038000865134050947226820300030000216a3ed6f1018950", "expect": {"error": "invalid"}},
+    {"name": "binary-record-past-end", "input": "2b0000200008651340509472268203000300ff0000000000000000000000000000", "expect": {"error": "invalid"}},
+    {"name": "still-decodes-after-errors", "text": "+RESP:GTFRI,02010C,867844001274144,,0,0,1,1,18.0,233,118.1,7.615551,51.515600,20140106130516,0262,0007,79E6,B956,,72,20140106140524,09CE$", "expect": {"positions": [{"checks": "all", "attributes": {"batteryLevel": 72}}]}}
+  ]
+}

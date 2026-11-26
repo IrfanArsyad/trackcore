@@ -1,0 +1,212 @@
+{
+  "protocol": "jt808",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "upstream-test",
+    "source": "src/test/java/org/traccar/protocol/Jt808ProtocolEncoderTest.java",
+    "method": "testEncode",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0",
+    "notes": "encoder test: session uniqueId from upstream BaseTest mock"
+  },
+  "session": {
+    "uniqueId": "123456789012345"
+  },
+  "steps": [
+    {
+      "line": 20,
+      "mode": "encode",
+      "command": {
+        "type": "engineStop"
+      },
+      "expect": {
+        "output": "7e810500010b3a73ce2ff20000f0247e"
+      }
+    },
+    {
+      "line": 25,
+      "mode": "encode",
+      "command": {
+        "type": "custom",
+        "attributes": {
+          "data": "7e830000140b3a73ce2ff2000001546573742c20436f6d6d616e642c2031323323a57e"
+        }
+      },
+      "expect": {
+        "output": "7e830000140b3a73ce2ff2000001546573742c20436f6d6d616e642c2031323323a57e"
+      }
+    },
+    {
+      "line": 31,
+      "mode": "encode",
+      "command": {
+        "type": "custom",
+        "attributes": {
+          "data": "Test, Command, 123#"
+        }
+      },
+      "expect": {
+        "output": "7e830000140b3a73ce2ff2000001546573742c20436f6d6d616e642c2031323323a57e"
+      }
+    },
+    {
+      "line": 35,
+      "mode": "encode",
+      "command": {
+        "type": "positionSingle",
+        "attributes": {
+          "data": "Test, Command, 123#"
+        }
+      },
+      "expect": {
+        "output": "7e820100000b3a73ce2ff20000d27e"
+      }
+    },
+    {
+      "line": 39,
+      "mode": "encode",
+      "command": {
+        "type": "positionStop",
+        "attributes": {
+          "data": "Test, Command, 123#"
+        }
+      },
+      "expect": {
+        "output": "7e820200060b3a73ce2ff20000000000000000d77e"
+      }
+    },
+    {
+      "line": 43,
+      "mode": "encode",
+      "command": {
+        "type": "alarmDismiss",
+        "attributes": {
+          "data": "Test, Command, 123#"
+        }
+      },
+      "expect": {
+        "output": "7e820300060b3a73ce2ff20000000000000000d67e"
+      }
+    },
+    {
+      "line": 49,
+      "mode": "encode",
+      "command": {
+        "type": "setConnection",
+        "attributes": {
+          "data": "Test, Command, 123#",
+          "port": 5015,
+          "server": "168.144.104.224"
+        }
+      },
+      "expect": {
+        "output": "7e8103001e0b3a73ce2ff2000002000000130f3136382e3134342e3130342e3232340000001804000013976a7e"
+      }
+    },
+    {
+      "line": 54,
+      "mode": "encode",
+      "command": {
+        "type": "message",
+        "attributes": {
+          "data": "Test, Command, 123#",
+          "message": "Hello",
+          "port": 5015,
+          "server": "168.144.104.224"
+        }
+      },
+      "expect": {
+        "output": "7e830000060b3a73ce2ff200000448656c6c6f927e"
+      }
+    },
+    {
+      "line": 58,
+      "mode": "encode",
+      "command": {
+        "type": "requestPhoto",
+        "attributes": {
+          "data": "Test, Command, 123#",
+          "message": "Hello",
+          "port": 5015,
+          "server": "168.144.104.224"
+        }
+      },
+      "expect": {
+        "output": "7e8801000c0b3a73ce2ff20000000001000000000000000000d57e"
+      }
+    },
+    {
+      "line": 63,
+      "mode": "encode",
+      "command": {
+        "type": "setSpeedLimit",
+        "attributes": {
+          "data": 100,
+          "message": "Hello",
+          "port": 5015,
+          "server": "168.144.104.224"
+        }
+      },
+      "expect": {
+        "output": "7e8103000a0b3a73ce2ff2000001000000550400000064ed7e"
+      }
+    },
+    {
+      "line": 67,
+      "mode": "encode",
+      "command": {
+        "type": "setSpeedLimit",
+        "attributes": {
+          "data": 100,
+          "duration": 35,
+          "message": "Hello",
+          "port": 5015,
+          "server": "168.144.104.224"
+        }
+      },
+      "expect": {
+        "output": "7e810300130b3a73ce2ff2000002000000550400000064000000560400000023867e"
+      }
+    },
+    {
+      "line": 71,
+      "mode": "encode",
+      "command": {
+        "type": "configuration",
+        "attributes": {
+          "data": 100,
+          "duration": 35,
+          "message": "Hello",
+          "port": 5015,
+          "server": "168.144.104.224"
+        }
+      },
+      "expect": {
+        "output": "7e810400000b3a73ce2ff20000d47e"
+      }
+    },
+    {
+      "line": 77,
+      "mode": "encode",
+      "session": {
+        "options": {
+          "protocolVersion": "3"
+        }
+      },
+      "command": {
+        "type": "positionSingle",
+        "attributes": {
+          "data": 100,
+          "duration": 35,
+          "message": "Hello",
+          "port": 5015,
+          "server": "168.144.104.224"
+        }
+      },
+      "expect": {
+        "output": "7e82014000030000012345678901234500002e7e"
+      }
+    }
+  ]
+}

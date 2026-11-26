@@ -1,0 +1,38 @@
+{
+  "protocol": "suntech",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "upstream-test",
+    "source": "src/test/java/org/traccar/protocol/SuntechProtocolDecoderTest.java",
+    "method": "testDecodeRpm",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0"
+  },
+  "session": {},
+  "frameCheck": true,
+  "steps": [
+    {
+      "line": 344,
+      "session": {
+        "options": {
+          "hbm": "1",
+          "includeRpm": "true"
+        }
+      },
+      "text": "ST300STT;907131077;04;706;20190227;23:59:34;cc719;-12.963490;-038.499587;000.067;000.00;7;1;57095;12.50;000000;1;0337;000207;0.0;1;0;012E717F010000;1",
+      "expect": {
+        "positions": [
+          {
+            "attributes": {
+              "rpm": 0
+            },
+            "attributeTypes": {
+              "rpm": "integer"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

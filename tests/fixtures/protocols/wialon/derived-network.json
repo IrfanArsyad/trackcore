@@ -1,0 +1,35 @@
+{
+  "protocol": "wialon",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "derived",
+    "source": "src/test/java/org/traccar/protocol/WialonProtocolDecoderTest.java",
+    "method": "testDecode",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0",
+    "notes": "Line 109 vector (position().network(new Network(CellTower.from(250, 2, 5901, 45542), CellTower.from(222, 22, 2222, 22222)))): the extractor cannot translate CellTower references, so the assertion is converted by hand. Upstream decodes with a device session already open from earlier test vectors; uniqueId is preset."
+  },
+  "session": {"uniqueId": "123456789012345"},
+  "steps": [
+    {
+      "line": 109,
+      "text": "#D#NA;NA;NA;NA;NA;NA;NA;NA;NA;NA;NA;NA;NA;;NA;mnc1:1:02,mcc1:1:250,lac1:1:5901,cell_id1:1:45542,mnc2:1:22,mcc2:1:222,lac2:1:2222,cell_id2:1:22222,mcc3:1:333",
+      "expect": {
+        "positions": [
+          {
+            "outdated": true,
+            "attributes": {"mcc1": null, "mnc1": null, "lac1": null, "cell_id1": 45542, "mcc3": 333},
+            "network": {
+              "cells": [
+                {"mcc": 250, "mnc": 2, "lac": 5901, "cid": 45542},
+                {"mcc": 222, "mnc": 22, "lac": 2222, "cid": 22222}
+              ]
+            }
+          }
+        ],
+        "responseTexts": ["#AD#1\r\n"]
+      }
+    }
+  ]
+}

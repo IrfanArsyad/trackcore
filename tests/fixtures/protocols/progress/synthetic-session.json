@@ -1,0 +1,150 @@
+{
+  "protocol": "progress",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "synthetic",
+    "notes": "TrackCore-authored session built from ProgressProtocolDecoder source: MSG_IDENT (upstream vector) then MSG_POINT field decoding, MSG_LOG_SYNC archive request once the device reports a newer index, MSG_ALARM ACK (0xC9), extra flags (adc, can, passenger), MSG_LOGMSG archive records and the record-length workaround."
+  },
+  "session": {},
+  "frameCheck": true,
+  "steps": [
+    {
+      "name": "ident",
+      "input": "020037000100000003003131310f003335343836383035313339303036320f00323530303136333832383531353535010000000100000000000000e6bb97b6",
+      "expect": {
+        "identify": "250016382851555"
+      }
+    },
+    {
+      "name": "point",
+      "input": "0a0026000500000000f15365d2277d226587a90bd20400005a2339300714a0860100000000000000000044332211",
+      "expect": {
+        "responses": [],
+        "positions": [
+          {
+            "fixTime": "2023-11-14T22:13:20Z",
+            "deviceTime": "2023-11-14T22:13:20Z",
+            "valid": true,
+            "latitude": 48.49999998160638,
+            "longitude": 16.399999985657633,
+            "speedKnots": 12.34,
+            "course": 90.5,
+            "altitude": 123.45,
+            "attributes": {
+              "sat": 7,
+              "rssi": 20,
+              "odometer": 100000,
+              "archive": null,
+              "alarm": null
+            },
+            "attributeTypes": {
+              "sat": "integer",
+              "odometer": "long"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "point_newer_index_requests_archive",
+      "input": "0a002600090000003cf15365d2277d226587a90b00000000000000000205aa860100000000000000000044332211",
+      "expect": {
+        "responses": [
+          "640004000500000000000000"
+        ],
+        "positions": [
+          {
+            "valid": false,
+            "attributes": {
+              "sat": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "alarm_ack",
+      "input": "c80026000900000078f15365d2277d226587a90b00000000000000000305b4860100000000000000000044332211",
+      "expect": {
+        "responses": [
+          "c900000000000000",
+          "640004000500000000000000"
+        ],
+        "positions": [
+          {
+            "attributes": {
+              "alarm": "general"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "extras",
+      "input": "0a00350009000000b4f15365d2277d226587a90b00000000000000000305be860100070000000000000002006400c800030041424302000a0b44332211",
+      "expect": {
+        "positions": [
+          {
+            "attributes": {
+              "adc1": 100,
+              "adc2": 200,
+              "can": "ABC",
+              "passenger": "0a0b"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "logmsg",
+      "input": "65005a0002000a00260007000000a8ee5365d2277d226587a90bf401000000000000040907000000000000000000000044332211c800260008000000e4ee5365d2277d226587a90bf401000000000000040907000000000000000000000044332211",
+      "expect": {
+        "responses": [
+          "640004000800000000000000"
+        ],
+        "positions": [
+          {
+            "fixTime": "2023-11-14T22:03:20Z",
+            "attributes": {
+              "archive": true,
+              "index": 7,
+              "alarm": null
+            },
+            "attributeTypes": {
+              "index": "long"
+            }
+          },
+          {
+            "fixTime": "2023-11-14T22:04:20Z",
+            "attributes": {
+              "archive": true,
+              "index": 8,
+              "alarm": "general"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "logmsg_length_workaround",
+      "input": "6500340002000a00260007000000a8ee5365d2277d226587a90bf4010000000000000409070000000000000000000000443322110a00ffff00000000",
+      "expect": {
+        "responses": [
+          "640004000800000000000000"
+        ],
+        "positions": [
+          {
+            "attributes": {
+              "index": 7
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "unknown_type",
+      "input": "66000200686900000000",
+      "expect": {}
+    }
+  ]
+}

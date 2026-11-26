@@ -1,0 +1,35 @@
+{
+  "protocol": "xexun2",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "upstream-test",
+    "source": "src/test/java/org/traccar/protocol/Xexun2FrameDecoderTest.java",
+    "method": "testDecode",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0"
+  },
+  "session": {},
+  "steps": [
+    {
+      "line": 13,
+      "mode": "frame",
+      "input": "faaf0014000286147503139003400032f2b001002f4260b0d6a0008019104a3378323130333135317c323130333132303100704020308715758089502023015648643670faaf",
+      "expect": {
+        "frames": [
+          "faaf0014000286147503139003400032f2b001002f4260b0d6a0008019104a3378323130333135317c323130333132303100704020308715758089502023015648643670faaf"
+        ]
+      }
+    },
+    {
+      "line": 16,
+      "mode": "frame",
+      "input": "faaf123456fbbf01123456fbbf02123456faaf",
+      "expect": {
+        "frames": [
+          "faaf123456faaf123456fbbf123456faaf"
+        ]
+      }
+    }
+  ]
+}

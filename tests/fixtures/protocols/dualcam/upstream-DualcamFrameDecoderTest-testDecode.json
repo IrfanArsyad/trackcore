@@ -1,0 +1,35 @@
+{
+  "protocol": "dualcam",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "upstream-test",
+    "source": "src/test/java/org/traccar/protocol/DualcamFrameDecoderTest.java",
+    "method": "testDecode",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0"
+  },
+  "session": {},
+  "steps": [
+    {
+      "line": 13,
+      "mode": "frame",
+      "input": "000000050001403a4abaa31444000400",
+      "expect": {
+        "frames": [
+          "000000050001403a4abaa31444000400"
+        ]
+      }
+    },
+    {
+      "line": 16,
+      "mode": "frame",
+      "input": "00010006000000110000",
+      "expect": {
+        "frames": [
+          "00010006000000110000"
+        ]
+      }
+    }
+  ]
+}

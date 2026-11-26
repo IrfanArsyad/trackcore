@@ -1,0 +1,22 @@
+{
+  "protocol": "tr20",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "derived",
+    "source": "src/main/java/org/traccar/protocol/Tr20ProtocolDecoder.java",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0",
+    "notes": "keep-alive response written when a channel exists (upstream tests pass a null channel); stream framing (LineBasedFrameDecoder); values from Tr20ProtocolDecoderTest vectors"
+  },
+  "session": {},
+  "steps": [
+    {"name": "ping", "mode": "stream", "text": "%%TRACKPRO01,1\r\n", "expect": {"responseTexts": ["&&1\r\n"], "ackPolicy": "immediate", "remainder": ""}},
+    {"name": "data-fragmented", "mode": "stream", "chunks": ["2525545231302c412c3035303931363037303534392c4e323234302e38383837", "4531313335392e323939342c302c3030302c4e412c44333830303030302c3135302c4346470a"],
+     "expect": {"identify": "TR10", "positions": [{"fixTime": "2005-09-16T07:05:49Z", "valid": true, "latitude": 22.68147833333333, "longitude": 113.98832333333333,
+       "attributes": {"status": 3548381184, "event": 150, "temp1": null}, "attributeTypes": {"status": "long", "event": "integer"}}], "remainder": ""}},
+    {"name": "temperature", "mode": "stream", "text": "%%0561,A,241025160359,N0951.6626W08357.0266,000,025,F0.0,00020000,108,\n",
+     "expect": {"positions": [{"attributes": {"temp1": 0}}]}},
+    {"name": "partial-line", "mode": "stream", "text": "%%0561,A,2410", "expect": {"remainder": "2525303536312c412c32343130"}}
+  ]
+}

@@ -1,0 +1,39 @@
+# Local development configuration (make dev). NOT for production:
+# plain-HTTP cookies, verbose logs, inline throw-away backup passphrase.
+# The database comes from TRACKCORE_DATABASE_URL (see Makefile DEV_DB).
+server:
+  port: 8082
+  publicUrl: http://127.0.0.1:8082
+  dataDir: ./data/dev
+database:
+  dsnEnv: TRACKCORE_DATABASE_URL
+  autoMigrate: true
+protocols:
+  gt06:
+    enabled: true             # used by scripts/seed for synthetic positions
+    port: 5023
+  teltonika:
+    enabled: true
+    port: 5027
+  osmand:
+    enabled: true
+    port: 5055
+logging:
+  level: debug
+  format: text
+security:
+  secureCookies: false
+  setupToken:
+    env: TRACKCORE_SETUP_TOKEN
+media:
+  path: ./data/dev/media
+backup:
+  path: ./data/dev/backups
+  passphrase:
+    value: dev-only-backup-passphrase-change-me
+egress:
+  allowPrivate: true          # forward to local test receivers
+map:
+  defaultLatitude: -6.2886
+  defaultLongitude: 106.7179
+  defaultZoom: 12

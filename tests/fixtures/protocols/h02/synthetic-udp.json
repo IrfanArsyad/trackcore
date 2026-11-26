@@ -1,0 +1,12 @@
+{
+  "protocol": "h02",
+  "transport": "udp",
+  "provenance": {"kind": "synthetic", "notes": "UDP datagrams are decoded whole (no frame decoder); trailing CR/LF is trimmed like upstream String.trim()"},
+  "session": {},
+  "steps": [
+    {"name": "text-crlf", "text": "*HQ,353588020068342,V1,062840,A,5241.1249,N,954.9490,E,0.00,0.00,231013,FFFFFBFF#\r\n",
+     "expect": {"identify": "353588020068342", "positions": [{"latitude": 52.685415, "longitude": 9.91581666666667}]}},
+    {"name": "binary-45", "input": "24410600082621532131081504419390060740418306000000fffffbfdff0015060000002c02dc0c000000001f",
+     "expect": {"positions": [{"fixTime": "2015-08-31T21:53:21Z"}]}}
+  ]
+}

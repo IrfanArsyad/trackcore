@@ -1,0 +1,45 @@
+{
+  "protocol": "jt808",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "upstream-test",
+    "source": "src/test/java/org/traccar/protocol/Jt808FrameDecoderTest.java",
+    "method": "testDecode",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0"
+  },
+  "session": {},
+  "steps": [
+    {
+      "line": 13,
+      "mode": "frame",
+      "input": "283734303139303331313138352c312c3030312c454c4f434b2c332c35323934333929",
+      "expect": {
+        "frames": [
+          "283734303139303331313138352c312c3030312c454c4f434b2c332c35323934333929"
+        ]
+      }
+    },
+    {
+      "line": 16,
+      "mode": "frame",
+      "input": "7e307d02087d01557e",
+      "expect": {
+        "frames": [
+          "7e307e087d557e"
+        ]
+      }
+    },
+    {
+      "line": 19,
+      "mode": "frame",
+      "input": "24247e307d02087d01557e",
+      "expect": {
+        "frames": [
+          "7e307e087d557e"
+        ]
+      }
+    }
+  ]
+}

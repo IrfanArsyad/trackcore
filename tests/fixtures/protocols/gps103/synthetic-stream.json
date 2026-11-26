@@ -1,0 +1,16 @@
+{
+  "protocol": "gps103",
+  "transport": "tcp",
+  "provenance": {"kind": "synthetic", "notes": "fragmented, coalesced and CRLF-terminated TCP input built from upstream vectors; frames keep their delimiter (stripDelimiter=false)"},
+  "session": {},
+  "steps": [
+    {"name": "fragmented", "mode": "stream",
+     "chunks": ["696d65693a3335393731303034353535393437342c747261636b65722c3135313033303038", "303130332c2c462c3030303130312e3030302c412c353434332e333833342c4e2c30323531322e393037312c452c302e30302c303b"],
+     "expect": {"positions": [{"fixTime": "2015-10-30T00:01:01Z", "latitude": 54.72306, "longitude": 25.21512, "tolerance": 0.0001}], "remainder": ""}},
+    {"name": "coalesced-crlf", "mode": "stream",
+     "text": "##,imei:359586015829802,A\r\nimei:359710045559474,tracker,151030080103,,F,000101.000,A,5443.3834,N,02512.9071,E,0.00,0\r\nimei:359710045559474,tracker,1510",
+     "expect": {"responseTexts": ["LOAD"], "positions": [{"latitude": 54.72306, "tolerance": 0.0001}], "remainder": "696d65693a3335393731303034353535393437342c747261636b65722c31353130"}},
+    {"name": "frames", "mode": "frame", "text": "a;b*c\nd\r\ne",
+     "expect": {"frames": ["613b", "622a", "630a", "640d0a"], "remainder": "65"}}
+  ]
+}

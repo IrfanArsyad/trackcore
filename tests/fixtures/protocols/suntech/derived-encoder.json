@@ -1,0 +1,129 @@
+{
+  "protocol": "suntech",
+  "transport": "tcp",
+  "description": "SuntechProtocolEncoder legacy (default SA200 prefix) command set",
+  "provenance": {
+    "kind": "derived",
+    "source": "src/test/java/org/traccar/protocol/SuntechProtocolEncoderTest.java",
+    "method": "testEncode",
+    "notes": "Upstream encoder test covers rebootDevice only; remaining command strings derived from SuntechProtocolEncoder.encodeLegacyCommand (Traccar v6.17.0). Session uniqueId from the upstream BaseTest mock."
+  },
+  "session": {
+    "uniqueId": "123456789012345"
+  },
+  "steps": [
+    {
+      "name": "reboot",
+      "command": {
+        "type": "rebootDevice"
+      },
+      "expect": {
+        "outputText": "SA200CMD;123456789012345;02;Reboot\r"
+      }
+    },
+    {
+      "name": "positionSingle",
+      "command": {
+        "type": "positionSingle"
+      },
+      "expect": {
+        "outputText": "SA200CMD;123456789012345;02;StatusReq\r"
+      }
+    },
+    {
+      "name": "outputOn",
+      "command": {
+        "type": "outputControl",
+        "attributes": {
+          "data": "1",
+          "index": 3
+        }
+      },
+      "expect": {
+        "outputText": "SA200CMD;123456789012345;02;Enable3\r"
+      }
+    },
+    {
+      "name": "outputOff",
+      "command": {
+        "type": "outputControl",
+        "attributes": {
+          "data": "0",
+          "index": 2
+        }
+      },
+      "expect": {
+        "outputText": "SA200CMD;123456789012345;02;Disable2\r"
+      }
+    },
+    {
+      "name": "outputNoData",
+      "command": {
+        "type": "outputControl",
+        "attributes": {
+          "index": 2
+        }
+      },
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "engineStop",
+      "command": {
+        "type": "engineStop"
+      },
+      "expect": {
+        "outputText": "SA200CMD;123456789012345;02;Enable1\r"
+      }
+    },
+    {
+      "name": "engineResume",
+      "command": {
+        "type": "engineResume"
+      },
+      "expect": {
+        "outputText": "SA200CMD;123456789012345;02;Disable1\r"
+      }
+    },
+    {
+      "name": "alarmArm",
+      "command": {
+        "type": "alarmArm"
+      },
+      "expect": {
+        "outputText": "SA200CMD;123456789012345;02;Enable2\r"
+      }
+    },
+    {
+      "name": "alarmDisarm",
+      "command": {
+        "type": "alarmDisarm"
+      },
+      "expect": {
+        "outputText": "SA200CMD;123456789012345;02;Disable2\r"
+      }
+    },
+    {
+      "name": "custom",
+      "command": {
+        "type": "custom",
+        "attributes": {
+          "data": "SA200CMD;123456789012345;02;Reboot\\r"
+        }
+      },
+      "expect": {
+        "outputText": "SA200CMD;123456789012345;02;Reboot\r"
+      }
+    },
+    {
+      "name": "unsupported",
+      "command": {
+        "type": "setTimezone"
+      },
+      "expect": {
+        "error": "unsupported"
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "protocol": "gl200",
+  "transport": "tcp",
+  "description": "Gl200ProtocolEncoder command strings (upstream has no encoder test)",
+  "provenance": {"kind": "derived", "source": "src/main/java/org/traccar/protocol/Gl200ProtocolEncoder.java", "notes": "Expected strings are the upstream format strings (Traccar v6.17.0, 45ae7321) with initDevicePassword(command, \"\") semantics"},
+  "session": {"uniqueId": "123456789012345"},
+  "steps": [
+    {"name": "position-single", "command": {"type": "positionSingle", "attributes": {"devicePassword": "gl200"}}, "expect": {"outputText": "AT+GTRTO=gl200,1,,,,,,FFFF$"}},
+    {"name": "engine-stop-default-password", "command": {"type": "engineStop"}, "expect": {"outputText": "AT+GTOUT=,1,,,0,0,0,0,0,0,0,,,,,,,FFFF$"}},
+    {"name": "engine-resume", "command": {"type": "engineResume", "attributes": {"devicePassword": "gl200"}}, "expect": {"outputText": "AT+GTOUT=gl200,0,,,0,0,0,0,0,0,0,,,,,,,FFFF$"}},
+    {"name": "identification", "command": {"type": "deviceIdentification", "attributes": {"devicePassword": "gl200"}}, "expect": {"outputText": "AT+GTRTO=gl200,8,,,,,,FFFF$"}},
+    {"name": "reboot-option-password", "session": {"options": {"devicePassword": "abc"}}, "command": {"type": "rebootDevice"}, "expect": {"outputText": "AT+GTRTO=abc,3,,,,,,FFFF$"}},
+    {"name": "attribute-overrides-option", "command": {"type": "rebootDevice", "attributes": {"devicePassword": 1234}}, "expect": {"outputText": "AT+GTRTO=1234,3,,,,,,FFFF$"}},
+    {"name": "unsupported", "command": {"type": "custom", "attributes": {"data": "AT+GTVER"}}, "expect": {"error": "unsupported"}}
+  ]
+}

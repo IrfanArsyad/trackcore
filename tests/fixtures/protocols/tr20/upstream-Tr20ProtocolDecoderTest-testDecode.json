@@ -1,0 +1,94 @@
+{
+  "protocol": "tr20",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "upstream-test",
+    "source": "src/test/java/org/traccar/protocol/Tr20ProtocolDecoderTest.java",
+    "method": "testDecode",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0"
+  },
+  "session": {},
+  "frameCheck": true,
+  "steps": [
+    {
+      "line": 13,
+      "text": "%%0630,A,250523152852,N0951.6838W08357.0221,000,000,T0;F2,00020000,108,CFG:0.00|",
+      "expect": {}
+    },
+    {
+      "line": 16,
+      "text": "%%0561,A,241025160359,N0951.6626W08357.0266,000,025,F0.0,00020000,108,CFG:0.12|",
+      "expect": {
+        "positions": [
+          {}
+        ]
+      }
+    },
+    {
+      "line": 20,
+      "text": "%%m13,L,221221103115,N1237.2271W00801.9500,000,000,B13.1:F0.0,04020000,253,CFG:133.00|",
+      "expect": {
+        "positions": [
+          {}
+        ]
+      }
+    },
+    {
+      "line": 24,
+      "text": "%%TR20GRANT,L,210602170135,N0951.1733W08356.7672,000,000,C80:F0,00020008,108,CFG:6980.00|",
+      "expect": {
+        "positions": [
+          {}
+        ]
+      }
+    },
+    {
+      "line": 28,
+      "text": "%%123456789012345,A,120101121800,N6000.0000E13000.0000,0,000,0,01034802,150,[Message]",
+      "expect": {
+        "positions": [
+          {}
+        ]
+      }
+    },
+    {
+      "line": 32,
+      "text": "%%TRACKPRO01,1",
+      "expect": {}
+    },
+    {
+      "line": 35,
+      "text": "%%868873457748532,A,181109121248,N2237.4181E11403.2857,000,282,NA,47010000,108",
+      "expect": {
+        "positions": [
+          {}
+        ]
+      }
+    },
+    {
+      "line": 39,
+      "text": "%%TR-10,A,050916070549,N2240.8887E11359.2994,0,000,NA,D3800000,150,CFG:resend|",
+      "expect": {
+        "positions": [
+          {
+            "fixTime": "2005-09-16T07:05:49Z",
+            "valid": true,
+            "latitude": 22.68148,
+            "longitude": 113.98832
+          }
+        ]
+      }
+    },
+    {
+      "line": 43,
+      "text": "%%TR-10,A,050916070549,N2240.8887E11359.2994,0,000,NA,D3800000,150,CFG:resend|",
+      "expect": {
+        "positions": [
+          {}
+        ]
+      }
+    }
+  ]
+}

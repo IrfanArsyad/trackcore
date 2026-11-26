@@ -1,0 +1,229 @@
+{
+  "protocol": "suntech",
+  "transport": "tcp",
+  "description": "Encoder prefix/universal selection from the decoded messages of the same connection",
+  "provenance": {
+    "kind": "derived",
+    "source": "src/test/java/org/traccar/protocol/SuntechProtocolEncoderTest.java",
+    "method": "testEncode",
+    "notes": "SuntechProtocolEncoder.encodeCommand reads getPrefix()/getUniversal() of the channel decoder (Traccar v6.17.0): an ST300STT message selects prefix ST300; a universal STT message switches to encodeUniversalCommand. Messages are upstream SuntechProtocolDecoderTest vectors."
+  },
+  "session": {},
+  "steps": [
+    {
+      "name": "legacyMessage",
+      "text": "ST300STT;007238270;40;313;20190220;12:05:04;c99e48;+04.644623;-074.076922;010.390;202.77;20;1;997100;14.10;100000;2;8384;003634;4.1;1",
+      "frameCheck": false,
+      "expect": {
+        "identify": "007238270",
+        "positions": [
+          {
+            "checks": "attributes"
+          }
+        ]
+      }
+    },
+    {
+      "name": "legacyPrefix",
+      "command": {
+        "type": "rebootDevice"
+      },
+      "expect": {
+        "outputText": "ST300CMD;007238270;02;Reboot\r"
+      }
+    },
+    {
+      "name": "legacyOutput",
+      "command": {
+        "type": "outputControl",
+        "attributes": {
+          "data": "1",
+          "index": 1
+        }
+      },
+      "expect": {
+        "outputText": "ST300CMD;007238270;02;Enable1\r"
+      }
+    },
+    {
+      "name": "universalMessage",
+      "text": "STT;0560001616;BFFFFF;56;1.0.15;1;20200219;20:52:25;00008D6C;334;20;0925;24;+20.741764;-103.430364;0.00;0.00;19;1;00000001;00000000;2;1;1765;00008003;0.0;12.14;136598",
+      "frameCheck": false,
+      "expect": {
+        "identify": "0560001616",
+        "positions": [
+          {
+            "checks": "attributes"
+          }
+        ]
+      }
+    },
+    {
+      "name": "universalReboot",
+      "command": {
+        "type": "rebootDevice"
+      },
+      "expect": {
+        "outputText": "CMD;0560001616;03;03\r"
+      }
+    },
+    {
+      "name": "universalPosition",
+      "command": {
+        "type": "positionSingle"
+      },
+      "expect": {
+        "outputText": "CMD;0560001616;03;01\r"
+      }
+    },
+    {
+      "name": "universalOut1On",
+      "command": {
+        "type": "outputControl",
+        "attributes": {
+          "data": "1",
+          "index": 1
+        }
+      },
+      "expect": {
+        "outputText": "CMD;0560001616;04;01\r"
+      }
+    },
+    {
+      "name": "universalOut2On",
+      "command": {
+        "type": "outputControl",
+        "attributes": {
+          "data": "1",
+          "index": 2
+        }
+      },
+      "expect": {
+        "outputText": "CMD;0560001616;04;03\r"
+      }
+    },
+    {
+      "name": "universalOut3On",
+      "command": {
+        "type": "outputControl",
+        "attributes": {
+          "data": "1",
+          "index": 3
+        }
+      },
+      "expect": {
+        "outputText": "CMD;0560001616;04;09\r"
+      }
+    },
+    {
+      "name": "universalOut1Off",
+      "command": {
+        "type": "outputControl",
+        "attributes": {
+          "data": "0",
+          "index": 1
+        }
+      },
+      "expect": {
+        "outputText": "CMD;0560001616;04;02\r"
+      }
+    },
+    {
+      "name": "universalOut2Off",
+      "command": {
+        "type": "outputControl",
+        "attributes": {
+          "data": "0",
+          "index": 2
+        }
+      },
+      "expect": {
+        "outputText": "CMD;0560001616;04;04\r"
+      }
+    },
+    {
+      "name": "universalOut3Off",
+      "command": {
+        "type": "outputControl",
+        "attributes": {
+          "data": "0",
+          "index": 3
+        }
+      },
+      "expect": {
+        "outputText": "CMD;0560001616;04;10\r"
+      }
+    },
+    {
+      "name": "universalOutBadIndex",
+      "command": {
+        "type": "outputControl",
+        "attributes": {
+          "data": "1",
+          "index": 4
+        }
+      },
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "universalEngineStop",
+      "command": {
+        "type": "engineStop"
+      },
+      "expect": {
+        "outputText": "CMD;0560001616;04;01\r"
+      }
+    },
+    {
+      "name": "universalEngineResume",
+      "command": {
+        "type": "engineResume"
+      },
+      "expect": {
+        "outputText": "CMD;0560001616;04;02\r"
+      }
+    },
+    {
+      "name": "universalArm",
+      "command": {
+        "type": "alarmArm"
+      },
+      "expect": {
+        "outputText": "CMD;0560001616;04;03\r"
+      }
+    },
+    {
+      "name": "universalDisarm",
+      "command": {
+        "type": "alarmDisarm"
+      },
+      "expect": {
+        "outputText": "CMD;0560001616;04;04\r"
+      }
+    },
+    {
+      "name": "legacyAgain",
+      "text": "ST300STT;007238270;40;313;20190220;12:05:04;c99e48;+04.644623;-074.076922;010.390;202.77;20;1;997100;14.10;100000;2;8384;003634;4.1;1",
+      "frameCheck": false,
+      "expect": {
+        "identify": "007238270",
+        "positions": [
+          {
+            "checks": "attributes"
+          }
+        ]
+      }
+    },
+    {
+      "name": "universalSticky",
+      "command": {
+        "type": "rebootDevice"
+      },
+      "expect": {
+        "outputText": "CMD;007238270;03;03\r"
+      }
+    }
+  ]
+}

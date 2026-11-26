@@ -1,0 +1,38 @@
+{
+  "protocol": "navis",
+  "transport": "tcp",
+  "description": "FLEX 1.0 session coalesced into one TCP segment and byte-split",
+  "provenance": {
+    "kind": "derived",
+    "notes": "vectors from NavisProtocolDecoderTest.testDecodeFlex10 delivered as a TCP stream",
+    "source": "src/test/java/org/traccar/protocol/NavisProtocolDecoderTest.java",
+    "method": "testDecodeFlex10",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0"
+  },
+  "session": {},
+  "steps": [
+    {
+      "name": "coalesced",
+      "mode": "stream",
+      "input": "404e544301000000c9b5f602130046c52a3e533a383639363936303439373232383235404e544301000000aaecf6021300c8712a3e464c4558b00a0a45ffff300a08080f83887e54040000000400000030129957405c000b00632f9857405ccace03021e129101a103000000000000c4005ba3fe3b00000000120046100000000000001aff7f000080bfffff80000080bfffffffff9f7e4101080000000917c057405c002b001833c057405cbbce030225129101a00300007c6102408900400c1b3cfce3b23a12004710e000000000001bff7f000080bfffff80000080bfffffffffb27f",
+      "expect": {
+        "positions": [
+          {
+            "latitude": 56.33996,
+            "longitude": 43.80762
+          },
+          {}
+        ],
+        "responses": [
+          "404e5443c9b5f60201000000030045d62a3c53",
+          "404e5443aaecf602010000000900b1122a3c464c4558b00a0a",
+          "7e540400000017",
+          "7e4101df"
+        ],
+        "remainder": ""
+      }
+    }
+  ]
+}

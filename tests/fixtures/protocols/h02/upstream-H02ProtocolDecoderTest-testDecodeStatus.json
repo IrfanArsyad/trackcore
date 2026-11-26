@@ -1,0 +1,64 @@
+{
+  "protocol": "h02",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "upstream-test",
+    "source": "src/test/java/org/traccar/protocol/H02ProtocolDecoderTest.java",
+    "method": "testDecodeStatus",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0"
+  },
+  "session": {},
+  "frameCheck": true,
+  "steps": [
+    {
+      "line": 366,
+      "text": "*HQ,2705171109,V1,213324,A,5002.5849,N,01433.7822,E,0.00,000,140613,FFFFFFFF#",
+      "expect": {
+        "positions": [
+          {
+            "attributes": {
+              "status": 4294967295
+            },
+            "attributeTypes": {
+              "status": "long"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "line": 370,
+      "input": "2441091144271222470112142233983006114026520e000000fffffbffff0014060000000001cc00262b0f170a",
+      "expect": {
+        "positions": [
+          {
+            "attributes": {
+              "status": 4294966271
+            },
+            "attributeTypes": {
+              "status": "long"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "line": 374,
+      "text": "*HQ,4210051415,V1,164549,A,0956.3869,N,08406.7068,W,000.00,000,221215,FFFFFBFF,712,01,0,0,6#",
+      "expect": {
+        "positions": [
+          {
+            "attributes": {
+              "status": 4294966271
+            },
+            "attributeTypes": {
+              "status": "long"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

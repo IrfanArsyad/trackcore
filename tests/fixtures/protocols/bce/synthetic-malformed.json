@@ -1,0 +1,88 @@
+{
+  "protocol": "bce",
+  "transport": "tcp",
+  "description": "Truncated structs, unknown block types, bad checksums and short frames",
+  "provenance": {
+    "kind": "synthetic",
+    "notes": "TrackCore-authored BCE cases built from upstream BceFrameDecoder/BceProtocolDecoder logic (tools: /home/fanz/.cache/tc/bce_syn.py)"
+  },
+  "session": {},
+  "frameCheck": true,
+  "steps": [
+    {
+      "name": "truncated_struct",
+      "input": "18ed450cf31403000500a5073c070054",
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "unknown_type_after_stack",
+      "input": "18ed450cf31403000200a5070200c10bdc",
+      "expect": {
+        "responses": [
+          "18ed450cf31403000200190782"
+        ]
+      }
+    },
+    {
+      "name": "output_control_ack_dropped",
+      "input": "3ab90b71bc1503000300c10bff11",
+      "expect": {
+        "responses": []
+      }
+    },
+    {
+      "name": "struct_end_beyond_frame",
+      "input": "18ed450cf31403000700a50705070000001f",
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "non_data_struct_skipped",
+      "input": "18ed450cf31403000700a50a04010000001b",
+      "expect": {
+        "responses": [
+          "18ed450cf31403000200190a85"
+        ]
+      }
+    },
+    {
+      "name": "invalid_coordinates_no_position",
+      "input": "18ed450cf31403001a00a50b170700000001000000c07f00007a4400000000000000000046",
+      "expect": {
+        "responses": [
+          "18ed450cf31403000200190b86"
+        ],
+        "positions": [
+          {
+            "checks": "none",
+            "valid": false,
+            "outdated": true,
+            "attributes": {
+              "sat": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "short_decode",
+      "frameCheck": false,
+      "input": "18ed45",
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "bad_checksum_waits",
+      "mode": "frame",
+      "input": "18ed450cf31403000200a5070f",
+      "expect": {
+        "frames": [],
+        "remainder": "18ed450cf31403000200a5070f"
+      }
+    }
+  ]
+}

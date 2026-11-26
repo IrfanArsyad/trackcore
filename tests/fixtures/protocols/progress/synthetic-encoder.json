@@ -1,0 +1,46 @@
+{
+  "protocol": "progress",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "synthetic",
+    "notes": "TrackCore-authored: ProgressProtocol declares no data commands; custom commands are hex data (BaseProtocol.sendDataCommand binary fallback)."
+  },
+  "session": {
+    "uniqueId": "123456789012345"
+  },
+  "steps": [
+    {
+      "name": "custom_hex",
+      "command": {
+        "type": "custom",
+        "attributes": {
+          "data": "6400040005000000"
+        }
+      },
+      "expect": {
+        "output": "6400040005000000"
+      }
+    },
+    {
+      "name": "custom_not_hex",
+      "command": {
+        "type": "custom",
+        "attributes": {
+          "data": "zz"
+        }
+      },
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "engine_stop",
+      "command": {
+        "type": "engineStop"
+      },
+      "expect": {
+        "error": "unsupported"
+      }
+    }
+  ]
+}

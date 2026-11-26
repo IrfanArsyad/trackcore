@@ -1,0 +1,154 @@
+{
+  "protocol": "suntech",
+  "transport": "tcp",
+  "description": "CRR crash report reassembly (single and two-chunk reports)",
+  "provenance": {
+    "kind": "derived",
+    "source": "src/test/java/org/traccar/protocol/SuntechProtocolDecoderTest.java",
+    "method": "testDecodeCrash",
+    "notes": "Upstream testDecodeCrash is @Disabled (its vector is one chunk of a larger report). Complete reports built from SuntechProtocolDecoder.decodeCrashReport (Traccar v6.17.0): 23-byte header, date/time, 4 x (lat/lon int32 LE 1e-7 deg, speed/course uint16 BE 1e-2, 100 x 3 int16 LE g-sensor), 3 trailing bytes dropped."
+  },
+  "session": {},
+  "steps": [
+    {
+      "name": "single",
+      "input": "4352523b303931303030303036333b313b313b3031353018011c150f0a402ffef1806739e41388232800000000e8030100ffffe8030200feffe8030300fdffe8030400fcffe8030500fbffe8030600faffe8030700f9ffe8030800f8ffe8030900f7ffe8030a00f6ffe8030b00f5ffe8030c00f4ffe8030d00f3ffe8030e00f2ffe8030f00f1ffe8031000f0ffe8031100efffe8031200eeffe8031300edffe8031400ecffe8031500ebffe8031600eaffe8031700e9ffe8031800e8ffe8031900e7ffe8031a00e6ffe8031b00e5ffe8031c00e4ffe8031d00e3ffe8031e00e2ffe8031f00e1ffe8032000e0ffe8032100dfffe8032200deffe8032300ddffe8032400dcffe8032500dbffe8032600daffe8032700d9ffe8032800d8ffe8032900d7ffe8032a00d6ffe8032b00d5ffe8032c00d4ffe8032d00d3ffe8032e00d2ffe8032f00d1ffe8033000d0ffe8033100cfffe8033200ceffe8033300cdffe8033400ccffe8033500cbffe8033600caffe8033700c9ffe8033800c8ffe8033900c7ffe8033a00c6ffe8033b00c5ffe8033c00c4ffe8033d00c3ffe8033e00c2ffe8033f00c1ffe8034000c0ffe8034100bfffe8034200beffe8034300bdffe8034400bcffe8034500bbffe8034600baffe8034700b9ffe8034800b8ffe8034900b7ffe8034a00b6ffe8034b00b5ffe8034c00b4ffe8034d00b3ffe8034e00b2ffe8034f00b1ffe8035000b0ffe8035100afffe8035200aeffe8035300adffe8035400acffe8035500abffe8035600aaffe8035700a9ffe8035800a8ffe8035900a7ffe8035a00a6ffe8035b00a5ffe8035c00a4ffe8035d00a3ffe8035e00a2ffe8035f00a1ffe8036000a0ffe80361009fffe80362009effe80363009dffe803582bfef1986339e41388232900000000e9030100ffffe9030200feffe9030300fdffe9030400fcffe9030500fbffe9030600faffe9030700f9ffe9030800f8ffe9030900f7ffe9030a00f6ffe9030b00f5ffe9030c00f4ffe9030d00f3ffe9030e00f2ffe9030f00f1ffe9031000f0ffe9031100efffe9031200eeffe9031300edffe9031400ecffe9031500ebffe9031600eaffe9031700e9ffe9031800e8ffe9031900e7ffe9031a00e6ffe9031b00e5ffe9031c00e4ffe9031d00e3ffe9031e00e2ffe9031f00e1ffe9032000e0ffe9032100dfffe9032200deffe9032300ddffe9032400dcffe9032500dbffe9032600daffe9032700d9ffe9032800d8ffe9032900d7ffe9032a00d6ffe9032b00d5ffe9032c00d4ffe9032d00d3ffe9032e00d2ffe9032f00d1ffe9033000d0ffe9033100cfffe9033200ceffe9033300cdffe9033400ccffe9033500cbffe9033600caffe9033700c9ffe9033800c8ffe9033900c7ffe9033a00c6ffe9033b00c5ffe9033c00c4ffe9033d00c3ffe9033e00c2ffe9033f00c1ffe9034000c0ffe9034100bfffe9034200beffe9034300bdffe9034400bcffe9034500bbffe9034600baffe9034700b9ffe9034800b8ffe9034900b7ffe9034a00b6ffe9034b00b5ffe9034c00b4ffe9034d00b3ffe9034e00b2ffe9034f00b1ffe9035000b0ffe9035100afffe9035200aeffe9035300adffe9035400acffe9035500abffe9035600aaffe9035700a9ffe9035800a8ffe9035900a7ffe9035a00a6ffe9035b00a5ffe9035c00a4ffe9035d00a3ffe9035e00a2ffe9035f00a1ffe9036000a0ffe90361009fffe90362009effe90363009dffe9037027fef1b05f39e41388232a00000000ea030100ffffea030200feffea030300fdffea030400fcffea030500fbffea030600faffea030700f9ffea030800f8ffea030900f7ffea030a00f6ffea030b00f5ffea030c00f4ffea030d00f3ffea030e00f2ffea030f00f1ffea031000f0ffea031100efffea031200eeffea031300edffea031400ecffea031500ebffea031600eaffea031700e9ffea031800e8ffea031900e7ffea031a00e6ffea031b00e5ffea031c00e4ffea031d00e3ffea031e00e2ffea031f00e1ffea032000e0ffea032100dfffea032200deffea032300ddffea032400dcffea032500dbffea032600daffea032700d9ffea032800d8ffea032900d7ffea032a00d6ffea032b00d5ffea032c00d4ffea032d00d3ffea032e00d2ffea032f00d1ffea033000d0ffea033100cfffea033200ceffea033300cdffea033400ccffea033500cbffea033600caffea033700c9ffea033800c8ffea033900c7ffea033a00c6ffea033b00c5ffea033c00c4ffea033d00c3ffea033e00c2ffea033f00c1ffea034000c0ffea034100bfffea034200beffea034300bdffea034400bcffea034500bbffea034600baffea034700b9ffea034800b8ffea034900b7ffea034a00b6ffea034b00b5ffea034c00b4ffea034d00b3ffea034e00b2ffea034f00b1ffea035000b0ffea035100afffea035200aeffea035300adffea035400acffea035500abffea035600aaffea035700a9ffea035800a8ffea035900a7ffea035a00a6ffea035b00a5ffea035c00a4ffea035d00a3ffea035e00a2ffea035f00a1ffea036000a0ffea0361009fffea0362009effea0363009dffea038823fef1c85b39e41388232b00000000eb030100ffffeb030200feffeb030300fdffeb030400fcffeb030500fbffeb030600faffeb030700f9ffeb030800f8ffeb030900f7ffeb030a00f6ffeb030b00f5ffeb030c00f4ffeb030d00f3ffeb030e00f2ffeb030f00f1ffeb031000f0ffeb031100efffeb031200eeffeb031300edffeb031400ecffeb031500ebffeb031600eaffeb031700e9ffeb031800e8ffeb031900e7ffeb031a00e6ffeb031b00e5ffeb031c00e4ffeb031d00e3ffeb031e00e2ffeb031f00e1ffeb032000e0ffeb032100dfffeb032200deffeb032300ddffeb032400dcffeb032500dbffeb032600daffeb032700d9ffeb032800d8ffeb032900d7ffeb032a00d6ffeb032b00d5ffeb032c00d4ffeb032d00d3ffeb032e00d2ffeb032f00d1ffeb033000d0ffeb033100cfffeb033200ceffeb033300cdffeb033400ccffeb033500cbffeb033600caffeb033700c9ffeb033800c8ffeb033900c7ffeb033a00c6ffeb033b00c5ffeb033c00c4ffeb033d00c3ffeb033e00c2ffeb033f00c1ffeb034000c0ffeb034100bfffeb034200beffeb034300bdffeb034400bcffeb034500bbffeb034600baffeb034700b9ffeb034800b8ffeb034900b7ffeb034a00b6ffeb034b00b5ffeb034c00b4ffeb034d00b3ffeb034e00b2ffeb034f00b1ffeb035000b0ffeb035100afffeb035200aeffeb035300adffeb035400acffeb035500abffeb035600aaffeb035700a9ffeb035800a8ffeb035900a7ffeb035a00a6ffeb035b00a5ffeb035c00a4ffeb035d00a3ffeb035e00a2ffeb035f00a1ffeb036000a0ffeb0361009fffeb0362009effeb0363009dffeb033b4142",
+      "frameCheck": false,
+      "expect": {
+        "identify": "0910000063",
+        "positions": [
+          {
+            "checks": "none",
+            "fixTime": "2024-01-28T21:15:07Z",
+            "valid": true,
+            "latitude": -23.5,
+            "longitude": -46.6,
+            "speed": 13.888926043295744,
+            "course": 90.0,
+            "attributeTypes": {
+              "gSensor": "string"
+            }
+          },
+          {
+            "checks": "none",
+            "fixTime": "2024-01-28T21:15:08Z",
+            "valid": true,
+            "latitude": -23.5001,
+            "longitude": -46.6001,
+            "speed": 13.888926043295744,
+            "course": 90.01,
+            "attributeTypes": {
+              "gSensor": "string"
+            }
+          },
+          {
+            "checks": "none",
+            "fixTime": "2024-01-28T21:15:09Z",
+            "valid": true,
+            "latitude": -23.5002,
+            "longitude": -46.6002,
+            "speed": 13.888926043295744,
+            "course": 90.02,
+            "attributeTypes": {
+              "gSensor": "string"
+            }
+          },
+          {
+            "checks": "none",
+            "fixTime": "2024-01-28T21:15:11Z",
+            "valid": true,
+            "latitude": -23.5003,
+            "longitude": -46.6003,
+            "speed": 13.888926043295744,
+            "course": 90.03,
+            "attributeTypes": {
+              "gSensor": "string"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "chunk1of2",
+      "input": "4352523b303931303030303036333b313b323b3031353018011c150f0a402ffef1806739e41388232800000000e8030100ffffe8030200feffe8030300fdffe8030400fcffe8030500fbffe8030600faffe8030700f9ffe8030800f8ffe8030900f7ffe8030a00f6ffe8030b00f5ffe8030c00f4ffe8030d00f3ffe8030e00f2ffe8030f00f1ffe8031000f0ffe8031100efffe8031200eeffe8031300edffe8031400ecffe8031500ebffe8031600eaffe8031700e9ffe8031800e8ffe8031900e7ffe8031a00e6ffe8031b00e5ffe8031c00e4ffe8031d00e3ffe8031e00e2ffe8031f00e1ffe8032000e0ffe8032100dfffe8032200deffe8032300ddffe8032400dcffe8032500dbffe8032600daffe8032700d9ffe8032800d8ffe8032900d7ffe8032a00d6ffe8032b00d5ffe8032c00d4ffe8032d00d3ffe8032e00d2ffe8032f00d1ffe8033000d0ffe8033100cfffe8033200ceffe8033300cdffe8033400ccffe8033500cbffe8033600caffe8033700c9ffe8033800c8ffe8033900c7ffe8033a00c6ffe8033b00c5ffe8033c00c4ffe8033d00c3ffe8033e00c2ffe8033f00c1ffe8034000c0ffe8034100bfffe8034200beffe8034300bdffe8034400bcffe8034500bbffe8034600baffe8034700b9ffe8034800b8ffe8034900b7ffe8034a00b6ffe8034b00b5ffe8034c00b4ffe8034d00b3ffe8034e00b2ffe8034f00b1ffe8035000b0ffe8035100afffe8035200aeffe8035300adffe8035400acffe8035500abffe8035600aaffe8035700a9ffe8035800a8ffe8035900a7ffe8035a00a6ffe8035b00a5ffe8035c00a4ffe8035d00a3ffe8035e00a2ffe8035f00a1ffe8036000a0ffe80361009fffe80362009effe80363009dffe803582bfef1986339e41388232900000000e9030100ffffe9030200feffe9030300fdffe9030400fcffe9030500fbffe9030600faffe9030700f9ffe9030800f8ffe9030900f7ffe9030a00f6ffe9030b00f5ffe9030c00f4ffe9030d00f3ffe9030e00f2ffe9030f00f1ffe9031000f0ffe9031100efffe9031200eeffe9031300edffe9031400ecffe9031500ebffe9031600eaffe9031700e9ffe9031800e8ffe9031900e7ffe9031a00e6ffe9031b00e5ffe9031c00e4ffe9031d00e3ffe9031e00e2ffe9031f00e1ffe9032000e0ffe9032100dfffe9032200deffe9032300ddffe9032400dcffe9032500dbffe9032600daffe9032700d9ffe9032800d8ffe9032900d7ffe9032a00d6ffe9032b00d5ffe9032c00d4ffe9032d00d3ffe9032e00d2ffe9032f00d1ffe9033000d0ffe9033100cfffe9033200ceffe9033300cdffe9033400ccffe9033500cbffe9033600caffe9033700c9ffe9033800c8ffe9033900c7ffe9033a00c6ffe9033b00c5ffe9033c00c4ffe9033d00c3ffe9033e00c2ffe9033f00c1ffe9034000c0ffe9034100bfffe9034200beffe9034300bdffe9034400bcffe9034500bbffe9034600baffe9034700b9ffe9034800b8ffe9034900b7ffe9034a00b6ffe9034b00b5ffe9034c00b4ffe9034d00b3ffe9034e00b2ffe9034f00b1ffe9035000b0ffe9035100afffe9035200aeffe9035300adffe9035400acffe9035500abffe9035600aaffe9035700a9ffe9035800a8ffe9035900a7ffe9035a00a6ffe9035b00a5ffe9035c00a4ffe9035d00a3ffe9035e00a2ffe9035f00a1ffe9036000a0ffe90361009fffe90362009effe90363009d3b4142",
+      "frameCheck": false,
+      "expect": {
+        "identify": "0910000063"
+      }
+    },
+    {
+      "name": "chunk2of2",
+      "input": "4352523b303931303030303036333b323b323b30313530ffe9037027fef1b05f39e41388232a00000000ea030100ffffea030200feffea030300fdffea030400fcffea030500fbffea030600faffea030700f9ffea030800f8ffea030900f7ffea030a00f6ffea030b00f5ffea030c00f4ffea030d00f3ffea030e00f2ffea030f00f1ffea031000f0ffea031100efffea031200eeffea031300edffea031400ecffea031500ebffea031600eaffea031700e9ffea031800e8ffea031900e7ffea031a00e6ffea031b00e5ffea031c00e4ffea031d00e3ffea031e00e2ffea031f00e1ffea032000e0ffea032100dfffea032200deffea032300ddffea032400dcffea032500dbffea032600daffea032700d9ffea032800d8ffea032900d7ffea032a00d6ffea032b00d5ffea032c00d4ffea032d00d3ffea032e00d2ffea032f00d1ffea033000d0ffea033100cfffea033200ceffea033300cdffea033400ccffea033500cbffea033600caffea033700c9ffea033800c8ffea033900c7ffea033a00c6ffea033b00c5ffea033c00c4ffea033d00c3ffea033e00c2ffea033f00c1ffea034000c0ffea034100bfffea034200beffea034300bdffea034400bcffea034500bbffea034600baffea034700b9ffea034800b8ffea034900b7ffea034a00b6ffea034b00b5ffea034c00b4ffea034d00b3ffea034e00b2ffea034f00b1ffea035000b0ffea035100afffea035200aeffea035300adffea035400acffea035500abffea035600aaffea035700a9ffea035800a8ffea035900a7ffea035a00a6ffea035b00a5ffea035c00a4ffea035d00a3ffea035e00a2ffea035f00a1ffea036000a0ffea0361009fffea0362009effea0363009dffea038823fef1c85b39e41388232b00000000eb030100ffffeb030200feffeb030300fdffeb030400fcffeb030500fbffeb030600faffeb030700f9ffeb030800f8ffeb030900f7ffeb030a00f6ffeb030b00f5ffeb030c00f4ffeb030d00f3ffeb030e00f2ffeb030f00f1ffeb031000f0ffeb031100efffeb031200eeffeb031300edffeb031400ecffeb031500ebffeb031600eaffeb031700e9ffeb031800e8ffeb031900e7ffeb031a00e6ffeb031b00e5ffeb031c00e4ffeb031d00e3ffeb031e00e2ffeb031f00e1ffeb032000e0ffeb032100dfffeb032200deffeb032300ddffeb032400dcffeb032500dbffeb032600daffeb032700d9ffeb032800d8ffeb032900d7ffeb032a00d6ffeb032b00d5ffeb032c00d4ffeb032d00d3ffeb032e00d2ffeb032f00d1ffeb033000d0ffeb033100cfffeb033200ceffeb033300cdffeb033400ccffeb033500cbffeb033600caffeb033700c9ffeb033800c8ffeb033900c7ffeb033a00c6ffeb033b00c5ffeb033c00c4ffeb033d00c3ffeb033e00c2ffeb033f00c1ffeb034000c0ffeb034100bfffeb034200beffeb034300bdffeb034400bcffeb034500bbffeb034600baffeb034700b9ffeb034800b8ffeb034900b7ffeb034a00b6ffeb034b00b5ffeb034c00b4ffeb034d00b3ffeb034e00b2ffeb034f00b1ffeb035000b0ffeb035100afffeb035200aeffeb035300adffeb035400acffeb035500abffeb035600aaffeb035700a9ffeb035800a8ffeb035900a7ffeb035a00a6ffeb035b00a5ffeb035c00a4ffeb035d00a3ffeb035e00a2ffeb035f00a1ffeb036000a0ffeb0361009fffeb0362009effeb0363009dffeb033b4142",
+      "frameCheck": false,
+      "expect": {
+        "identify": "0910000063",
+        "positions": [
+          {
+            "checks": "none",
+            "fixTime": "2024-01-28T21:15:07Z",
+            "valid": true,
+            "latitude": -23.5,
+            "longitude": -46.6,
+            "speed": 13.888926043295744,
+            "course": 90.0,
+            "attributeTypes": {
+              "gSensor": "string"
+            }
+          },
+          {
+            "checks": "none",
+            "fixTime": "2024-01-28T21:15:08Z",
+            "valid": true,
+            "latitude": -23.5001,
+            "longitude": -46.6001,
+            "speed": 13.888926043295744,
+            "course": 90.01,
+            "attributeTypes": {
+              "gSensor": "string"
+            }
+          },
+          {
+            "checks": "none",
+            "fixTime": "2024-01-28T21:15:09Z",
+            "valid": true,
+            "latitude": -23.5002,
+            "longitude": -46.6002,
+            "speed": 13.888926043295744,
+            "course": 90.02,
+            "attributeTypes": {
+              "gSensor": "string"
+            }
+          },
+          {
+            "checks": "none",
+            "fixTime": "2024-01-28T21:15:11Z",
+            "valid": true,
+            "latitude": -23.5003,
+            "longitude": -46.6003,
+            "speed": 13.888926043295744,
+            "course": 90.03,
+            "attributeTypes": {
+              "gSensor": "string"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "shortCrash",
+      "text": "CRR",
+      "frameCheck": false,
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "truncatedHeader",
+      "text": "CRR;0910000063;1;1",
+      "frameCheck": false,
+      "expect": {
+        "error": "invalid"
+      }
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "protocol": "atrack",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "synthetic",
+    "notes": "TrackCore-authored AtrackProtocolEncoder cases: custom data + CRLF (US-ASCII, unmappable -> '?'), unsupported types."
+  },
+  "session": {
+    "uniqueId": "123456789012345"
+  },
+  "steps": [
+    {
+      "name": "custom",
+      "command": {
+        "type": "custom",
+        "attributes": {
+          "data": "AT$INFO=?"
+        }
+      },
+      "expect": {
+        "outputText": "AT$INFO=?\r\n"
+      }
+    },
+    {
+      "name": "custom_non_ascii",
+      "command": {
+        "type": "custom",
+        "attributes": {
+          "data": "ATé"
+        }
+      },
+      "expect": {
+        "outputText": "AT?\r\n"
+      }
+    },
+    {
+      "name": "custom_missing_data",
+      "command": {
+        "type": "custom"
+      },
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "engine_stop_unsupported",
+      "command": {
+        "type": "engineStop"
+      },
+      "expect": {
+        "error": "unsupported"
+      }
+    }
+  ]
+}

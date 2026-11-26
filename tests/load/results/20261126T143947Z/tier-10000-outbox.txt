@@ -1,0 +1,11 @@
+admin.stats|pending|118211
+drivers.associations|pending|102910
+events.device-status|pending|24439
+events.live|pending|3339
+events.positions|pending|118731
+forwarding.events|pending|4936
+forwarding.positions|pending|114904
+geofences.positions|pending|111792
+maintenance.thresholds|pending|110389
+notifications.events|pending|4333
+trips.positions|pending|113432

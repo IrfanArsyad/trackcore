@@ -1,0 +1,69 @@
+{
+  "protocol": "jt808",
+  "transport": "tcp",
+  "description": "fragmented wire frames split inside escape sequences (upstream decoder-test vectors in wire form)",
+  "provenance": {
+    "kind": "synthetic",
+    "source": "src/test/java/org/traccar/protocol/Jt808ProtocolDecoderTest.java",
+    "notes": "vectors of Jt808ProtocolDecoderTest lines 22 and 185 escaped with Jt808FrameEncoder and split between 0x7d and its escape code; expectations from the upstream test"
+  },
+  "session": {},
+  "steps": [
+    {
+      "name": "split_inside_7d02",
+      "mode": "stream",
+      "chunks": [
+        "7e0200004b071604684030004d00000000000c0006005e56a5065c573400330000005226082717271030011b31010de11c01fe0059007d",
+        "0296033ce517c5007d0296033ce55dc7007d0296033ce549c8e4020064f002034af50101a47e"
+      ],
+      "expect": {
+        "positions": [
+          {
+            "attributes": {
+              "batteryLevel": 100
+            }
+          }
+        ],
+        "remainder": ""
+      }
+    },
+    {
+      "name": "split_inside_7d01",
+      "mode": "stream",
+      "chunks": [
+        "7e090000344f07788ef87d",
+        "010138f02305151230460102020001ffffffff000100001457000000020006503134353700000c000a029dc63004b99a98230515132726787e"
+      ],
+      "expect": {
+        "positions": [
+          {
+            "attributes": {
+              "dtcs": "P1457"
+            }
+          }
+        ],
+        "remainder": ""
+      }
+    },
+    {
+      "name": "noise_between_frames",
+      "mode": "stream",
+      "chunks": [
+        "0d0a",
+        "7e0002000004304832546500b7ca7e",
+        "0000",
+        "7e0200004b071604684030004d00000000000c0006005e56a5065c573400330000005226082717271030011b31010de11c01fe0059007d0296033ce517c5007d0296033ce55dc7007d0296033ce549c8e4020064f002034af50101a47e"
+      ],
+      "expect": {
+        "positions": [
+          {
+            "attributes": {
+              "batteryLevel": 100
+            }
+          }
+        ],
+        "remainder": ""
+      }
+    }
+  ]
+}

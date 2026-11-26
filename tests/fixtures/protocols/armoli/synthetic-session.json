@@ -1,0 +1,23 @@
+{
+  "protocol": "armoli",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "derived",
+    "source": "src/main/java/org/traccar/protocol/ArmoliProtocolDecoder.java",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0",
+    "notes": "responses ([TX,];; for [Q/[L and the ArmoliProtocolPoller request mapped to the first frame of a connection); [W results need an identified connection; vectors from ArmoliProtocolDecoderTest"
+  },
+  "session": {},
+  "steps": [
+    {"name": "result-before-identity", "mode": "stream", "text": "[W869867038698074,O,1234,2657,1];;",
+     "expect": {"responseTexts": ["[TX,];;"], "ackPolicy": "immediate", "remainder": ""}},
+    {"name": "login-request", "mode": "stream", "text": "[L866104027971681];;", "expect": {"responseTexts": ["[TX,];;"]}},
+    {"name": "position", "mode": "stream", "text": "[M869867038698074210122125205N38.735641E035.4727751E003340000000C0000000000000000;;",
+     "expect": {"identify": "869867038698074", "positions": [{"fixTime": "2022-01-21T12:52:05Z", "valid": true, "latitude": 38.735641, "longitude": 35.472775,
+       "attributes": {"sat": 14, "status": 12}}], "remainder": ""}},
+    {"name": "result", "mode": "stream", "text": "[W869867038698074,O,1234,2657,1];;",
+     "expect": {"positions": [{"checks": "attributes", "outdated": true, "attributes": {"result": "O,1234,2657,1"}}]}}
+  ]
+}

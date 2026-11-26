@@ -1,0 +1,50 @@
+{
+  "protocol": "xexun2",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "synthetic",
+    "notes": "TrackCore-authored xexun2 cases built from the payload of upstream Xexun2ProtocolDecoderTest#testDecode line 40 (traccar v6.17.0, Apache-2.0); checksums use Checksum.ip."
+  },
+  "session": {},
+  "frameCheck": true,
+  "steps": [
+    {
+      "name": "short_header",
+      "input": "faaf0014faaf",
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "payload_size_beyond_frame",
+      "input": "faaf00140000862205051234567003fff86f0100130065f0b2c200000002010ac63daae045679dd0faaf",
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "record_lengths_truncated",
+      "input": "faaf0014000086220505123456700003ff340300c8faaf",
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "record_length_beyond_frame",
+      "input": "faaf0014000086220505123456700016f78d0101f40065f0b2c200000002010ac63daae045679dd0faaf",
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "unknown_escape_dropped",
+      "input": "faaf0015000186220505123456700000fffffbbf09faaf",
+      "expect": {
+        "identify": "862205051234567",
+        "responses": [
+          "faaf0015000186220505123456700001fffe01faaf"
+        ]
+      }
+    }
+  ]
+}

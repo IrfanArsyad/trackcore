@@ -1,0 +1,163 @@
+{
+  "protocol": "xexun2",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "synthetic",
+    "notes": "TrackCore-authored xexun2 cases built from the payload of upstream Xexun2ProtocolDecoderTest#testDecode line 40 (traccar v6.17.0, Apache-2.0); checksums use Checksum.ip."
+  },
+  "session": {},
+  "frameCheck": true,
+  "steps": [
+    {
+      "name": "position_ack",
+      "input": "faaf0014000086220505123456700016f86f0100130065f0b2c200000002010ac63daae045679dd0faaf",
+      "expect": {
+        "positions": [
+          {
+            "fixTime": "2024-03-12T19:53:38Z",
+            "valid": true,
+            "latitude": 37.09772,
+            "longitude": -121.64531
+          }
+        ],
+        "identify": "862205051234567",
+        "responses": [
+          "faaf0014000086220505123456700001fffe01faaf"
+        ],
+        "ackPolicy": "afterCommit"
+      }
+    },
+    {
+      "name": "rich_record",
+      "input": "faaf001400038622050512345670003cf03d0100390765f0b2c214805703000000016601a1b2c3d4e5f6c40100fa00630000303900010932b00168070d0940ad24000000000040b59a0000000000faaf",
+      "expect": {
+        "positions": [
+          {
+            "fixTime": "2024-03-12T19:53:38Z",
+            "valid": true,
+            "latitude": 55.5,
+            "longitude": 37.5,
+            "speed": 10.000026751172937,
+            "course": 180.5,
+            "tolerance": 0.001,
+            "attributes": {
+              "index": 7,
+              "rssi": 20,
+              "charge": true,
+              "batteryLevel": 87,
+              "alarm": "sos",
+              "sat": 9
+            },
+            "attributeTypes": {
+              "index": "integer",
+              "batteryLevel": "integer",
+              "charge": "boolean"
+            },
+            "network": {
+              "cells": [
+                {
+                  "mcc": 250,
+                  "mnc": 99,
+                  "lac": 12345,
+                  "cid": 67890,
+                  "signal": -80
+                }
+              ],
+              "wifi": [
+                {
+                  "mac": "a1:b2:c3:d4:e5:f6",
+                  "signal": -60
+                }
+              ]
+            }
+          }
+        ],
+        "responses": [
+          "faaf0014000386220505123456700001fffe01faaf"
+        ]
+      }
+    },
+    {
+      "name": "g_data_block",
+      "input": "faaf001400048622050512345670002df6c701002a0165f0b2c20a00320280001e47001b40a770000000000040b770000000000000051e0064038442f70000faaf",
+      "expect": {
+        "positions": [
+          {
+            "checks": "attributes",
+            "fixTime": "2024-03-12T19:53:38Z",
+            "valid": false,
+            "outdated": true,
+            "latitude": 60.0,
+            "longitude": 30.0,
+            "altitude": 123.5,
+            "course": 90.0,
+            "attributes": {
+              "sat": 5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "heartbeat_type_ack_only",
+      "input": "faaf0015000986220505123456700002fffc0102faaf",
+      "expect": {
+        "identify": "862205051234567",
+        "responses": [
+          "faaf0015000986220505123456700001fffe01faaf"
+        ]
+      }
+    },
+    {
+      "name": "command_reply_no_ack",
+      "input": "faaf0007000186220505123456700002ff654f4bfaaf",
+      "expect": {
+        "identify": "862205051234567",
+        "responses": []
+      }
+    },
+    {
+      "name": "bad_checksum_dropped",
+      "input": "faaf0014000086220505123456700016ea5b0100130065f0b2c200000002010ac63daae045679dd0faaf",
+      "expect": {
+        "identify": "862205051234567",
+        "responses": [],
+        "ackPolicy": "none"
+      }
+    },
+    {
+      "name": "escaped_index_flag",
+      "input": "faaf0014fbbf0186220505123456700016f86f0100130065f0b2c200000002010ac63daae045679dd0faaf",
+      "expect": {
+        "positions": [
+          {
+            "fixTime": "2024-03-12T19:53:38Z",
+            "valid": true,
+            "latitude": 37.09772,
+            "longitude": -121.64531
+          }
+        ],
+        "responses": [
+          "faaf0014fbbf0186220505123456700001fffe01faaf"
+        ]
+      }
+    },
+    {
+      "name": "escaped_index_fbbf",
+      "input": "faaf0014fbbf0286220505123456700016f86f0100130065f0b2c200000002010ac63daae045679dd0faaf",
+      "expect": {
+        "positions": [
+          {
+            "fixTime": "2024-03-12T19:53:38Z",
+            "valid": true,
+            "latitude": 37.09772,
+            "longitude": -121.64531
+          }
+        ],
+        "responses": [
+          "faaf0014fbbf0286220505123456700001fffe01faaf"
+        ]
+      }
+    }
+  ]
+}

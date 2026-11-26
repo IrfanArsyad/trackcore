@@ -1,0 +1,8 @@
+{"time":"2026-11-26T21:38:24.478589922+07:00","level":"WARN","msg":"module stop failed","service":"trackcore","version":"dev","component":"modules","module":"reports","err":"context deadline exceeded"}
+{"time":"2026-11-26T21:38:24.478754683+07:00","level":"WARN","msg":"module stop failed","service":"trackcore","version":"dev","component":"modules","module":"forwarding","err":"context deadline exceeded"}
+{"time":"2026-11-26T21:38:24.478789425+07:00","level":"WARN","msg":"module stop failed","service":"trackcore","version":"dev","component":"modules","module":"commands","err":"context deadline exceeded"}
+trackcore: context deadline exceeded
+context deadline exceeded
+module reports: stop: context deadline exceeded
+module forwarding: stop: context deadline exceeded
+module commands: stop: context deadline exceeded

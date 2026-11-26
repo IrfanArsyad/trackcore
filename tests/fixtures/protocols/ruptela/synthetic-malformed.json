@@ -1,0 +1,85 @@
+{
+  "protocol": "ruptela",
+  "description": "Truncated, oversize and fragmented frames",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "synthetic",
+    "notes": "TrackCore-authored robustness cases (upstream: IndexOutOfBounds / Netty TooLongFrameException)"
+  },
+  "session": {},
+  "frameCheck": true,
+  "steps": [
+    {
+      "name": "truncated_records",
+      "input": "000d0000000000bc614e01000100004cb3",
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "empty_payload",
+      "input": "0000ffff",
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "truncated_reply",
+      "input": "000900000000000000000207",
+      "frameCheck": false,
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "oversize",
+      "mode": "frame",
+      "input": "03fd0000000000000000000000000000000000000000",
+      "expect": {
+        "error": "toolarge"
+      }
+    },
+    {
+      "name": "partial",
+      "mode": "frame",
+      "input": "00800003167d765c155d01000160cd0a310000faae43f7176ee45702332b0c12000006070d05007300cfff26008200860087",
+      "expect": {
+        "frames": [],
+        "remainder": "00800003167d765c155d01000160cd0a310000faae43f7176ee45702332b0c12000006070d05007300cfff26008200860087"
+      }
+    },
+    {
+      "name": "coalesced",
+      "mode": "frame",
+      "input": "00800003167d765c155d01000160cd0a310000faae43f7176ee45702332b0c12000006070d05007300cfff260082008600870088000f00d7021100d801c900061d0000c500001e0e988300008900008b000002d0000c9bca720c889a0b047e00000000000000007f0000000000000000800000000000000000810000000000000000a3410050000310f5615f419c0100015613d8ed0000fff5b37a035af37801e700000900000d07071b0c020003001c01202cad000500064302a81d33e61e100116317cd3ffff174ad60241000077fa960000f232003c2e00560003116e7438a7a50100015565",
+      "expect": {
+        "frames": [
+          "00800003167d765c155d01000160cd0a310000faae43f7176ee45702332b0c12000006070d05007300cfff260082008600870088000f00d7021100d801c900061d0000c500001e0e988300008900008b000002d0000c9bca720c889a0b047e00000000000000007f0000000000000000800000000000000000810000000000000000a341",
+          "0050000310f5615f419c0100015613d8ed0000fff5b37a035af37801e700000900000d07071b0c020003001c01202cad000500064302a81d33e61e100116317cd3ffff174ad60241000077fa960000f232003c2e"
+        ],
+        "remainder": "00560003116e7438a7a50100015565"
+      }
+    },
+    {
+      "name": "bad_crc_rejected_with_option",
+      "session": {
+        "options": {
+          "verifyCrc": "true"
+        }
+      },
+      "input": "00800003167d765c155d01000160cd0a310000faae43f7176ee45702332b0c12000006070d05007300cfff260082008600870088000f00d7021100d801c900061d0000c500001e0e988300008900008b000002d0000c9bca720c889a0b047e00000000000000007f00000000000000008000000000000000008100000000000000000000",
+      "expect": {
+        "error": "checksum"
+      }
+    },
+    {
+      "name": "good_crc_accepted_with_option",
+      "input": "00090000000000bc614e1065ce",
+      "expect": {
+        "responses": [
+          "00027401862d"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "protocol": "gl200",
+  "transport": "udp",
+  "description": "UDP datagrams are decoded whole (no frame decoder upstream); trailing '$' is optional",
+  "provenance": {"kind": "synthetic", "notes": "TrackCore-authored datagrams reusing upstream Gl200TextProtocolDecoderTest/Gl200BinaryProtocolDecoderTest vectors (Traccar v6.17.0)"},
+  "session": {},
+  "steps": [
+    {"name": "text-with-dollar", "mode": "stream", "text": "+RESP:GTFRI,02010C,867844001274144,,0,0,1,1,18.0,233,118.1,7.615551,51.515600,20140106130516,0262,0007,79E6,B956,,72,20140106140524,09CE$", "expect": {"identify": "867844001274144", "positions": [{"checks": "all"}]}},
+    {"name": "text-without-dollar", "mode": "stream", "text": "+RESP:GTFRI,02010C,867844001274144,,0,0,1,1,18.0,233,118.1,7.615551,51.515600,20140106130516,0262,0007,79E6,B956,,72,20140106140524,09CE", "expect": {"positions": [{"checks": "all", "attributes": {"batteryLevel": 72}}]}},
+    {"name": "binary", "mode": "stream", "input": "2b4556540c00fc1fbf005c4501010108563254030003430564312a41090100000000003f007dff75a11a025c6a7807e1070a14041202680003189c1ac500000000000000000000000000000000000007e1070b041134054e5c6e0d0a",
+     "expect": {"positions": [{"checks": "all"}]}}
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "protocol": "gt06",
+  "transport": "tcp",
+  "description": "Gt06ProtocolEncoder variants",
+  "provenance": {
+    "kind": "derived",
+    "source": "src/main/java/org/traccar/protocol/Gt06ProtocolEncoder.java",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0",
+    "notes": "expected bytes computed from the upstream encodeContent layout"
+  },
+  "session": {
+    "uniqueId": "123456789012345"
+  },
+  "steps": [
+    {
+      "name": "engine_stop",
+      "mode": "encode",
+      "command": {
+        "type": "engineStop"
+      },
+      "expect": {
+        "output": "787812800c0000000052656c61792c312300009dee0d0a"
+      }
+    },
+    {
+      "name": "engine_resume",
+      "mode": "encode",
+      "command": {
+        "type": "engineResume"
+      },
+      "expect": {
+        "output": "787812800c0000000052656c61792c3023000081550d0a"
+      }
+    },
+    {
+      "name": "custom",
+      "mode": "encode",
+      "command": {
+        "type": "custom",
+        "attributes": {
+          "data": "WHERE#"
+        }
+      },
+      "expect": {
+        "output": "787810800a00000000574845524523000064eb0d0a"
+      }
+    },
+    {
+      "name": "custom_missing_data",
+      "mode": "encode",
+      "command": {
+        "type": "custom"
+      },
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "unsupported",
+      "mode": "encode",
+      "command": {
+        "type": "positionPeriodic"
+      },
+      "expect": {
+        "error": "unsupported"
+      }
+    },
+    {
+      "name": "alternative_stop",
+      "mode": "encode",
+      "command": {
+        "type": "engineStop"
+      },
+      "expect": {
+        "output": "787815800f000000004459442c363534333231230000bc820d0a"
+      },
+      "session": {
+        "options": {
+          "alternative": "true",
+          "devicePassword": "654321"
+        }
+      }
+    },
+    {
+      "name": "alternative_resume_language",
+      "mode": "encode",
+      "command": {
+        "type": "engineResume"
+      },
+      "expect": {
+        "output": "787818801000000000484659442c3635343332312300020000dcb10d0a"
+      },
+      "session": {
+        "options": {
+          "language": "true"
+        }
+      }
+    },
+    {
+      "name": "g109_stop",
+      "mode": "encode",
+      "command": {
+        "type": "engineStop"
+      },
+      "expect": {
+        "output": "7878108008000000004459442300020000af9e0d0a"
+      },
+      "session": {
+        "model": "G109"
+      }
+    },
+    {
+      "name": "custom_too_long",
+      "mode": "encode",
+      "command": {
+        "type": "custom",
+        "attributes": {
+          "data": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        }
+      },
+      "expect": {
+        "error": "toolarge"
+      }
+    }
+  ]
+}

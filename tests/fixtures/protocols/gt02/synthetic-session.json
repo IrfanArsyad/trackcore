@@ -1,0 +1,24 @@
+{
+  "protocol": "gt02",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "derived",
+    "source": "src/main/java/org/traccar/protocol/Gt02ProtocolDecoder.java",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0",
+    "notes": "heartbeat response written when a channel exists (upstream tests pass a null channel); coalesced/fragmented stream of Gt02ProtocolDecoderTest vectors"
+  },
+  "session": {},
+  "steps": [
+    {"name": "heartbeat", "input": "68680f0504035889905831401700df1a00000d0a",
+     "expect": {"identify": "358899058314017", "responseTexts": ["Th\u001a\r\n"], "ackPolicy": "immediate",
+       "positions": [{"checks": "attributes", "outdated": true, "attributes": {"index": 223, "power": 5, "rssi": 4}}]}},
+    {"name": "coalesced-fragmented", "mode": "stream",
+     "chunks": ["68681500000358899058952584", "00831c07415045584f4b210d0a68682500000123456789012345000110010101010101026b3f3e026b3f3e00", "0000000000000000010d0a"],
+     "expect": {"positions": [{"checks": "attributes", "attributes": {"result": "APEXOK!"}},
+       {"fixTime": "2001-01-01T01:01:01Z", "valid": true, "latitude": -22.5461, "longitude": -22.5461, "tolerance": 0.0001}], "remainder": ""}},
+    {"name": "unknown-type", "input": "68680f0504035889905831401700df1b00000d0a", "expect": {}},
+    {"name": "truncated-data", "input": "68680f050403588990583140170001100e0d0a", "expect": {"error": "invalid"}}
+  ]
+}

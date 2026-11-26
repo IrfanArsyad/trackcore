@@ -1,0 +1,72 @@
+{
+  "protocol": "navis",
+  "transport": "tcp",
+  "description": "FLEX 2.0 extra packages (~X single, ~E array) parsed by parseFlex20Position",
+  "provenance": {
+    "kind": "synthetic",
+    "notes": "TrackCore-built ~X/~E frames following NavisFrameDecoder/NavisProtocolDecoder.parseFlex20Position layout (no upstream vector exists); replies per sendFlexReply"
+  },
+  "session": {
+    "uniqueId": "869696049737385",
+    "values": {
+      "navis.frameFlexDataSize": 1
+    }
+  },
+  "frameCheck": true,
+  "steps": [
+    {
+      "name": "extra-single",
+      "input": "7e583100000000300a274d00000007000000000026d16b435c00b2000200d59201d2040000000010425a000000c03f00000000000000003a",
+      "expect": {
+        "responses": [
+          "7e584d00000051"
+        ],
+        "positions": [
+          {
+            "fixTime": "2019-01-19T18:26:25Z",
+            "valid": true,
+            "latitude": 56.0,
+            "longitude": 44.0,
+            "altitude": 123.4,
+            "speed": 10.0,
+            "course": 90,
+            "tolerance": 0.0001,
+            "attributes": {
+              "index": 77,
+              "event": 7,
+              "sat": 9,
+              "odometer": 1500.0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "extra-array",
+      "input": "7e4501002d0a274e00000007000000000026d16b435c00b2000200d59201d2040000000010425a000000c03f000000000000f6",
+      "expect": {
+        "responses": [
+          "7e45015c"
+        ],
+        "positions": [
+          {
+            "fixTime": "2019-01-19T18:26:25Z",
+            "valid": true,
+            "latitude": 56.0,
+            "longitude": 44.0,
+            "altitude": 123.4,
+            "speed": 10.0,
+            "course": 90,
+            "tolerance": 0.0001,
+            "attributes": {
+              "index": 78,
+              "event": 7,
+              "sat": 9,
+              "odometer": 1500.0
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

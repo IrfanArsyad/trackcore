@@ -1,0 +1,143 @@
+{
+  "protocol": "navis",
+  "transport": "tcp",
+  "description": "NTCB and FLEX 1.0 replies (upstream sendNtcbReply/sendFlexReply bytes) for upstream decoder vectors",
+  "provenance": {
+    "kind": "derived",
+    "notes": "inputs from NavisProtocolDecoderTest testDecodeNtcb/testDecodeFlex10/testDecodeFlex30; expected replies computed independently from NavisProtocolDecoder.sendNtcbReply (XOR) and sendFlexReply (CRC-8/EGTS)",
+    "source": "src/main/java/org/traccar/protocol/NavisProtocolDecoder.java",
+    "method": "sendNtcbReply,sendFlexReply",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0"
+  },
+  "session": {},
+  "frameCheck": true,
+  "steps": [
+    {
+      "name": "keepalive-before-login",
+      "input": "7f",
+      "expect": {
+        "ackPolicy": "none",
+        "responses": []
+      }
+    },
+    {
+      "name": "data-before-handshake",
+      "input": "404e5443010000000000000059009adb2a3e54250000000000ff1500040b0a1008291838001200760ee600000000000000000000000f1500040b0a10ac20703fb1aec23f00000000320149668f430000000000000000000000000000000000000000000000f3808080",
+      "expect": {
+        "error": "notidentified"
+      }
+    },
+    {
+      "name": "handshake",
+      "input": "404e5443010000007b000000130044342a3e533a383631373835303035323035303739",
+      "expect": {
+        "identify": "861785005205079",
+        "ackPolicy": "afterCommit",
+        "responses": [
+          "404e54437b00000001000000030045252a3c53"
+        ]
+      }
+    },
+    {
+      "name": "ntcb-keepalive",
+      "input": "404e5443010000007b00000000000000",
+      "expect": {
+        "ackPolicy": "none",
+        "responses": []
+      }
+    },
+    {
+      "name": "single-f52",
+      "input": "404e5443010000000000000059009adb2a3e54250000000000ff1500040b0a1008291838001200760ee600000000000000000000000f1500040b0a10ac20703fb1aec23f00000000320149668f430000000000000000000000000000000000000000000000f3808080",
+      "expect": {
+        "ackPolicy": "afterCommit",
+        "responses": [
+          "404e544300000000010000000700425d2a3c5400000000"
+        ],
+        "positions": [
+          {
+            "fixTime": "2016-11-11T21:00:04Z",
+            "valid": true,
+            "latitude": 53.74336,
+            "longitude": 87.14437,
+            "attributes": {
+              "format": 37,
+              "index": 0
+            },
+            "attributeTypes": {
+              "index": "long",
+              "format": "integer"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "array-f25",
+      "input": "404e544300000000040000005a00c6812a3e410125e3a60700011705071503011030210c0000fa200910e6000000000000000000000001082106150010ae97643f88a39f3f0000000090001fcc6c450000000000000000000000000000000000000000000000f6808080",
+      "expect": {
+        "responses": [
+          "404e544304000000000000000400564f2a3c4101"
+        ],
+        "positions": [
+          {}
+        ]
+      }
+    },
+    {
+      "name": "flex10-negotiation",
+      "input": "404e544301000000aaecf6021300c8712a3e464c4558b00a0a45ffff300a08080f8388",
+      "expect": {
+        "responses": [
+          "404e5443aaecf602010000000900b1122a3c464c4558b00a0a"
+        ]
+      }
+    },
+    {
+      "name": "flex10-single",
+      "input": "7e54040000000400000030129957405c000b00632f9857405ccace03021e129101a103000000000000c4005ba3fe3b00000000120046100000000000001aff7f000080bfffff80000080bfffffffff9f",
+      "expect": {
+        "responses": [
+          "7e540400000017"
+        ],
+        "positions": [
+          {
+            "fixTime": "2019-01-17T10:23:20Z",
+            "latitude": 56.33996,
+            "longitude": 43.80762
+          }
+        ]
+      }
+    },
+    {
+      "name": "flex10-array",
+      "input": "7e4101080000000917c057405c002b001833c057405cbbce030225129101a00300007c6102408900400c1b3cfce3b23a12004710e000000000001bff7f000080bfffff80000080bfffffffffb2",
+      "expect": {
+        "responses": [
+          "7e4101df"
+        ],
+        "positions": [
+          {}
+        ]
+      }
+    },
+    {
+      "name": "command-response-in-flex-mode",
+      "input": "404e544301000000000000000d005e4b2a40434e43545f445243204f4b",
+      "expect": {
+        "responses": [],
+        "positions": [
+          {
+            "checks": "attributes",
+            "outdated": true,
+            "attributes": {
+              "result": "*@CNCT_DRC OK"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

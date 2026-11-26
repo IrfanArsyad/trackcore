@@ -1,0 +1,82 @@
+{
+  "protocol": "gt06",
+  "transport": "tcp",
+  "description": "TCP fragmentation and coalescing through Frame",
+  "provenance": {
+    "kind": "synthetic",
+    "notes": "TrackCore-authored GT06 frames built from the Gt06ProtocolDecoder (Traccar v6.17.0) layouts; CRC16-X25 per upstream Checksum; no device payloads"
+  },
+  "session": {},
+  "steps": [
+    {
+      "name": "fragmented",
+      "mode": "stream",
+      "chunks": [
+        "78780d",
+        "01035288707191",
+        "1998000479d00d0a78",
+        "782222180305060708c900ad04a80b72",
+        "f0dc32d07b01fe0a04d200ddd501000000056f3a0d0a78780a1304",
+        "04040002000717b20d0a"
+      ],
+      "expect": {
+        "identify": "352887071911998",
+        "responses": [
+          "7878050100048e710d0a",
+          "78780522000573a70d0a",
+          "7878051300078cc70d0a"
+        ],
+        "positions": [
+          {
+            "checks": "none",
+            "latitude": -6.2994
+          },
+          {
+            "checks": "none",
+            "outdated": true
+          }
+        ],
+        "remainder": ""
+      }
+    },
+    {
+      "name": "coalesced",
+      "mode": "stream",
+      "input": "78782222180305060708c900ad04a80b72f0dc32d07b01fe0a04d200ddd501000000056f3a0d0a78782516180305060800c700ad08e00b72e0b000d0000901fe0a04d200ddd5060404010200062a240d0a78780a130404040002000717b20d0a",
+      "expect": {
+        "responses": [
+          "78780522000573a70d0a",
+          "787805160006a4f30d0a",
+          "7878051300078cc70d0a"
+        ],
+        "positions": [
+          {
+            "checks": "none"
+          },
+          {
+            "checks": "none",
+            "attributes": {
+              "alarm": "sos"
+            }
+          },
+          {
+            "checks": "none"
+          }
+        ]
+      }
+    },
+    {
+      "name": "trailing_partial_kept",
+      "mode": "stream",
+      "input": "78782222180305060708c900ad04a80b72f0dc32d07b01fe0a04d200ddd501000000056f3a0d0a78780a130404",
+      "expect": {
+        "positions": [
+          {
+            "checks": "none"
+          }
+        ],
+        "remainder": "78780a130404"
+      }
+    }
+  ]
+}

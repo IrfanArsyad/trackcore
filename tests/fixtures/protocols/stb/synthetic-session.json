@@ -1,0 +1,26 @@
+{
+  "protocol": "stb",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "derived",
+    "source": "src/main/java/org/traccar/protocol/StbProtocolDecoder.java",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0",
+    "notes": "responses written when a channel exists (upstream tests pass a null channel); location property types; JsonFrameDecoder framing with noise and coalesced frames"
+  },
+  "session": {},
+  "steps": [
+    {"name": "login", "mode": "stream", "text": "\r\n{\"devId\":\"CHZD08KPD0210425046\",\"devType\":2,\"msgType\":110,\"txnNo\":\"1625212741537\"}{\"devId\":\"CHZD08KPD0210425046\",\"msgType\":310,\"txnNo\":\"2\",\"attrList\":[{\"id\":\"01101001\",\"value\":\"4\"},{\"id\":\"01102001\",\"value\":\"113.5\"},{\"id\":\"01103001\",\"value\":\"22.25\"},{\"id\":\"01118001\",\"value\":\"31.5\"},{\"doorId\":\"3\",\"id\":\"02104001\",\"value\":\"1\"},{\"id\":\"02106001\",\"value\":\"\"}]}",
+     "expect": {"identify": "CHZD08KPD0210425046", "responseTexts": ["{ \"msgType\": 111, \"devId\": \"CHZD08KPD0210425046\", \"result\": 1, \"txnNo\": \"1625212741537\" }",
+       "{ \"msgType\": 311, \"devId\": \"CHZD08KPD0210425046\", \"result\": 1, \"txnNo\": \"2\" }"], "ackPolicy": "afterCommit",
+       "positions": [{"fixTime": "2026-06-01T12:00:00Z", "valid": true, "latitude": -22.25, "longitude": -113.5,
+         "attributes": {"deviceTemp": 31.5, "id02104001Door3": "1", "id02106001": null}}], "remainder": ""}},
+    {"name": "alarm", "text": "{\"devId\":\"X1\",\"msgType\":410,\"txnNo\":\"3\"}",
+     "expect": {"identify": "X1", "responseTexts": ["{ \"msgType\": 411, \"devId\": \"X1\", \"result\": 1, \"txnNo\": \"3\" }"],
+       "positions": [{"checks": "none", "outdated": true}]}},
+    {"name": "missing-txn", "text": "{\"devId\":\"X1\",\"msgType\":410}", "expect": {"error": "invalid"}},
+    {"name": "trailing-garbage", "text": "{\"devId\":\"X1\",\"msgType\":110,\"txnNo\":\"3\"}x", "expect": {"error": "invalid"}},
+    {"name": "partial", "mode": "stream", "text": "{\"devId\":{\"a\":1}", "expect": {"remainder": "7b226465764964223a7b2261223a317d"}}
+  ]
+}

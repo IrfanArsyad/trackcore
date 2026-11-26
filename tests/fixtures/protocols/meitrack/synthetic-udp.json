@@ -1,0 +1,31 @@
+{
+  "protocol": "meitrack",
+  "transport": "udp",
+  "description": "Connectionless datagrams are decoded whole (no frame decoder on the UDP server).",
+  "provenance": {
+    "kind": "synthetic",
+    "notes": "TrackCore-authored from MeitrackProtocol (UDP server without MeitrackFrameDecoder)."
+  },
+  "session": {},
+  "steps": [
+    {
+      "name": "regular report datagram",
+      "text": "$$A141,012896005334567,AAA,35,-33.866543,151.190148,121209081758,A,6,27,0,16,1,48,65551,152784,505|2|0B5F|D9D3,0000,0000|0000|0000|0A39|0000,,*5B\r\n",
+      "expect": {
+        "identify": "012896005334567",
+        "positions": [
+          {
+            "latitude": -33.866543
+          }
+        ]
+      }
+    },
+    {
+      "name": "garbage datagram",
+      "input": "0001020304050607080910",
+      "expect": {
+        "error": "invalid"
+      }
+    }
+  ]
+}

@@ -1,0 +1,242 @@
+id,domain,capability,baseline,status,test_evidence
+TC-00-001,foundation,Freeze upstream v6.17.0 tag and web release,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,parity/upstream/PIN.txt;scripts/parity/snapshot-upstream.sh;TestPinnedInventory
+TC-00-002,foundation,"Inventory upstream endpoints, config keys, protocols, devices and tests",Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,parity/upstream/api.csv;parity/upstream/ports.csv;parity/upstream/config-candidates.csv;TestPinnedInventory;TestCandidatesCoverUpstream;TestPinnedUpstreamParses
+TC-00-003,foundation,Create Go module and Vue workspace,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,go.mod;web/package.json;TestAssembleAndOpenAPI
+TC-00-004,foundation,Establish CI lint race test build and SBOM,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,.github/workflows/ci.yml;TestCIWorkflow;TestMakefileTargets
+TC-00-005,foundation,Document licensing and provenance,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,docs/LICENSES.md;NOTICE;TestLicensesInventoryComplete
+TC-00-006,foundation,Create local development seed and Makefile,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,scripts/seed/main.go;Makefile;TestTrackDeterministicInsideTangerangSelatan;TestDemoDataIsSyntheticAndUnique;TestRunSeedsThroughAPIAndGT06
+TC-01-001,platform,Typed config with defaults and secret redaction,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestDefaultsAreValid;TestPlanningExampleParses;TestUnknownKeyRejected;TestValidationProblems;TestSecretsResolveAndRedact;TestEnvOverrides;TestConfigExampleIsComplete
+TC-01-002,platform,Module dependency graph and topological startup,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestTopologicalOrderAndLifecycle;TestCycleAndMissingDependency;TestDisableValidation;TestStartFailureRollsBack
+TC-01-003,platform,Graceful shutdown with deadlines,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestRunLifecycle;TestGracefulDrain;TestCrashDuringIngestThenReplay
+TC-01-004,platform,Database connection and transaction context,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestScopeRequiredAndRollback;TestRowLevelSecurityNonOwnerRole;TestErrorClassifiers
+TC-01-005,platform,Goose migrations and schema ownership,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestMigrationsIdempotent;TestComposeDatabaseBootstrap
+TC-01-006,platform,Durable PostgreSQL outbox with lease recovery,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestAtomicEnqueueOrderingAndDedupe;TestRetryBlocksPartitionThenDeadLetters;TestLeaseRecoveryAfterCrash;TestHandlerPanicIsContained;TestBackoffBounds
+TC-01-007,platform,Bounded in-process event dispatch,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestPatternsAndDropOnFull;TestConcurrentPublishSubscribe;TestEnvelopeValidation
+TC-01-008,platform,Scheduler with persisted jobs and advisory locks,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestPersistedScheduleAndAdvisoryLock;TestFailureAndPanicRecorded;TestDueJobsDispatchedByLoop
+TC-01-009,platform,Health readiness and metrics,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestHealthReadinessMetrics;TestRunLifecycle
+TC-02-001,identity,Bootstrap first administrator securely,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestBootstrapWithGeneratedSetupToken;TestBootstrapConfiguredTokenAndCLI;TestSelfRegistration;TestDefaultTenantResolution
+TC-02-002,identity,Login logout and session rotation,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestLoginLogoutAndSessionRotation;TestSessionIdleAndAbsoluteExpiry;TestSecureCookieAttribute;TestLoginTokenCreatesSession;TestSessionsListAndRevoke
+TC-02-003,identity,Argon2id password hashing and reset,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestArgon2idHashAndVerify;TestLegacyUpstreamHashes;TestLegacyFixedVector;TestLegacyHashUpgradedOnLogin;TestPasswordChange;TestPasswordResetFlow;TestPasswordResetWithoutMailer;TestPasswordResetRestrictions
+TC-02-004,identity,OIDC login and account linking,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestOIDCLoginAutoRegisterAndLink;TestOIDCLinkByVerifiedEmailOnly;TestOIDCGroupPolicyAndForce;TestOIDCStateNonceAndSignatureFailures;TestOIDCDisabledAndUnavailable;TestOIDCCustomGroupsClaim
+TC-02-005,identity,API token issuance expiry and revocation,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestAPITokens
+TC-02-006,identity,CSRF and brute force protection,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestCSRFProtection;TestLoginGenericErrors;TestBruteForceLockout;TestPublicEndpointsRateLimited;TestCSRFEveryUnsafeOperation
+TC-02-007,identity,User CRUD and preferences,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestUserCRUDAndValidation;TestPreferencesValidation;TestUserInputValidation;TestAccountUpdate
+TC-02-008,identity,Manager read-only and device-read-only flags,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestRoleEscalationPrevented;TestDeviceReadonlyFlag;TestManagerScopeQuotaAndExpiration
+TC-02-009,identity,User expiration and quotas,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestManagerScopeQuotaAndExpiration;TestDisabledExpiredAndSuspendedRejected;TestSelfDeleteAndLastAdmin
+TC-02-010,identity,Tenant isolation and object-level permission graph,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestPermissionGraphVisibility;TestCrossTenantDenialForEveryEndpoint;TestPermissionsAPIAuthorization;TestTenantAdministration;TestUserDirectory;TestGrantOwner;TestCrossTenantIDORSweep
+TC-02-011,identity,Permission inheritance and revocation,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestPermissionInheritanceAndRevocation
+TC-02-012,identity,WebSocket permission revalidation,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestRevalidateForLongLivedConnections;TestUserChangesRevokeSessionsAndPublish;TestWSRevalidationAndRevocation
+TC-03-001,gateway,TCP listener and port conflict detection,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestTCPLoginPositionAckAfterCommit;TestValidatePortConflicts;TestBindErrorReported;TestManifestAndReady
+TC-03-002,gateway,UDP listener with bounded peer state,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestUDPPeerLifecycle;TestUDPMaxPeers;TestUDPNoAckOnFailure
+TC-03-003,gateway,HTTP device ingestion and TLS options,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestHTTPIngestion;TestHTTPWithTLS;TestHTTPSessionExpiry;TestRealGT06Adapter
+TC-03-004,gateway,Session lifecycle and idle expiry,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestStateMachine;TestTCPIdleTimeout;TestTCPIdleTimeoutPerProtocol;TestTCPIdentifyTimeout;TestStatusOfflineOnlyAfterLastSession;TestReidentify
+TC-03-005,gateway,TCP fragmentation and coalesced frame handling,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestTCPFragmentationByteByByte;TestTCPCoalescedFrames
+TC-03-006,gateway,Read write deadlines and bounded buffers,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestTCPOversizeFrameRejected;TestTCPGatewayMaxFrameBound;TestSendCommandSerializedWrites;TestTCPDecodeErrorsClose
+TC-03-007,gateway,Connection limits and backpressure,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestConnectionLimits;TestLimiter;TestBackpressure;TestPoolBackpressureAndStop
+TC-03-008,gateway,Unknown device quarantine,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestUnknownDeviceQuarantine;TestUnknownRateLimit;TestRegisterUnknown;TestQuarantine
+TC-03-009,gateway,Authentication based on protocol capability,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestDisabledDeviceRejected;TestTCPDataBeforeLoginDropped;TestIngestRejectsDevice;TestResolveFailureTransient
+TC-03-010,gateway,Raw packet capture with retention and redaction,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestCaptureMasking;TestCaptureRingRedactionAndPersistence;TestConnectionsAndPackets;TestRetentionJob
+TC-03-011,gateway,Listener restart and graceful drain,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestGracefulDrain;TestDrainTimeoutForcesClose;TestApplyRestart;TestUpdateProtocolPersisted
+TC-04-001,protocolsdk,Adapter manifest and registry,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestCandidatesCoverUpstream;TestRegisterReplacesCandidateAndInheritsProvenance;TestValidate;TestNewRegistry
+TC-04-002,protocolsdk,Binary reader writer and endian helpers,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,FuzzReader
+TC-04-003,protocolsdk,CRC and checksum utilities,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestCRCCheckValues;TestCRCUpstreamFrames;TestLuhn;TestInternetAndUpstreamIP
+TC-04-004,protocolsdk,Frame parser and bounded lengths,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestNext;TestSplit
+TC-04-005,protocolsdk,Decoder and normalized position interface,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestRunFixturesToy;TestHTTPMode;TestProblemsDetectMismatch
+TC-04-006,protocolsdk,Protocol-specific ACK semantics,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestIngestFailureWithholdsAck;TestAckImmediate;TestOnConnectCallback
+TC-04-007,protocolsdk,Command encoding and capability discovery,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestEncodeBounded;TestEncodeText;TestPermitsRetry
+TC-04-008,protocolsdk,Golden fixture runner,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestRunFixturesToy;TestProblemsDetectMismatch
+TC-04-009,protocolsdk,Fuzz malformed frames,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,FuzzToy;FuzzGt06;FuzzGt06Robust;FuzzTeltonika;FuzzOsmAnd
+TC-04-010,protocolsdk,Reference decoder differential harness,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestExtractDecoderDSL;TestExtractEncoderAndFrame;TestWriteDiffAndSync;TestPinnedUpstreamParses
+TC-05-001,devices,Device CRUD and unique identifier registration,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestDeviceCRUDAndValidation;TestCrossTenantIsolation
+TC-05-002,devices,Model category contact SIM and expiration,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestDeviceCRUDAndValidation;TestPermissionsAndQuota
+TC-05-003,devices,Enable disable device and custom attributes,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestDeviceCRUDAndValidation;TestDirectoryResolveAndStatus
+TC-05-004,devices,Nested group CRUD and cycle prevention,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestGroupCycleAndInheritance
+TC-05-005,devices,Device and group association,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestPermissionsAndQuota;TestGroupCycleAndInheritance
+TC-05-006,devices,Attribute inheritance precedence,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestGroupCycleAndInheritance
+TC-05-007,devices,Object permission mapping,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestPermissionsAndQuota;TestPermissionsAPIAuthorization
+TC-05-008,devices,Bulk import export and diagnostics,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestImportDryRunAndDiagnostics
+TC-05-009,devices,Device connection status and last communication,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestDirectoryResolveAndStatus;TestStatusOfflineOnlyAfterLastSession
+TC-06-001,positions,Validate coordinates and GPS fix,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestNormalizeValidatesCoordinates;TestIngestFixtureReplayLateDuplicate
+TC-06-002,positions,Normalize speed units heading altitude and timestamps,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestNormalizeUnitsHeadingAltitude;TestIngestFixtureReplayLateDuplicate
+TC-06-003,positions,Distinguish device fix and server time,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestNormalizeTimes;TestIngestFixtureReplayLateDuplicate
+TC-06-004,positions,Position filtering and invalid fix policy,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestFilters;TestIngestDefaultDuplicateFilter;TestInvalidFixPolicyAndOutdated;TestEnrichersOrderedBoundedNonFatal;TestCalendarFilter;TestHemisphereAndCoordinatesFilter
+TC-06-005,positions,Deduplicate with protocol-specific message identity,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestMessageKeyDeterministic;TestIngestFixtureReplayLateDuplicate;TestCrashDuringIngestThenReplay
+TC-06-006,positions,Preserve late positions without regressing live state,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestIngestFixtureReplayLateDuplicate;TestLivePublishedOnlyForLatest
+TC-06-007,positions,Batch insert partitioned positions,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestIngestUnknownDisabledAndMultiDevice;TestPartitionMaintenanceAndRetention
+TC-06-008,positions,Compute distance and odometer,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestAccumulate;TestDistanceOdometerHoursPersisted;TestAccumulatorsAuthorization
+TC-06-009,positions,Atomic latest position and outbox write,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestAtomicLatestAndOutboxCrashSafety;TestCommandResultsAndMediaForwarded;TestUpdateAddress
+TC-06-010,positions,Retention partition maintenance,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestPartitionMaintenanceAndRetention
+TC-06-011,positions,Position queries with bounded date range,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestPositionQueriesBoundedPaginatedAuthorized;TestDeleteRangeAdminOnlyRecomputesLatest;TestCursorRoundTrip
+TC-07-001,tracking,Latest position snapshot API,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestSnapshotVisibilityAndLiveFields
+TC-07-002,tracking,WebSocket delta stream and reconnect snapshot,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestWSSnapshotThenFilteredDeltas;TestWSOverflowResync;TestWSRevalidationAndRevocation;TestWSPeriodicRevalidation;TestWSOriginAuthAndShutdown;TestWebSocketTenantIsolation
+TC-07-003,tracking,Follow device and fit all devices,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestSnapshotVisibilityAndLiveFields;web/src/modules/tracking/components/FleetMap.vue;web/e2e/fleet.spec.ts
+TC-07-004,tracking,Device search status sort and favorites,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestFavorites;TestSnapshotVisibilityAndLiveFields;TestTrackingRoutes
+TC-07-005,tracking,Directional map markers and clustering,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestSnapshotVisibilityAndLiveFields;web/e2e/fleet.spec.ts
+TC-07-006,tracking,Map layer settings and attribution,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestMapConfig;web/src/shared/map/map.spec.ts
+TC-07-007,tracking,Live sensor values and last update,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestSnapshotVisibilityAndLiveFields;TestClientQueueCoalescesAndTracksLifecycle
+TC-07-008,tracking,Connection versus motion status separation,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestSnapshotVisibilityAndLiveFields
+TC-07-009,tracking,Location sharing with expiring revocable token,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestCreateShareAuthorizationAndToken;TestExpiryRevocationAndManagement;TestPublicViewMinimalDataAndAudit
+TC-08-001,history,Historical position query and pagination,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestRoutePaginationAndTripStops;TestRouteValidationAndAuthorization;TestRouteWithStoredPositions
+TC-08-002,history,Route visualization with speed segments,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestSpeedBandsAndSegments
+TC-08-003,history,Timeline play pause seek and rate,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestDetectStopsAndSeek;TestRouteMarkersSimplificationTimeline;web/src/modules/history/playback.spec.ts;web/e2e/history.spec.ts
+TC-08-004,history,Stop event markers,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestDetectStopsAndSeek;TestRoutePaginationAndTripStops
+TC-08-005,history,History export,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestExportFormats
+TC-08-006,history,Large route simplification preserving events,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestSimplifyPreservesAnchorsAndTolerance;TestRouteMarkersSimplificationTimeline;TestRouteMatchedProvenance
+TC-09-001,trips,Motion and ignition-based trip segmentation,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestSegmentSpeedBased;TestSegmentIgnition;TestSegmentFixtureDay;TestConsumerInOrderMatchesPureSegmentation
+TC-09-002,trips,Configurable minimum duration distance and gaps,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestSegmentMinimumFiltering;TestSegmentNoDataGap;TestConfigOverridesAndValidation;TestConsumerDeviceOverrides
+TC-09-003,trips,Stop and idle detection,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestSegmentIdleVsParking
+TC-09-004,trips,Average maximum speed and mileage,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestSegmentSpeedBased;TestSegmentFuelAndDriver
+TC-09-005,trips,Engine hours and odometer,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestSegmentOdometerAndEngineHours
+TC-09-006,trips,Late data recalculation with versioned output,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestConsumerLatePositionRecomputes;TestConsumerDuplicateAndReplayIdempotent;TestConsumerRandomArrivalConverges;TestRecalculate
+TC-09-007,trips,Trip and stop queries and summaries,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestQueriesPermissionsAndValidation;TestTripReaderTenantIsolationAndRange
+TC-10-001,geofences,Circle polygon polyline corridor geometry,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestUpstreamWKTRoundTrip;TestGeoJSONParsing;TestCRUDGeometryTypesAndOutput;TestUpstreamContainmentFixtures
+TC-10-002,geofences,Validate geometry and spatial indexes,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestShapeValidation;TestUpstreamWKTErrors;TestBuildShapeMerging
+TC-10-003,geofences,Assign device or nested group,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestLinksNestedGroupsAndContaining
+TC-10-004,geofences,Calendar applicability,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestLinksNestedGroupsAndContaining;TestConsumerCalendarGroupsAndUnassign
+TC-10-005,geofences,Entry exit and dwell detection,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestConsumerEntryExitHysteresisDwell
+TC-10-006,geofences,Hysteresis and duplicate suppression,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestConsumerEntryExitHysteresisDwell;TestConsumerDuplicateLateReplay
+TC-10-007,geofences,Speed limits and geofence visit reports,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestGetManySpeedLimit;TestVisitsAuthorization
+TC-10-008,geofences,Map drawing and editing,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestCRUDGeometryTypesAndOutput;web/src/modules/geofences/drawing.ts;web/e2e/geofences.spec.ts
+TC-11-001,telemetry,Typed sensor registry and unknown JSON attributes,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestRegistryCoversUpstreamKeys;TestReadingsPreserveUnknownJSON
+TC-11-002,telemetry,Voltage battery GSM satellite readings,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestPowerGSMSatelliteReadings
+TC-11-003,telemetry,Temperature humidity fuel and RPM,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestTemperatureHumidityFuelRPM
+TC-11-004,telemetry,CAN OBD digital analog and BLE inputs,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestCANOBDDigitalAnalogBLE
+TC-11-005,telemetry,RFID iButton and door state,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestRFIDIButtonDoor
+TC-11-006,telemetry,Unit conversions and calibration,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestUnitConversions;TestCalibrationMath;TestCalibrationValidation;TestApplyCalibrationsPreservesRaw;TestCalibrationCRUD;TestEnricherAppliesCalibrations
+TC-11-007,telemetry,Historical chart queries and missing-data handling,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestSeriesBuilderBucketsAndGaps;TestSeriesBuilderRaw;TestSeriesQueryValidation;TestSeriesQueries
+TC-12-001,attributes,CEL expression compile validate and preview,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestCompileAndEvaluate;TestCompileErrors;TestCRUDAndValidation;TestPreview
+TC-12-002,attributes,Numeric boolean string outputs,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestCoercion;TestApplyResultFields
+TC-12-003,attributes,Device group context and precedence,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestPrecedenceAndEnricher;TestResolvePlan
+TC-12-004,attributes,Execution cost and input limits,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestLimits
+TC-12-005,attributes,Computed attribute assignments,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestLinkHandlers;TestPrecedenceAndEnricher
+TC-12-006,attributes,JEXL compatibility inventory and conversion diagnostics,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestConvertJEXLTable;TestConvertJEXLDiagnostics;FuzzConvertJEXL
+TC-13-001,events,Device online offline unknown inactive,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestDeviceStatusEvents;TestOfflineTimeoutJob;TestInactiveJob
+TC-13-002,events,Moving stopped ignition transitions,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestMotionTransitions;TestMotionNoDataGapAndIgnition;TestPositionConsumerDriveFixture
+TC-13-003,events,Overspeed duration and hysteresis,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestOverspeedDurationAndHysteresis;TestOverspeedUpstreamMultiplierParity;TestOverspeedSettingsConfigDefaultsAndOverrides
+TC-13-004,events,SOS power cut low battery tamper,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestDetectAlarmsAllSubtypes;TestDetectAlarmsIgnoreDuplicates
+TC-13-005,events,Harsh braking acceleration cornering,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestDetectBehavior;TestDetectAlarmsAllSubtypes
+TC-13-006,events,Tow vibration jamming and fuel changes,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestDetectAlarmsAllSubtypes;TestDetectTextDriverIgnitionFuel
+TC-13-007,events,Driver maintenance and command-result events,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestEmitDedupeOutboxAndLive
+TC-13-008,events,Proximity and custom alarms,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestDetectProximity;TestDetectUnaccompaniedMotion;TestProximityEvents;TestUnaccompaniedMotionEvents;TestDetectCustom;TestCustomAlarms
+TC-13-009,events,Event deduplication and history,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestEmitDedupeOutboxAndLive;TestEmitValidation;TestReaderAndListPermissions;TestPositionConsumerDuplicateAndLate
+TC-14-001,calendars,CRUD and iCalendar import,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestCalendarCRUDAndValidation;TestImport;TestParseValidation
+TC-14-002,calendars,Recurring schedules and timezone DST,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestUpstreamCalendarTest;TestWorkingHoursAcrossDST;TestGapAndOverlapResolution;TestTimezoneResolutionVariants;TestWindowedExpansionMatchesBruteForce
+TC-14-003,calendars,Working hours and exceptions,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestExceptionsAndExtraDates;TestUntilCountAndOverrides
+TC-14-004,calendars,Calendar assignment and evaluation,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestEvaluatorContractAndFailures;TestCalendarPermissions;TestLRUBounded
+TC-15-001,notifications,Notification CRUD event subtype and device group selection,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestRuleCRUDValidationPermissions;TestEventMatchingRecipientsAndChannels
+TC-15-002,notifications,Templates and localization,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestDefaultTemplatesCoverEveryTypeAndLanguage;TestAlarmSubtypeNames;TestOverridesPrecedenceAndEscaping;TestTemplateValidation;TestFormatting
+TC-15-003,notifications,Web and push delivery,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestWebPush;TestPushSubscriptionAndDelivery
+TC-15-004,notifications,SMTP email adapter,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestSMTPStartTLSAuthMultipartAttachments;TestSMTPImplicitTLSAndFailClosed
+TC-15-005,notifications,Telegram adapter,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestTelegram;TestTelegramProxy
+TC-15-006,notifications,SMS adapter,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestHTTPSMS;TestSNSPublish;TestSigV4Vectors
+TC-15-007,notifications,WhatsApp and other upstream channels inventory,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,internal/modules/notifications/CHANNELS.md;TestCommandChannel;TestPushoverWhatsAppTraccar;TestFirebaseFCMv1;TestSettingsChannelsEndToEnd
+TC-15-008,notifications,Webhook delivery signing and SSRF protection,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestWebhookSigningAndSSRF
+TC-15-009,notifications,Retry backoff and delivery history,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestRetryBackoffAndDeadLetter;TestConsumerAndHTTP
+TC-15-010,notifications,Test notification and calendar filtering,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestTestNotificationAndTemplatesAPI;TestEventMatchingRecipientsAndChannels
+TC-16-001,commands,Supported command discovery,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestCatalogCoversUpstreamAndValidates;TestTypesDiscovery
+TC-16-002,commands,Saved commands and templates,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestSavedCommandsAndLinks
+TC-16-003,commands,Custom command validation,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestCatalogCoversUpstreamAndValidates;TestSendOnlineAndIdempotency
+TC-16-004,commands,Online session routing and offline queue,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestOfflineQueueFlush;TestSendOnlineAndIdempotency
+TC-16-005,commands,TCP and SMS delivery,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestSendOnlineAndIdempotency;TestSMSDelivery
+TC-16-006,commands,Expiry timeout and retry policy,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestExpiryTimeoutRetry
+TC-16-007,commands,Result correlation and history,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestResultCorrelation
+TC-16-008,commands,Permission checks and risky-command approval,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestPermissionsAndCrossTenant;TestRiskyApprovalAndSafeState
+TC-16-009,commands,Safe-state validation fail closed,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestRiskyApprovalAndSafeState
+TC-16-010,commands,Audit all dispatch and outcome,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestCommandsHTTP;TestRiskyApprovalAndSafeState
+TC-17-001,drivers,Driver CRUD and identifiers,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestDriverCRUDAndIdentifiers
+TC-17-002,drivers,RFID iButton mapping,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestEnricherRFIDMapping
+TC-17-003,drivers,Device group assignment,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestDriverAssignmentLinks
+TC-17-004,drivers,Historical association and change events,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestAssociationHistoryAndEvents;TestConsumerThroughOutbox
+TC-17-005,drivers,Driver reports and permissions,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestDriverPermissions;TestDriverHTTP
+TC-18-001,maintenance,Maintenance CRUD and assignment,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestMaintenanceCRUDPermissions;TestLinksValidation
+TC-18-002,maintenance,Mileage engine hours and date thresholds,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestCrossingMatchesUpstream;TestThresholdEventsFromPositions;TestDateSchedule
+TC-18-003,maintenance,Recurring schedules and completion history,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestCompletionStatusAndHistory
+TC-18-004,maintenance,Due event and notification,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestThresholdEventsFromPositions;TestMaintenanceHTTPAndOutbox
+TC-19-001,orders,Orders CRUD and assignment,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestOrderCRUDAndValidation
+TC-19-002,orders,Location description and lifecycle,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestOrderLifecycleAndHistory
+TC-19-003,orders,History and permission enforcement,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestOrderPermissions;TestOrderHTTP
+TC-20-001,poi,POI CRUD category and coordinates,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestPOICRUDAndValidation;TestPOISearchAndPermissions
+TC-20-002,poi,Map display search and external layer handling,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestGeoJSONImportExport;TestMapLayers;TestPOIHTTP
+TC-21-001,reports,Combined and route report,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestRouteAndPositionsReports;TestCombinedReport
+TC-21-002,reports,Positions and events report,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestEventsReportTypeAndAlarmFilter
+TC-21-003,reports,Trips and stops report,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestTripsAndStopsReports
+TC-21-004,reports,Summary and geofence report,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestSummaryDailyTimezone;TestDayWindows;TestGeofenceReportPairs
+TC-21-005,reports,Chart and statistics report,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestChartAndStatisticsReports
+TC-21-006,reports,Driver and maintenance report,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestDriversAndMaintenanceReports
+TC-21-007,reports,Date device group and timezone filters,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestGroupFilterAndDates;TestReportValidation;TestReportAuthorization;TestRowLimitsAndUnavailable
+TC-21-008,reports,CSV and XLSX export,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestCSVExportInjectionUnitsTimezone;TestXLSXLocalizedExport;TestUnitConversions;TestHandlerSyncReport
+TC-21-009,reports,Scheduled email reports,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestSchedulePeriods;TestScheduleCRUDAndAuthorization;TestScheduleRunner;TestScheduleWithoutMailerOrCalendar
+TC-21-010,reports,Background jobs pagination and download authorization,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestJobsLifecycleAndAuthorization;TestJobFailuresAndQuota;TestJobLeaseRecovery;TestJobRetentionPurge;TestSafePath;TestWorkerStartStop;TestJobsHTTP
+TC-22-001,location,Reverse geocoding provider abstraction,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestProviderParsers;TestProviderURLs;TestGeocodeHandler;TestExtraProvidersOverHTTP;TestPlusCodesAndGCJ02
+TC-22-002,location,Provider rate limit cache and timeout,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestGeocoderCacheAndLanguage;TestGeocoderPersistentCache;TestGeocoderTimeoutRateLimitBreaker;TestGeocoderSSRFBlocked;TestGeocoderRedactsKey;TestGeocodingConsumer;TestCachePrecisionConfig
+TC-22-003,location,LBS and Wi-Fi geolocation adapters,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestGeolocationProviders;TestGeolocationEnricher;TestGeolocationRequireWifiAndRateLimit
+TC-22-004,location,Address formatting and localization,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestFormatAddress;TestGeocoderCacheAndLanguage
+TC-22-005,location,Optional map matching with explicit provenance,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestOSRMMatcherProvenanceAndChunking;TestMatcherSendsKey
+TC-23-001,forwarding,Position event and raw forwarding,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestJSONPositionDeliverySignedBasicAuth;TestEventForwardingFilters;TestDeviceAndGroupFilters;TestRawTCPAndUDPForwarding;TestRawHex
+TC-23-002,forwarding,HTTP TCP adapters and upstream format inventory,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,internal/modules/forwarding/FORMATS.md;TestFormatURLUpstreamVector;TestFormatURLAllPlaceholders;TestStatusCodes;TestGPRMCSouthWest;TestURLForwardingAndHeaderAuth
+TC-23-003,forwarding,Bounded persistent retry queue,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestBoundedQueueDropOldest;TestRetryThenSuccessAndDeadLetter
+TC-23-004,forwarding,Authentication headers and signing,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestSignVerify;TestParseHeaderLines;TestForwarderCRUDPermissionsAndSecrets
+TC-23-005,forwarding,SSRF egress policy and delivery log,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestValidateCombinationsAndSSRF;TestDefaultPolicyBlocksInternalDestinations;TestHandlerTestEndpointAndDeliveryPagination;TestPurgeDeliveries;TestSQLInjectionXSSAndSSRF
+TC-24-001,sharing,Object sharing permission,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestCreateShareAuthorizationAndToken;TestGroupShares
+TC-24-002,sharing,Expiring opaque share tokens,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestCreateShareAuthorizationAndToken
+TC-24-003,sharing,Revocation and rate limiting,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestExpiryRevocationAndManagement;TestPublicRateLimits
+TC-24-004,sharing,Public view minimal data and access audit,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestPublicViewMinimalDataAndAudit;TestShareRoutes
+TC-25-001,media,Image ingestion and metadata,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestIngestFromDevice;TestSniffWhitelist;TestSafeName
+TC-25-002,media,Local storage and optional S3 adapter,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestKeysAreTraversalProof;TestLocalStorageAtomicHashAndLimit;TestS3Backend;TestStorageFailureLeavesNoMetadata
+TC-25-003,media,Authorized streaming and download,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestUploadStreamAndAuthorization
+TC-25-004,media,Video device compatibility inventory,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,internal/modules/media/VIDEO.md
+TC-25-005,media,Retention quotas and audit,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestSizeLimitAndQuota;TestQuotaConcurrency;TestRetentionAndCascadeJournal
+TC-26-001,admin,Server settings and validation,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestSettingsSchemaAndValidation;TestSettingsUpdateGetAndReset;TestSettingsAuthorization;TestNotifierSettingsSchema;TestNotifierSecretsWriteOnlyAndRedacted
+TC-26-002,admin,Protocol enable disable and port mapping,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestListProtocolsAndValidation;TestUpdateProtocolPersisted
+TC-26-003,admin,Connection statistics and packet inspector,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestConnectionsAndPackets
+TC-26-004,admin,Unknown devices and isolated replay,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestReplayRoute;TestUnknownDevices;TestUnknownDevicesInMemory
+TC-26-005,admin,Module enable disable with dependency validation,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestModulesEnableDisableDependencyValidation;TestModulesAuthorization
+TC-26-006,admin,Audit logs and server statistics,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestAuditTenantScopingAndFilters;TestStatisticsConsumerIdempotentAndQuery;TestStatisticsConsumerThroughOutbox;TestHealthJobsAndOutbox
+TC-26-007,admin,Backup and restore controls,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestBackupCryptoRoundTrip;TestBackupCryptoTamperDetection;TestExecDumperKeepsPasswordOffArgv;TestBackupCreateListDownloadDelete;TestBackupFailuresAndPruning;TestBackupRestore;TestBackupRealRoundTrip
+TC-27-001,simulator,Virtual TCP UDP HTTP clients,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestEndToEndAgainstGateway;TestMainRunsAndReports;TestNewRunnerValidation
+TC-27-002,simulator,GT06 Teltonika OsmAnd fixtures,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestEndToEndAgainstGateway;TestMalformAndFragment
+TC-27-003,simulator,Route speed ignition sensor and alarm simulation,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestRouteInterpolationAndCourse;TestRouteValidation;TestSyntheticLoopTangerangSelatan;TestParseGeoJSONAndCSV;TestVehicleDeterministicAndPlausible
+TC-27-004,simulator,Offline buffer and reconnect storms,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestOfflineBufferFlushOnReconnect;TestEndToEndAgainstGateway
+TC-27-005,simulator,Malformed packet and fragmented frame generation,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestMalformAndFragment;TestIMEILuhn
+TC-27-006,simulator,Load test metrics,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestHistogramPercentiles;TestMetricsConcurrentAndReport;TestParseFlags
+TC-28-001,ui,Vue app shell and router,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,web/src/app/router.ts;web/src/app/guards.spec.ts;web/e2e/auth.spec.ts;web/e2e/keyboard.spec.ts
+TC-28-002,ui,Semantic design tokens light and dark,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,web/src/styles/tokens.css;web/e2e/keyboard.spec.ts
+TC-28-003,ui,Reusable forms tables dialogs and status indicators,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,web/src/shared/ui;web/src/shared/ui/ui.spec.ts
+TC-28-004,ui,Permission-aware navigation,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,web/src/app/guards.spec.ts;web/e2e/permissions.spec.ts;web/e2e/admin.spec.ts
+TC-28-005,ui,Fleet list and map split pane,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,web/src/modules/tracking/pages/FleetPage.vue;web/e2e/fleet.spec.ts
+TC-28-006,ui,Vehicle detail and trip progress card,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,web/src/modules/tracking/components/VehicleDetailCard.vue;web/e2e/fleet.spec.ts
+TC-28-007,ui,Map controls and layer selector,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,web/src/shared/map/map.spec.ts;web/e2e/poi.spec.ts
+TC-28-008,ui,History playback timeline,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,web/src/modules/history/playback.spec.ts;web/e2e/history.spec.ts
+TC-28-009,ui,Geofence drawing interface,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,web/src/modules/geofences/drawing.ts;web/e2e/geofences.spec.ts
+TC-28-010,ui,Settings and admin pages,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,web/e2e/settings.spec.ts;web/e2e/commands.spec.ts;web/e2e/admin.spec.ts
+TC-28-011,ui,Responsive bottom sheet,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,web/e2e/mobile.spec.ts;web/src/shared/ui/ui.spec.ts
+TC-28-012,ui,Indonesian English localization,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,web/src/shared/i18n;web/e2e/keyboard.spec.ts
+TC-28-013,ui,Keyboard navigation and accessible states,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,web/e2e/keyboard.spec.ts
+TC-28-014,ui,Virtualized list and batched map updates,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,web/src/shared/composables/useVirtualList.ts;web/src/modules/tracking/store.ts
+TC-29-001,compatibility,Native API OpenAPI and contract tests,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,contracts/openapi.json;TestAssembleAndOpenAPI;TestUpstreamContract;TestCoverageComplete
+TC-29-002,compatibility,Traccar REST route and response adapter,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,internal/modules/compatibility/COVERAGE.csv;TestUpstreamContract;TestAuthenticationModes;TestErrorMapping;TestListFiltersAndPrincipalForwarding;TestUnitConversionsAndTimes;TestCrossTenantDenied;TestUnsupportedRoutes;TestCoverageComplete
+TC-29-003,compatibility,Traccar WebSocket envelope adapter,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestSocketEnvelope;TestManagerLoginFlow;TestCrossTenantDenied
+TC-29-004,compatibility,Traccar Client and Manager integration tests,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestTraccarClientOsmAnd;TestManagerLoginFlow
+TC-29-005,compatibility,Config key translation and unsupported-key report,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,internal/modules/compatibility/upstream_keys.csv;TestConvertConfigStatusesAndUnits;TestConfigInventoryClassified;TestConvertConfigMain
+TC-29-006,compatibility,Import users devices groups positions events and permissions,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,docs/adr/013-import-history.md;TestImportTraccarDatabase;TestImportFailurePaths
+TC-29-007,compatibility,Import attributes calendars commands geofences drivers and maintenance,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestImportTraccarDatabase;TestImportIntoExistingTenantRollback
+TC-29-008,compatibility,Dry run reconciliation and rollback,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestImportTraccarDatabase;TestImportIntoExistingTenantRollback;TestImportFailurePaths
+TC-29-009,compatibility,Differential report and event tests,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,tests/compat/report;TestDifferentialReference;TestDifferentialImport
+TC-30-001,operations,Single Go binary with embedded Vue assets,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestSPAFallbackAndIndexHeaders;TestHashedAssetsImmutableAndPrecompressed;TestEmbeddedBuildServes;TestRunLifecycle
+TC-30-002,operations,Docker multi-stage build and two-container Compose,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,Dockerfile;compose.yaml;TestDockerfileMultiStageSecure;TestComposeTwoContainerTopology;TestComposeDatabaseBootstrap
+TC-30-003,operations,Config example and secure setup wizard,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,config/config.example.yaml;TestConfigExampleLoads;TestConfigExampleIsComplete;TestConfigExampleSupersetOfPlanning;TestConfigExampleHasNoInlineSecrets
+TC-30-004,operations,TLS reverse proxy and published device ports,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,deploy/caddy/Caddyfile;TestReverseProxyExamplesSupportWebSockets;TestComposeTwoContainerTopology
+TC-30-005,operations,Backup restore and retention jobs,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,docs/runbooks/backup-restore.md;TestComposeDatabaseBootstrap;TestBackupRealRoundTrip
+TC-30-006,operations,Upgrade and rollback runbooks,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,docs/runbooks/upgrade-rollback.md;TestRunbooksPresent
+TC-30-007,operations,Metrics and structured logs,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestLoggerRedactsSecrets;TestLoggerLevelsAndFormats;TestCollectorExportsOperationalMetrics;TestCollectorWithDatabase
+TC-30-008,operations,Offline operation and external-provider failure handling,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,docs/runbooks/offline-operation.md;TestInventoryAndOfflineFindings;TestProberDetectsFailureAndRecovery;TestProberHonoursContextAndTimeout
+TC-31-001,quality,Cross-tenant IDOR and WebSocket isolation tests,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestCrossTenantIDORSweep;TestWebSocketTenantIsolation;TestRowLevelSecurityNonOwnerRole
+TC-31-002,quality,SQL injection XSS CSRF and SSRF tests,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestSQLInjectionXSSAndSSRF;TestCSRFEveryUnsafeOperation
+TC-31-003,quality,Protocol fuzz and resource exhaustion tests,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,FuzzGt06;FuzzTeltonika;FuzzOsmAnd;TestConnectionLimits;TestBackpressure;TestTCPOversizeFrameRejected
+TC-31-004,quality,100 1000 10000 concurrent device benchmarks,Traccar v6.17.0 @45ae7321 (pinned),PARTIAL: 100/1k/5k meet P95<1s; 10k not met on lab host (tests/load/RESULTS.md),tests/load/RESULTS.md;tests/load/results;tests/load/wslatency/main.go;TestHistogramPercentiles
+TC-31-005,quality,Reconnect storm and 72-hour soak,Traccar v6.17.0 @45ae7321 (pinned),"PARTIAL: reconnect storms pass; 30-min soak only, 72h soak not performed",tests/load/RESULTS.md;tests/load/soak.sh;TestOfflineBufferFlushOnReconnect;TestEndToEndAgainstGateway
+TC-31-006,quality,Database restore and crash replay tests,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,TestCrashDuringIngestThenReplay;TestBackupRealRoundTrip;TestLeaseRecoveryAfterCrash
+TC-31-007,quality,Accessibility and browser E2E tests,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,web/e2e/keyboard.spec.ts;web/e2e/mobile.spec.ts
+TC-31-008,quality,Validate each upstream endpoint and configuration key,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,internal/modules/compatibility/COVERAGE.csv;internal/modules/compatibility/upstream_keys.csv;TestCoverageComplete;TestConfigInventoryClassified;TestDifferentialReference
+TC-31-009,quality,Validate each protocol and firmware evidence,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,parity/protocol-candidates.csv;protocols/gt06/PARITY.md;protocols/jt808/PARITY.md;protocols/h02/PARITY.md;TestCandidatesCoverUpstream;TestNewRegistry
+TC-31-010,quality,Release gate and residual gaps disclosure,Traccar v6.17.0 @45ae7321 (pinned),IMPLEMENTED-TESTED,docs/RELEASE-GATE.md;TestTraceabilityEvidenceExists

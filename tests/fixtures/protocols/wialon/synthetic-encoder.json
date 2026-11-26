@@ -1,0 +1,20 @@
+{
+  "protocol": "wialon",
+  "transport": "tcp",
+  "description": "Command encoding (WialonProtocolEncoder formats and BaseProtocol custom text fallback).",
+  "provenance": {
+    "kind": "derived",
+    "source": "src/main/java/org/traccar/protocol/WialonProtocolEncoder.java",
+    "notes": "Expected outputs derived from the upstream encoder format strings (no upstream encoder test exists)."
+  },
+  "session": {"uniqueId": "123456789012345"},
+  "steps": [
+    {"command": {"type": "rebootDevice"}, "expect": {"outputText": "reboot\r\n"}},
+    {"command": {"type": "sendUssd", "attributes": {"phone": "*100#"}}, "expect": {"outputText": "USSD:*100#\r\n"}},
+    {"command": {"type": "deviceIdentification"}, "expect": {"outputText": "VER?\r\n"}},
+    {"command": {"type": "outputControl", "attributes": {"index": 2, "data": "1"}}, "expect": {"outputText": "L2=1\r\n"}},
+    {"command": {"type": "custom", "attributes": {"data": "#M#text\\r\\n"}}, "expect": {"outputText": "#M#text\r\n"}},
+    {"command": {"type": "custom"}, "expect": {"error": "invalid"}},
+    {"command": {"type": "engineStop"}, "expect": {"error": "unsupported"}}
+  ]
+}

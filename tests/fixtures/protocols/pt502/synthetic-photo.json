@@ -1,0 +1,30 @@
+{
+  "protocol": "pt502",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "derived",
+    "source": "src/main/java/org/traccar/protocol/Pt502ProtocolDecoder.java",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0",
+    "notes": "photo transfer: $PHO<size> allocates the buffer and requests #PHD<offset>,<size> fragments (max 960 bytes); 0xBF-headed $PHD chunks fill it; the last chunk yields an outdated position with the image. Position vector from Pt502ProtocolDecoderTest"
+  },
+  "session": {},
+  "steps": [
+    {"name": "announce", "mode": "stream",
+     "text": "$PHO10-1,1156802639,022125.000,A,0707.0014,N,07307.3725,W,0.0,0.1,110418,,,A/00000,00000/0,0,0,0/500//fd4//\r\n",
+     "expect": {"identify": "1156802639", "responseTexts": ["#PHD0,10\r\n"], "ackPolicy": "immediate", "positions": [{"fixTime": "2018-04-11T02:21:25Z",
+       "latitude": 7.116690000000001, "longitude": -73.12287500000001, "attributes": {"input": 0, "output": 0, "adc1": 0, "adc4": 0,
+       "odometer": 500, "battery": 15, "rssi": 13, "sat": 4, "driverUniqueId": null}}], "remainder": ""}},
+    {"name": "chunk1", "mode": "stream", "input": "bffb00130024504844302c342c414243440d0a",
+     "expect": {"responseTexts": ["#PHD4,6\r\n"], "mediaCount": 0, "remainder": ""}},
+    {"name": "chunk2", "mode": "stream", "chunks": ["bffb00150024504844342c362c45464748", "494a0d0a"],
+     "expect": {"mediaCount": 1, "positions": [{"checks": "attributes", "outdated": true, "attributes": {"image": "1156802639-1780315200.jpg"}}], "remainder": ""}},
+    {"name": "chunk-without-photo", "input": "24504844302c342c41424344", "expect": {}},
+    {"name": "alarm", "text": "$CPA,40456789,083125.000,A,2232.0971,N,11400.9504,E,7.62,265.24,291117,,,A/00000,00000/0/1200//#",
+     "expect": {"positions": [{"attributes": {"alarm": "powerCut", "odometer": 1200}}]}},
+    {"name": "no-type", "text": "garbage", "expect": {"error": "invalid"}},
+    {"name": "bad-photo-size", "text": "$PHOx,1,2", "expect": {"error": "invalid"}},
+    {"name": "bad-adc", "text": "$POS,0000001,112742.000,A,0900.9050,N,03845.0609,E,13.12,212.34,290421,,,A/00010,00000/zz/250161300//fd7//", "expect": {"error": "invalid"}}
+  ]
+}

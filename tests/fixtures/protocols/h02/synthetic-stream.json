@@ -1,0 +1,18 @@
+{
+  "protocol": "h02",
+  "transport": "tcp",
+  "provenance": {"kind": "synthetic", "notes": "fragmented/coalesced TCP input, noise between frames, configured messageLength and malformed frames (H02FrameDecoder semantics)"},
+  "session": {},
+  "steps": [
+    {"name": "fragmented-text-noise", "mode": "stream",
+     "chunks": ["0d0a00ff2a48512c323730353137313130392c56312c3231333332342c412c353030322e353834392c4e2c", "30313433332e373832322c452c302e30302c3030302c3134303631332c464646464646464623", "0d0a"],
+     "expect": {"responseTexts": ["*HQ,2705171109,V4,V1,20260601120000#"], "positions": [{"latitude": 50.043081666666666}], "remainder": ""}},
+    {"name": "configured-length", "mode": "stream", "session": {"options": {"messageLength": "45"}},
+     "chunks": ["24410600082621532131081504419390060740418306000000fffffbfdff00", "15060000002c02dc0c000000001f"],
+     "expect": {"positions": [{"fixTime": "2015-08-31T21:53:21Z", "latitude": 4.698983333333333, "longitude": -74.06971666666667}], "remainder": ""}},
+    {"name": "binary-truncated", "input": "2441060116601245", "expect": {"error": "invalid"}},
+    {"name": "bad-cell", "text": "*HQ,4109179024,NBR,103732,722,310,0,6,99999999999,32010,23,100217,FFFFFBFF#", "expect": {"error": "invalid"}},
+    {"name": "malformed-text", "text": "*HQ,1234,V1,xx#", "expect": {}},
+    {"name": "type-before-start", "text": "*#,", "expect": {}}
+  ]
+}

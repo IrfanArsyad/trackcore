@@ -1,0 +1,33 @@
+{
+  "protocol": "tk103",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "upstream-test",
+    "source": "src/test/java/org/traccar/protocol/Tk103ProtocolEncoderTest.java",
+    "method": "testEncodeSosNumberAlternative",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0",
+    "notes": "encoder test: session uniqueId from upstream BaseTest mock"
+  },
+  "session": {
+    "uniqueId": "123456789012345"
+  },
+  "steps": [
+    {
+      "line": 295,
+      "mode": "encode",
+      "command": {
+        "type": "sosNumber",
+        "attributes": {
+          "devicePassword": "232323",
+          "index": 0,
+          "phone": "+55555555555"
+        }
+      },
+      "expect": {
+        "outputText": "[begin]sms2,*master*232323*+55555555555*,[end]"
+      }
+    }
+  ]
+}

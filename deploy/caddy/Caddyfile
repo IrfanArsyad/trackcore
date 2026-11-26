@@ -1,0 +1,54 @@
+# TrackCore behind Caddy (automatic HTTPS via ACME). TC-30-004.
+#
+# Only HTTP(S) goes through the proxy. Device protocol ports (GT06 5023,
+# Teltonika 5027 TCP/UDP, OsmAnd 5055, ...) are published directly by the
+# trackcore container; they are raw TCP/UDP and must not be proxied here.
+#
+# Use with deploy/caddy/compose.caddy.yaml:
+#   TRACKCORE_DOMAIN=track.example.com ACME_EMAIL=ops@example.com \
+#   TRACKCORE_HTTP_BIND=127.0.0.1 \
+#   docker compose -f compose.yaml -f deploy/caddy/compose.caddy.yaml up -d
+#
+# config.yaml: server.publicUrl https://track.example.com,
+# server.trustedProxies [the edge network range, e.g. 172.16.0.0/12],
+# security.secureCookies true.
+{
+	email {$ACME_EMAIL}
+	servers {
+		# trust X-Forwarded-* only from private docker ranges
+		trusted_proxies static private_ranges
+	}
+}
+
+{$TRACKCORE_DOMAIN} {
+	encode zstd gzip
+
+	# HSTS: enable after confirming HTTPS works for the whole domain
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+
+	# /metrics is for the monitoring network only
+	@metrics path /metrics
+	respond @metrics 404
+
+	# WebSocket upgrades (/ws/v1/tracking, upstream /api/socket) are
+	# proxied transparently by reverse_proxy; keep long-lived streams open.
+	reverse_proxy trackcore:8082 {
+		header_up X-Real-IP {remote_host}
+		flush_interval -1
+		transport http {
+			read_timeout 0
+			write_timeout 0
+			dial_timeout 10s
+		}
+		health_uri /healthz
+		health_interval 30s
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}

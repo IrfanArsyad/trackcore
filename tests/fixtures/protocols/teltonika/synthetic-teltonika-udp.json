@@ -1,0 +1,67 @@
+{
+  "protocol": "teltonika",
+  "transport": "udp",
+  "provenance": {
+    "kind": "synthetic",
+    "notes": "TrackCore-authored vectors built per TeltonikaProtocolDecoder/TeltonikaFrameDecoder (Traccar v6.17.0) semantics; CRC-16/IBM computed independently"
+  },
+  "description": "Connectionless (UDP) datagrams: IMEI per message, UDP ACK frame",
+  "steps": [
+    {
+      "name": "ping",
+      "input": "ff",
+      "expect": {}
+    },
+    {
+      "name": "datagram",
+      "input": "004212340107000f33353633303730343234343130313308010000019ca8d72d00003f9bdfe0fc407760002a010f09002d000402ef01f0010142313801100001e2400001",
+      "expect": {
+        "identify": "356307042441013",
+        "positions": [
+          {
+            "fixTime": "2026-03-01T10:00:00Z",
+            "valid": true,
+            "latitude": -6.2884,
+            "longitude": 106.718,
+            "altitude": 42,
+            "course": 271,
+            "speedKnots": 24.298065,
+            "attributes": {
+              "ignition": true,
+              "motion": true,
+              "power": 12.6,
+              "odometer": 123456,
+              "sat": 9,
+              "priority": 0,
+              "event": 0
+            },
+            "attributeTypes": {
+              "ignition": "boolean",
+              "power": "double",
+              "odometer": "long",
+              "sat": "integer"
+            }
+          }
+        ],
+        "responses": [
+          "00050000010701"
+        ],
+        "ackPolicy": "afterCommit"
+      }
+    },
+    {
+      "name": "truncated",
+      "input": "004212340107000f3335363330373034323434313031330801",
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "empty-imei",
+      "input": "000b123401070000080000",
+      "expect": {
+        "error": "invalid"
+      }
+    }
+  ]
+}

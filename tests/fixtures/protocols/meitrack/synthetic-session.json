@@ -1,0 +1,203 @@
+{
+  "protocol": "meitrack",
+  "transport": "tcp",
+  "description": "Replies (AAC, D03/D00 photo requests, CCC ACK), photo reassembly into Result.Media, fragmentation, alarms, model scaling and malformed frames.",
+  "provenance": {
+    "kind": "synthetic",
+    "notes": "TrackCore-authored from MeitrackFrameDecoder/MeitrackProtocolDecoder semantics; CCC payload taken from MeitrackProtocolDecoderTest; checksums computed with Checksum.sum."
+  },
+  "session": {},
+  "steps": [
+    {
+      "name": "AAC heartbeat reply",
+      "mode": "stream",
+      "text": "$$z27,861451040910625,AAC,1*D3\r\n",
+      "expect": {
+        "identify": "861451040910625",
+        "responseTexts": [
+          "@@z27,861451040910625,AAC,1*0B\r\n"
+        ]
+      }
+    },
+    {
+      "name": "D03 acknowledgement starts a photo and requests packet 0",
+      "mode": "stream",
+      "text": "$$D28,861451040910625,D03,OK*E9\r\n",
+      "expect": {
+        "identify": "861451040910625",
+        "responseTexts": [
+          "@@O46,861451040910625,D00,camera_picture.jpg,0*1E\r\n"
+        ]
+      }
+    },
+    {
+      "name": "photo chunks 0-8 buffered, packet 8 requested after chunk 7",
+      "mode": "stream",
+      "text": "$$A45,861451040910625,D00,pic.jpg,10,0,JPEG00*8E\r\n$$A45,861451040910625,D00,pic.jpg,10,1,JPEG01*90\r\n$$A45,861451040910625,D00,pic.jpg,10,2,JPEG02*92\r\n$$A45,861451040910625,D00,pic.jpg,10,3,JPEG03*94\r\n$$A45,861451040910625,D00,pic.jpg,10,4,JPEG04*96\r\n$$A45,861451040910625,D00,pic.jpg,10,5,JPEG05*98\r\n$$A45,861451040910625,D00,pic.jpg,10,6,JPEG06*9A\r\n$$A45,861451040910625,D00,pic.jpg,10,7,JPEG07*9C\r\n$$A45,861451040910625,D00,pic.jpg,10,8,JPEG08*9E\r\n",
+      "expect": {
+        "responseTexts": [
+          "@@O35,861451040910625,D00,pic.jpg,8*9C\r\n"
+        ],
+        "mediaCount": 0
+      }
+    },
+    {
+      "name": "last photo chunk completes the media",
+      "mode": "stream",
+      "text": "$$A45,861451040910625,D00,pic.jpg,10,9,JPEG09*A0\r\n",
+      "expect": {
+        "identify": "861451040910625",
+        "mediaCount": 1,
+        "positions": [
+          {
+            "checks": "attributes",
+            "outdated": true,
+            "attributes": {
+              "image": "861451040910625-1780315200.jpg"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "regular report fragmented in three chunks",
+      "mode": "stream",
+      "chunks": [
+        "2424413134312c",
+        "3031323839363030353333343536372c4141412c33352c2d33332e3836363534332c3135312e3139303134382c3132313230393038313735382c412c362c32372c302c31362c312c34",
+        "382c36353535312c3135323738342c3530357c327c304235467c443944332c303030302c303030307c303030307c303030307c304133397c303030302c2c2a35420d0a"
+      ],
+      "expect": {
+        "identify": "012896005334567",
+        "positions": [
+          {
+            "fixTime": "2012-12-09T08:17:58Z",
+            "valid": true,
+            "latitude": -33.866543,
+            "longitude": 151.190148,
+            "course": 16,
+            "altitude": 48,
+            "attributes": {
+              "event": 35,
+              "sat": 6,
+              "hdop": 1.0,
+              "odometer": 65551,
+              "runtime": "152784",
+              "input": 0,
+              "output": 0,
+              "battery": 26.17,
+              "power": 0.0,
+              "adc1": 0
+            },
+            "network": {
+              "cells": [
+                {
+                  "mcc": 505,
+                  "mnc": 2,
+                  "lac": 2911,
+                  "cid": 55763,
+                  "signal": 27
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "SOS event alarm, no cell when mcc is 0",
+      "mode": "stream",
+      "text": "$$B139,012896005334567,AAA,1,-33.866543,151.190148,121209081758,V,0,27,36,16,1,48,65551,152784,0|0|0B5F|D9D3,0000,0000|0000|0000|0A39|0000,,*08\r\n",
+      "expect": {
+        "positions": [
+          {
+            "valid": false,
+            "speed": 10.0000267,
+            "tolerance": 0.0001,
+            "attributes": {
+              "alarm": "sos",
+              "event": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "model MVT380 ADC scaling",
+      "session": {
+        "model": "mvt380"
+      },
+      "mode": "stream",
+      "text": "$$C141,012896005334567,AAA,35,-33.866543,151.190148,121209081758,A,6,27,0,16,1,48,65551,152784,505|2|0B5F|D9D3,0000,0000|0000|0000|0200|0100,,*43\r\n",
+      "expect": {
+        "positions": [
+          {
+            "attributes": {
+              "battery": 3.0,
+              "power": 12.0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "CCC binary buffer is acknowledged with the record count",
+      "mode": "stream",
+      "input": "24245838362c3336393830303031343039303032312c4343432c020134000100000023381f91ffe354b806c5e3121b0009130000000000000000d33801007cbf0200fe0101000435feeb02000500a3010000000000002a62650d0a",
+      "expect": {
+        "identify": "369800014090021",
+        "positions": [
+          {
+            "valid": false
+          }
+        ],
+        "responseTexts": [
+          "@@X27,369800014090021,CCC,1*E4\r\n"
+        ]
+      }
+    },
+    {
+      "name": "unknown command type is ignored",
+      "mode": "stream",
+      "text": "$$Q29,012896005334567,ZZZ,1,2*5A\r\n",
+      "expect": {}
+    },
+    {
+      "name": "frame shorter than an IMEI",
+      "text": "$$A10,1234,AAA*00",
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "non-numeric length",
+      "mode": "stream",
+      "text": "$$Axx,012896005334567,AAA*00\r\n",
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "declared length beyond 32 KiB",
+      "mode": "stream",
+      "text": "$$A99999,012896005334567,AAA",
+      "expect": {
+        "error": "toolarge"
+      }
+    },
+    {
+      "name": "photo chunk without fields",
+      "text": "$$A40,012896005334567,D00,pic.jpg*00\r\n",
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "CCE count larger than data",
+      "input": "24244131302c3031323839363030353333343536372c4343452c00000000ffff0500",
+      "expect": {
+        "error": "invalid"
+      }
+    }
+  ]
+}

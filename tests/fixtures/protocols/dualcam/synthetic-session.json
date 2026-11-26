@@ -1,0 +1,95 @@
+{
+  "protocol": "dualcam",
+  "transport": "tcp",
+  "description": "Full photo transfer with response bytes (upstream tests run without a channel, so responses are unasserted there), unidentified traffic, fragmented delivery and malformed frames.",
+  "provenance": {
+    "kind": "synthetic",
+    "notes": "TrackCore-authored from DualcamProtocolDecoderTest vectors; responses follow DualcamProtocolDecoder (MSG_FILE_REQUEST %photof for settings bit 26, MSG_RESUME with dataCurrent, MSG_INIT_REQUEST after completion, MSG_FILE_REQUEST echo for MSG_PATH_RESPONSE)."
+  },
+  "frameCheck": true,
+  "steps": [
+    {
+      "name": "start_before_init_ignored",
+      "input": "00010006000000110000",
+      "expect": {"responses": [], "positions": []}
+    },
+    {
+      "name": "complete_before_init_ignored",
+      "input": "0005000400000001",
+      "expect": {"responses": [], "positions": []}
+    },
+    {
+      "name": "init_fragmented_requests_photo",
+      "mode": "stream",
+      "chunks": ["00000005", "0001403a4aba", "a31444000400"],
+      "expect": {
+        "identify": "352094082736916",
+        "responses": ["000800072570686f746f66"],
+        "positions": []
+      }
+    },
+    {
+      "name": "path_response_echoed_as_file_request",
+      "input": "000d001e64736d2f706963747572652f3233313032302f3233313435322e6a706700",
+      "frameCheck": false,
+      "expect": {"responses": ["0008001e64736d2f706963747572652f3233313032302f3233313435322e6a706700"]}
+    },
+    {
+      "name": "start_packet_transfer_of_2",
+      "input": "00010006000000020000",
+      "expect": {"responses": ["0002000400000001"]}
+    },
+    {
+      "name": "sync_ignored",
+      "input": "0003000400000001",
+      "expect": {"responses": []}
+    },
+    {
+      "name": "data_packet_1",
+      "input": "00040006ffd8ffe00000",
+      "expect": {"positions": [], "mediaCount": 0}
+    },
+    {
+      "name": "data_packet_2_completes",
+      "input": "00040006ffd9ffd90000",
+      "expect": {
+        "mediaCount": 1,
+        "responses": ["0009"],
+        "positions": [
+          {"checks": "none", "outdated": true, "attributes": {"image": "20260601120000.jpg"}}
+        ]
+      }
+    },
+    {
+      "name": "complete_without_buffer_ignored",
+      "input": "0005000400000001",
+      "expect": {"positions": [], "mediaCount": 0}
+    },
+    {
+      "name": "data_without_start_rejected",
+      "input": "00040006ffd8ffe00000",
+      "expect": {"error": "invalid"}
+    },
+    {
+      "name": "restart_transfer",
+      "input": "00010006000000020000",
+      "expect": {"responses": ["0002000400000001"]}
+    },
+    {
+      "name": "data_negative_length",
+      "input": "00040001aa",
+      "expect": {"error": "invalid"}
+    },
+    {
+      "name": "truncated_init",
+      "input": "000000050001403a",
+      "frameCheck": false,
+      "expect": {"error": "invalid"}
+    },
+    {
+      "name": "custom_hex_command",
+      "command": {"type": "custom", "attributes": {"data": "0009"}},
+      "expect": {"output": "0009"}
+    }
+  ]
+}

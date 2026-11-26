@@ -1,0 +1,360 @@
+# TrackCore configuration reference (config.example.yaml)
+#
+# Complete, commented superset of trackcore/config/config.example.yaml:
+# every key understood by internal/core/config is listed with its default.
+# Unknown keys are rejected at startup (strict parsing). Values shown are
+# the built-in defaults unless marked "example".
+#
+# Durations accept Go syntax ("30s", "15m", "24h") or a bare integer
+# (seconds). Units are SI: speeds m/s, distances metres.
+#
+# Secrets are never written inline in production. Every secret is a
+# reference with exactly one of:
+#   value: "..."              inline (development only)
+#   env: SOME_ENV_VAR          read from the environment
+#   file: /run/secrets/name    read from a file (trailing newline trimmed)
+#
+# Environment overrides (applied after this file):
+#   TRACKCORE_SERVER_HOST, TRACKCORE_SERVER_PORT, TRACKCORE_DATA_DIR,
+#   TRACKCORE_PUBLIC_URL, TRACKCORE_LOG_LEVEL, TRACKCORE_SECURE_COOKIES,
+#   plus the variables named by database.dsnEnv / database.migrateDsnEnv.
+#
+# Generate a production config with secrets in .env using the setup
+# wizard:  go run ./scripts/setup -public-url https://track.example.com
+
+server:
+  host: 0.0.0.0                 # listen address of the web/API server
+  port: 8082                    # web/API port (upstream web port)
+  publicUrl: ""                 # example: https://track.example.com (links in mails, OIDC, share links)
+  dataDir: ./data               # reports/, setup-token and other runtime files
+  shutdownTimeout: 20s          # graceful drain budget
+  readTimeout: 30s
+  writeTimeout: 60s
+  maxBodyBytes: 2097152         # global request body limit (media upload has its own limit)
+  tlsCertFile: ""               # serve HTTPS directly (prefer a reverse proxy, see docs/runbooks/tls-and-ports.md)
+  tlsKeyFile: ""
+  trustedProxies: []            # example: ["172.16.0.0/12"] — honour X-Forwarded-For only from these peers
+  enableTraccarApi: true        # mount the upstream-compatible /api and /api/socket adapters
+
+database:
+  driver: postgres              # only PostgreSQL/PostGIS is supported (SQLite deferred, ADR-007)
+  dsnEnv: TRACKCORE_DATABASE_URL          # runtime DSN (non-owner role; RLS enforced)
+  dsn: ""                       # inline DSN (development only; prefer dsnEnv)
+  migrateDsnEnv: TRACKCORE_MIGRATE_DATABASE_URL   # owner DSN for migrations and backups (defaults to the runtime DSN)
+  migrateDsn: ""
+  dsnFile: ""                   # read runtime DSN from a file (Docker secret), e.g. /run/secrets/trackcore_dsn
+  migrateDsnFile: ""            # read owner DSN from a file
+  runtimeRole: ""               # example: trackcore_app — receives DML grants after migration
+  maxConns: 30
+  minConns: 2
+  connMaxLifetime: 1h
+  statementTimeout: 60s
+  autoMigrate: true             # apply pending migrations at startup (advisory-locked)
+
+tracking:
+  retentionDays: 30             # position retention (0 = keep forever)
+  offlineTimeout: 10m           # no data → device offline
+  inactiveTimeout: 168h         # deviceInactive event threshold
+  wsBatchInterval: 250ms        # WebSocket delta batching
+  wsRevalidateEvery: 60s        # re-check session/permissions of live sockets
+  maxQueryRange: 744h           # 31 days maximum position/history query span
+  maxPageSize: 5000
+  registerUnknown: false        # auto-create unknown devices in defaultTenant
+  defaultTenant: ""             # tenant UUID for registerUnknown
+  invalidFixPolicy: store       # store | reject | useLast
+  useDeviceOdometer: false
+  ignitionHours: true           # derive engine hours from ignition
+
+# Device protocol listeners. Publish exactly these ports (TCP and/or UDP)
+# in compose.yaml / firewall. Ports must not collide with server.port.
+protocols:
+  gt06:
+    enabled: false
+    port: 5023
+    host: ""                    # bind address override (default server.host)
+    transports: [tcp]           # tcp | udp | http (empty = adapter default)
+    tls: false                  # device TLS (uses gateway.tlsCertFile/tlsKeyFile)
+    timeout: 10m                # per-protocol idle timeout override
+    options: {}                 # protocol-specific string options (e.g. timezone)
+  teltonika:
+    enabled: false
+    port: 5027
+    transports: [tcp, udp]
+  osmand:
+    enabled: false
+    port: 5055
+    transports: [http]
+
+gateway:
+  maxConnections: 20000
+  maxConnectionsPerIp: 200
+  maxFrameBytes: 65536          # frames above this are rejected before allocation
+  readBufferBytes: 131072       # must be >= maxFrameBytes
+  idleTimeout: 10m
+  writeTimeout: 10s
+  identifyTimeout: 2m           # connection must identify a device within this time
+  udpPeerTtl: 5m
+  udpMaxPeers: 50000
+  ingestWorkers: 8
+  ingestQueue: 10000
+  unknownRateLimit: 1           # frames/s per unknown identifier
+  quarantineAfter: 20           # unknown frames before quarantine
+  quarantineDuration: 15m
+  capturePackets: true          # bounded, redacted packet inspector
+  captureRetention: 24h
+  captureMaxBytes: 1024
+  drainTimeout: 10s
+  tlsCertFile: ""
+  tlsKeyFile: ""
+
+# Position filtering (upstream filter.* family).
+filter:
+  enable: true
+  invalid: false
+  zero: true
+  duplicate: true
+  outdated: false
+  future: 24h
+  past: 0s                      # 0 = no limit
+  accuracy: 0                   # metres, 0 = off
+  approximate: false
+  static: false
+  distance: 0                   # metres, 0 = off
+  maxSpeed: 0                   # m/s, 0 = off
+  minPeriod: 0s
+  dailyLimit: 0
+  globalDailyLimit: 0           # total positions per day across all devices (0 = unlimited)
+  skipLimit: 0s
+  skipAttributes: []
+  calendar: false               # drop positions outside the device calendar
+  dailyLimitInterval: 0s        # minimum spacing once dailyLimit is reached
+
+# Stationary jitter suppression (upstream coordinates.*).
+coordinates:
+  filter: false
+  minError: 0                   # metres
+  maxError: 0                   # metres
+
+# Force hemisphere for devices that report unsigned coordinates (upstream location.*).
+location:
+  latitudeHemisphere: ""        # N | S | "" (as reported)
+  longitudeHemisphere: ""       # E | W | "" (as reported)
+
+events:
+  overspeedMinDuration: 0s       # upstream event.overspeed.minimalDuration (default 0)
+  overspeedHysteresis: 0        # m/s
+  defaultSpeedLimit: 0          # m/s, 0 = disabled
+  motionSpeedThreshold: 0.5     # m/s
+  fuelDropThreshold: 5
+  fuelIncreaseThreshold: 5
+  geofenceHysteresis: 20        # metres
+  dedupWindow: 5m
+  ignoreDuplicateAlerts: false
+  overspeedThresholdMultiplier: 1   # upstream event.overspeed.thresholdMultiplier
+  overspeedPreferLowest: false      # upstream event.overspeed.preferLowest
+  geofenceSegmentCrossing: false    # detect geofence crossings between two positions
+  statusEnable: false               # upstream event.status.enable: emit deviceOnline/Offline/Unknown events
+
+trips:
+  minimalTripDuration: 5m
+  minimalTripDistance: 500      # metres
+  minimalParkingDuration: 5m
+  minimalNoDataDuration: 60m
+  speedThreshold: 0.5           # m/s
+  useIgnition: false
+  processInvalidPositions: false
+  newLogic: true                # upstream report.trip.newLogic (default true)
+  minDistance: 200              # metres, new logic (report.trip.minDistance)
+  minDuration: 180s             # new logic (report.trip.minDuration)
+  stopGap: 1h                   # new logic (report.trip.stopGap)
+
+logging:
+  level: info                   # debug | info | warn | error
+  format: json                  # json | text (one structured line per record; secrets redacted)
+
+security:
+  sessionTtl: 720h
+  sessionIdle: 168h
+  secureCookies: true           # set false only for plain-HTTP local development
+  cookieDomain: ""
+  argon2MemoryKiB: 65536
+  argon2Iterations: 3
+  argon2Threads: 2
+  loginMaxAttempts: 10
+  loginLockout: 15m
+  tokenMaxTtl: 8760h
+  passwordMinLength: 10
+  resetTokenTtl: 1h
+  registration: false           # self-registration (POST /api/v1/register)
+  registrationTenant: ""        # tenant (id or name) receiving self-registered users
+  setupToken:                   # one-time token for the first administrator (POST /api/v1/setup)
+    env: TRACKCORE_SETUP_TOKEN  # unset → a random token is written to <dataDir>/setup-token
+  allowedOrigins: []            # extra CORS/WebSocket origins (default: publicUrl only)
+  totpEnforce: false
+
+oidc:
+  enabled: false
+  issuer: ""                    # example: https://id.example.com/realms/fleet
+  clientId: ""
+  clientSecret:
+    env: TRACKCORE_OIDC_CLIENT_SECRET
+  redirectUrl: ""               # example: https://track.example.com/api/v1/session/oidc/callback
+  scopes: [openid, profile, email]
+  force: false                  # disable password login
+  autoRegister: false
+  linkByEmail: false
+  adminGroup: ""
+  groupsClaim: groups           # ID-token claim holding group names (upstream openid.groupsClaimName)
+  allowGroup: ""
+  defaultTenant: ""
+
+outbox:
+  workers: 8                    # partitions (devices) each consumer processes in parallel; per-device order preserved
+  batchSize: 500
+  leaseTtl: 60s
+  pollInterval: 500ms
+  maxAttempts: 12
+  maxBackoff: 10m
+  retention: 72h                # completed rows are purged after this
+  eventBusBuffer: 1024
+
+# Outbound HTTP/TCP policy for tenant-supplied destinations (forwarders,
+# webhooks): private, loopback, link-local and metadata addresses are
+# blocked at dial time unless allowed here.
+egress:
+  allowPrivate: false
+  allowHosts: []                # example: ["hooks.internal.example", "10.20.0.0/16"]
+  denyHosts: []
+  timeout: 10s
+  maxResponseBytes: 4194304
+
+geocoder:
+  enabled: false
+  provider: nominatim           # nominatim | google | opencage | locationiq | custom
+  url: https://nominatim.openstreetmap.org/reverse
+  key:
+    env: TRACKCORE_GEOCODER_KEY
+  language: en
+  format: ""
+  rateLimit: 1                  # requests per second
+  cacheSize: 10000
+  cacheTtl: 720h
+  timeout: 5s
+  onRequest: false
+  ignorePositions: false
+  processInvalidPositions: false
+  reuseDistance: 0              # metres
+  cachePrecision: 4             # decimal places of the coordinate cache key
+
+geolocation:
+  enabled: false
+  provider: mls                 # google | unwired | opencellid | mls
+  url: ""
+  key:
+    env: TRACKCORE_GEOLOCATION_KEY
+  processInvalidPositions: false
+  reuse: false
+  timeout: 5s
+  requireWifi: false
+  rateLimit: 0                  # requests per second, 0 = unlimited
+
+mapMatching:
+  enabled: false
+  provider: osrm
+  url: ""                       # example: http://osrm:5000
+  key:
+    env: TRACKCORE_MAPMATCHING_KEY
+  timeout: 10s
+
+notifications:
+  channels: [web, mail, sms, telegram, webhook, push]
+  maxAttempts: 8
+  defaultLanguage: en           # en | id
+  smtp:
+    host: ""                    # example: smtp.example.com
+    port: 587
+    username: ""
+    password:
+      env: TRACKCORE_SMTP_PASSWORD
+    from: ""                    # example: trackcore@example.com
+    fromName: ""                # example: TrackCore
+    startTls: true
+    tls: false
+  telegram:
+    token:
+      env: TRACKCORE_TELEGRAM_TOKEN
+    chatId: ""
+    apiUrl: https://api.telegram.org
+    sendLocation: false
+  sms:
+    url: ""                     # HTTP SMS gateway endpoint
+    method: POST
+    authorization:
+      env: TRACKCORE_SMS_AUTHORIZATION
+    template: ""                # example: '{"to":"{phone}","text":"{message}"}'
+    contentType: application/json
+  webPush:
+    vapidPublicKey: ""
+    vapidPrivateKey:
+      env: TRACKCORE_VAPID_PRIVATE_KEY
+    subject: ""                 # example: mailto:ops@example.com
+  webhook:
+    signingSecret:
+      env: TRACKCORE_WEBHOOK_SIGNING_SECRET
+
+commands:
+  defaultTimeout: 60s
+  queueExpiry: 24h
+  maxRetries: 2
+  riskyRequireApproval: true    # engine stop etc. need a second authorised user
+  safeMaxSpeed: 1.5             # m/s; risky commands require the vehicle to be stopped
+  safeMaxPositionAge: 2m
+
+media:
+  storage: local                # local | s3
+  path: ./data/media
+  maxFileBytes: 20971520
+  tenantQuotaBytes: 5368709120  # 0 = unlimited
+  retentionDays: 90             # 0 = keep forever
+  s3Endpoint: ""                # example: minio:9000
+  s3Bucket: ""
+  s3Region: ""
+  s3AccessKey:
+    env: TRACKCORE_S3_ACCESS_KEY
+  s3SecretKey:
+    env: TRACKCORE_S3_SECRET_KEY
+  s3UseSsl: false
+
+reports:
+  maxRange: 2232h               # 93 days
+  maxRows: 1000000
+  syncRowLimit: 20000           # larger reports must use background jobs
+  fileRetention: 168h           # generated report files are deleted after 7 days
+
+backup:
+  path: ./data/backups
+  passphrase:                   # AES-256-GCM key derivation input; backups are refused without it
+    env: TRACKCORE_BACKUP_PASSPHRASE
+  schedule: 0s                  # example: 24h (0 = no scheduled backups)
+  keep: 7
+  pgDumpPath: pg_dump
+  pgRestorePath: pg_restore
+  psqlPath: psql
+
+sharing:
+  enabled: true
+  defaultTtl: 24h
+  maxTtl: 720h
+  rateLimit: 2                  # public share requests per second per IP
+
+# Optional modules can be pinned on/off here (overrides the admin UI;
+# required modules cannot be disabled). Example: {forwarding: false}
+modules: {}
+
+map:
+  defaultLatitude: -6.2
+  defaultLongitude: 106.8167
+  defaultZoom: 11
+  styleUrl: ""                  # vector style JSON (optional)
+  tileUrl: https://tile.openstreetmap.org/{z}/{x}/{y}.png
+  attribution: © OpenStreetMap contributors

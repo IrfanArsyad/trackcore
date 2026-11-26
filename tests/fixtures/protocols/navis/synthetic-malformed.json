@@ -1,0 +1,72 @@
+{
+  "protocol": "navis",
+  "transport": "tcp",
+  "description": "truncated, oversize and invalid frames on an identified session",
+  "provenance": {
+    "kind": "synthetic",
+    "notes": "TrackCore malformed-input cases (bounded framing, no panics, reply suppressed like an upstream exception)"
+  },
+  "session": {
+    "uniqueId": "861785005205079"
+  },
+  "steps": [
+    {
+      "name": "truncated-single",
+      "input": "404e5443010000000000000059009adb2a3e54250000000000ff1500040b0a100829183800120076",
+      "frameCheck": false,
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "short-ntcb",
+      "input": "404e5443010000",
+      "frameCheck": false,
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "ntcb-incomplete-frame",
+      "mode": "frame",
+      "input": "404e5443010000000000000059009adb2a3e54250000000000ff1500040b0a1008291838001200760ee60000000000000000",
+      "expect": {
+        "frames": [],
+        "remainder": "404e5443010000000000000059009adb2a3e54250000000000ff1500040b0a1008291838001200760ee60000000000000000"
+      }
+    },
+    {
+      "name": "handshake-without-id",
+      "input": "404e5443010000007b000000030000002a3e53",
+      "frameCheck": false,
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "flex10-negotiation",
+      "input": "404e544301000000aaecf6021300c8712a3e464c4558b00a0a45ffff300a08080f8388",
+      "expect": {
+        "responses": [
+          "404e5443aaecf602010000000900b1122a3c464c4558b00a0a"
+        ]
+      }
+    },
+    {
+      "name": "truncated-flex-single",
+      "input": "7e54040000000400000030129957405c000b00632f9857405ccace03021e",
+      "frameCheck": false,
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "unknown-ntcb-type",
+      "input": "404e5443010000007b0000000300000058595a",
+      "expect": {
+        "ackPolicy": "none",
+        "responses": []
+      }
+    }
+  ]
+}

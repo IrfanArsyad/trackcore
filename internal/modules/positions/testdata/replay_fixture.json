@@ -1,0 +1,54 @@
+{
+  "provenance": "TrackCore deterministic ingest fixture (synthetic coordinates, no real GPS payloads). Expected semantics follow upstream Traccar v6.17.0 (commit 45ae7321) FilterHandler/DistanceHandler plus TrackCore message-identity dedupe.",
+  "uniqueId": "fixture-0001",
+  "filter": {"enable": true, "zero": true, "duplicate": false},
+  "frames": [
+    {
+      "name": "first position",
+      "positions": [{"fixTime": "2026-11-20T10:00:00Z", "lat": 52.5, "lon": 13.4, "speed": 10, "course": 90, "valid": true, "attributes": {"ignition": true, "sat": 9}}],
+      "expect": {"accepted": 1, "duplicates": 0, "filtered": 0, "latestFix": "2026-11-20T10:00:00Z"}
+    },
+    {
+      "name": "second position in order",
+      "positions": [{"fixTime": "2026-11-20T10:01:00Z", "lat": 52.501, "lon": 13.4, "speed": 12, "course": 450, "valid": true, "attributes": {"ignition": true, "sat": 9}}],
+      "expect": {"accepted": 1, "duplicates": 0, "filtered": 0, "latestFix": "2026-11-20T10:01:00Z"}
+    },
+    {
+      "name": "retransmission of the second frame (no ACK received)",
+      "positions": [{"fixTime": "2026-11-20T10:01:00Z", "lat": 52.501, "lon": 13.4, "speed": 12, "course": 450, "valid": true, "attributes": {"ignition": true, "sat": 9}}],
+      "expect": {"accepted": 0, "duplicates": 1, "filtered": 0, "latestFix": "2026-11-20T10:01:00Z"}
+    },
+    {
+      "name": "late position (buffered by the device) must not rewind live state",
+      "positions": [{"fixTime": "2026-11-20T10:00:30Z", "lat": 52.5005, "lon": 13.4, "speed": 11, "course": 90, "valid": true, "attributes": {"ignition": true, "sat": 8}}],
+      "expect": {"accepted": 1, "duplicates": 0, "filtered": 0, "latestFix": "2026-11-20T10:01:00Z"}
+    },
+    {
+      "name": "frame with protocol message keys; same key twice in one frame",
+      "positions": [
+        {"fixTime": "2026-11-20T10:02:00Z", "lat": 52.502, "lon": 13.4, "speed": 12, "valid": true, "messageKey": "seq-7", "attributes": {"ignition": true}},
+        {"fixTime": "2026-11-20T10:02:00Z", "lat": 52.502, "lon": 13.4, "speed": 12, "valid": true, "messageKey": "seq-7", "attributes": {"ignition": true}}
+      ],
+      "expect": {"accepted": 1, "duplicates": 1, "filtered": 0, "latestFix": "2026-11-20T10:02:00Z"}
+    },
+    {
+      "name": "replay of a keyed message with different decoded noise is still a duplicate",
+      "positions": [{"fixTime": "2026-11-20T10:02:00Z", "lat": 52.502, "lon": 13.4, "speed": 12.5, "valid": true, "messageKey": "seq-7", "attributes": {"ignition": true, "rssi": 3}}],
+      "expect": {"accepted": 0, "duplicates": 1, "filtered": 0, "latestFix": "2026-11-20T10:02:00Z"}
+    },
+    {
+      "name": "invalid coordinates are rejected without failing the frame",
+      "positions": [
+        {"fixTime": "2026-11-20T10:03:00Z", "lat": 95, "lon": 13.4, "valid": true},
+        {"fixTime": "2026-11-20T10:03:00Z", "lat": 52.503, "lon": 13.4, "speed": 12, "valid": true, "attributes": {"ignition": true}}
+      ],
+      "expect": {"accepted": 1, "duplicates": 0, "filtered": 1, "latestFix": "2026-11-20T10:03:00Z"}
+    },
+    {
+      "name": "zero coordinates filtered (filter.zero)",
+      "positions": [{"fixTime": "2026-11-20T10:04:00Z", "lat": 0, "lon": 0, "valid": true}],
+      "expect": {"accepted": 0, "duplicates": 0, "filtered": 1, "latestFix": "2026-11-20T10:03:00Z"}
+    }
+  ],
+  "final": {"stored": 5, "outbox": 5}
+}

@@ -1,0 +1,127 @@
+{
+  "protocol": "ruptela",
+  "description": "DTC, extended-record merge, invalid location and command replies",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "synthetic",
+    "notes": "TrackCore-authored packets built per RuptelaProtocolDecoder (MSG_DTCS, MSG_EXTENDED_RECORDS merge, Integer.MIN_VALUE coordinates, MSG_SET_IO / MSG_DEVICE_VERSION replies)"
+  },
+  "session": {},
+  "frameCheck": true,
+  "steps": [
+    {
+      "name": "dtcs",
+      "input": "001d0000000000bc614e0901006553f1000f23bb80fc3eb2400250303130311da2",
+      "expect": {
+        "responses": [
+          "00026d01c4a4"
+        ],
+        "positions": [
+          {
+            "fixTime": "2023-11-14T22:13:20Z",
+            "valid": true,
+            "longitude": 25.4,
+            "latitude": -6.3,
+            "attributes": {
+              "archive": true,
+              "dtcs": "P0101"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "extended_merge",
+      "input": "004e0000000000bc614e4400026553f1000020000ee6b280fc6c790004d223280700240900050100fb010000006553f1010021000ee6b281fc6c78ff04d223280700240900060200580103e803000000fa02",
+      "expect": {
+        "responses": [
+          "0002640113bc"
+        ],
+        "positions": [
+          {
+            "fixTime": "2023-11-14T22:13:20Z",
+            "longitude": 25.0000001,
+            "latitude": -6.0000001,
+            "altitude": 123.4,
+            "course": 90,
+            "speed": 10,
+            "tolerance": 0.0001,
+            "attributes": {
+              "ignition": true,
+              "alarm": "jamming",
+              "io1000": 3,
+              "event": 6,
+              "sat": 7,
+              "hdop": 0.9
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "invalid_location",
+      "input": "00260000000000bc614e0100016553f1000000800000008000000000000000000000000300000000f085",
+      "expect": {
+        "responses": [
+          "0002640113bc"
+        ],
+        "positions": [
+          {
+            "checks": "none",
+            "valid": false,
+            "outdated": true,
+            "attributes": {
+              "event": 3
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "set_io_reply",
+      "input": "000a0000000000bc614e11012746",
+      "expect": {
+        "positions": [
+          {
+            "checks": "attributes",
+            "outdated": true,
+            "attributes": {
+              "type": 17,
+              "result": "1"
+            }
+          }
+        ],
+        "commandResults": [
+          {
+            "result": "1"
+          }
+        ]
+      }
+    },
+    {
+      "name": "version_reply",
+      "input": "001c0000000000bc614e0320464d2d45636f342030312e30322e30330d0a54f8",
+      "expect": {
+        "positions": [
+          {
+            "checks": "attributes",
+            "attributes": {
+              "type": 3,
+              "result": "FM-Eco4 01.02.03"
+            }
+          }
+        ],
+        "commandResults": [
+          {
+            "result": "FM-Eco4 01.02.03"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unhandled_reply",
+      "input": "00090000000000bc614e061079",
+      "expect": {}
+    }
+  ]
+}

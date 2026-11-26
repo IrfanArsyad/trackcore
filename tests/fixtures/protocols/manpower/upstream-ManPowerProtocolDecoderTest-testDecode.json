@@ -1,0 +1,48 @@
+{
+  "protocol": "manpower",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "upstream-test",
+    "source": "src/test/java/org/traccar/protocol/ManPowerProtocolDecoderTest.java",
+    "method": "testDecode",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0"
+  },
+  "session": {},
+  "frameCheck": true,
+  "steps": [
+    {
+      "line": 13,
+      "text": "simei:352581250259539,,,tracker,51,24,1.73,130426023608,A,3201.5462,N,03452.2975,E,0.01,28B9,1DED,425,01,1x0x0*0x1*60x+2,en-us,",
+      "expect": {
+        "positions": [
+          {
+            "fixTime": "2013-04-26T02:36:08Z",
+            "valid": true,
+            "latitude": 32.02577,
+            "longitude": 34.87163
+          }
+        ]
+      }
+    },
+    {
+      "line": 17,
+      "text": "simei:352581250259539,,,weather,99,20,0.00,130426032310,V,3201.5517,N,03452.3064,E,1.24,28B9,25A1,425,01,1x0x0*0x1*60x+2,en-us,",
+      "expect": {
+        "positions": [
+          {}
+        ]
+      }
+    },
+    {
+      "line": 21,
+      "text": "simei:352581250259539,,,SMS,54,19,90.41,130426172308,V,3201.5523,N,03452.2705,E,0.14,28B9,01A5,425,01,1x0x0*0x1*60x+2,en-us,",
+      "expect": {
+        "positions": [
+          {}
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "protocol": "tk103",
+  "transport": "tcp",
+  "provenance": {"kind": "synthetic", "notes": "fragmented, noisy and malformed TCP input for Tk103FrameDecoder semantics; malformed sentences decode to nothing or a decode error (upstream exception)"},
+  "session": {},
+  "steps": [
+    {"name": "fragmented-with-noise", "mode": "stream",
+     "chunks": ["7878282830383830", "34363333383033394252303031363038", "333056313835352e37303232533438", "31372e38373331573030302e303030323732393030302e303031303030303030304c303030303030303029"],
+     "expect": {"positions": [{"valid": false, "fixTime": "2016-08-30T00:27:29Z"}], "remainder": ""}},
+    {"name": "dollar-text", "mode": "frame", "text": "(1$)$)(2)", "expect": {"frames": ["283124292429", "283229"]}},
+    {"name": "truncated", "text": "(027023361470BR00200617A4000.5775N", "expect": {}},
+    {"name": "short", "text": "(123)", "expect": {"error": "invalid"}},
+    {"name": "bms-short", "text": "(352602014867BS5000)", "expect": {"error": "invalid"}},
+    {"name": "bq81-bad", "text": "(044027395704BQ81,ALARM,1,164,151101A2238.5237N11349.4571E0.7031241010.0000,00000000)", "expect": {"positions": [{"attributes": {"alarm": "overspeed"}}]}},
+    {"name": "cell-bad", "text": "(027046434858BZ00,{460,0,x,58711}\n,01000000)", "expect": {"error": "invalid"}}
+  ]
+}

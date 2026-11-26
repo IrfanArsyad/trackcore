@@ -1,0 +1,6 @@
+admin.stats|leased|319
+events.device-status|pending|3073
+forwarding.events|leased|106
+forwarding.events|pending|9
+notifications.events|leased|500
+notifications.events|pending|1914

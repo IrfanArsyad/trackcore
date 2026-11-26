@@ -1,0 +1,334 @@
+{
+  "protocol": "jt808",
+  "transport": "tcp",
+  "description": "Jt808ProtocolEncoder variants (incl. the upstream encoder-test steps the extractor cannot set up) and Jt808FrameEncoderTest through the encoder pipeline",
+  "provenance": {
+    "kind": "derived",
+    "source": "src/main/java/org/traccar/protocol/Jt808ProtocolEncoder.java",
+    "notes": "steps bsj_custom_text, jc371_custom and protocol_version_3_position_single reproduce Jt808ProtocolEncoderTest lines 31, 95 and 77 (expected bytes from the upstream test, model/decoder state set as upstream does); frame_encoder_vector reproduces Jt808FrameEncoderTest.testEncode (custom hex data passes through Jt808FrameEncoder); other expected bytes were computed from the upstream encodeCommand/formatMessage layout and checked by hand (lengths, XOR)",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0"
+  },
+  "session": {
+    "uniqueId": "123456789012345"
+  },
+  "steps": [
+    {
+      "name": "bsj_custom_text",
+      "mode": "encode",
+      "command": {
+        "type": "custom",
+        "attributes": {
+          "data": "Test, Command, 123#"
+        }
+      },
+      "session": {
+        "model": "BSJ"
+      },
+      "expect": {
+        "output": "7e830000140b3a73ce2ff2000001546573742c20436f6d6d616e642c2031323323a57e"
+      }
+    },
+    {
+      "name": "jc371_custom",
+      "mode": "encode",
+      "command": {
+        "type": "custom",
+        "attributes": {
+          "data": "TEST"
+        }
+      },
+      "session": {
+        "model": "JC371"
+      },
+      "expect": {
+        "output": "7e890000050b3a73ce2ff20000f0544553543b7e"
+      }
+    },
+    {
+      "name": "al300_custom_at",
+      "mode": "encode",
+      "command": {
+        "type": "custom",
+        "attributes": {
+          "data": "AT+GTVER"
+        }
+      },
+      "session": {
+        "model": "AL300"
+      },
+      "expect": {
+        "output": "7e8103000e0b3a73ce2ff20000010000f0300841542b4754564552787e"
+      }
+    },
+    {
+      "name": "frame_encoder_vector",
+      "mode": "encode",
+      "command": {
+        "type": "custom",
+        "attributes": {
+          "data": "7e307e087d557e"
+        }
+      },
+      "session": {
+        "model": ""
+      },
+      "expect": {
+        "output": "7e307d02087d01557e"
+      }
+    },
+    {
+      "name": "custom_bad_hex",
+      "mode": "encode",
+      "command": {
+        "type": "custom",
+        "attributes": {
+          "data": "zz"
+        }
+      },
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "reboot",
+      "mode": "encode",
+      "command": {
+        "type": "rebootDevice"
+      },
+      "expect": {
+        "output": "7e031000040b3a73ce2ff2000001230103667e"
+      }
+    },
+    {
+      "name": "position_periodic",
+      "mode": "encode",
+      "command": {
+        "type": "positionPeriodic",
+        "attributes": {
+          "frequency": 30
+        }
+      },
+      "expect": {
+        "output": "7e031000070b3a73ce2ff200000106040000001e587e"
+      }
+    },
+    {
+      "name": "alarm_arm",
+      "mode": "encode",
+      "command": {
+        "type": "alarmArm"
+      },
+      "expect": {
+        "output": "7e031000080b3a73ce2ff2000001240501757365727a7e"
+      }
+    },
+    {
+      "name": "alarm_disarm",
+      "mode": "encode",
+      "command": {
+        "type": "alarmDisarm"
+      },
+      "expect": {
+        "output": "7e031000080b3a73ce2ff2000001240500757365727b7e"
+      }
+    },
+    {
+      "name": "engine_resume",
+      "mode": "encode",
+      "command": {
+        "type": "engineResume"
+      },
+      "expect": {
+        "output": "7e810500010b3a73ce2ff20000f1257e"
+      }
+    },
+    {
+      "name": "vl300_engine_stop",
+      "mode": "encode",
+      "command": {
+        "type": "engineStop"
+      },
+      "session": {
+        "model": "VL300"
+      },
+      "expect": {
+        "output": "7e810500040b3a73ce2ff2000023303b31c87e"
+      }
+    },
+    {
+      "name": "w15l_engine_resume",
+      "mode": "encode",
+      "command": {
+        "type": "engineResume"
+      },
+      "session": {
+        "model": "W15L"
+      },
+      "expect": {
+        "output": "7e810500010b3a73ce2ff2000065b17e"
+      }
+    },
+    {
+      "name": "power_off",
+      "mode": "encode",
+      "command": {
+        "type": "powerOff"
+      },
+      "session": {
+        "model": ""
+      },
+      "expect": {
+        "output": "7e810500010b3a73ce2ff2000002d67e"
+      }
+    },
+    {
+      "name": "factory_reset",
+      "mode": "encode",
+      "command": {
+        "type": "factoryReset"
+      },
+      "expect": {
+        "output": "7e810500010b3a73ce2ff2000003d77e"
+      }
+    },
+    {
+      "name": "voice_message",
+      "mode": "encode",
+      "command": {
+        "type": "voiceMessage",
+        "attributes": {
+          "message": "Hi"
+        }
+      },
+      "expect": {
+        "output": "7e830000030b3a73ce2ff20000084869f87e"
+      }
+    },
+    {
+      "name": "message_gbk",
+      "mode": "encode",
+      "command": {
+        "type": "message",
+        "attributes": {
+          "message": "粤B"
+        }
+      },
+      "expect": {
+        "output": "7e830000040b3a73ce2ff2000004d4c142857e"
+      }
+    },
+    {
+      "name": "output_control",
+      "mode": "encode",
+      "command": {
+        "type": "outputControl",
+        "attributes": {
+          "index": 1
+        }
+      },
+      "expect": {
+        "output": "7e850000010b3a73ce2ff2000001d47e"
+      }
+    },
+    {
+      "name": "video_stop",
+      "mode": "encode",
+      "command": {
+        "type": "videoStop"
+      },
+      "expect": {
+        "output": "7e910200040b3a73ce2ff2000001000000c77e"
+      }
+    },
+    {
+      "name": "video_start_unconfigured",
+      "mode": "encode",
+      "command": {
+        "type": "videoStart"
+      },
+      "expect": {
+        "error": "any"
+      }
+    },
+    {
+      "name": "video_start",
+      "mode": "encode",
+      "command": {
+        "type": "videoStart",
+        "attributes": {
+          "index": 2
+        }
+      },
+      "session": {
+        "options": {
+          "webUrl": "https://track.example.com:8082",
+          "jt1078Port": "5266"
+        }
+      },
+      "expect": {
+        "output": "7e910100190b3a73ce2ff2000011747261636b2e6578616d706c652e636f6d149200000201002a7e"
+      }
+    },
+    {
+      "name": "alternative_engine_stop",
+      "mode": "encode",
+      "command": {
+        "type": "engineStop"
+      },
+      "session": {
+        "options": {
+          "alternative": "true"
+        }
+      },
+      "expect": {
+        "output": "7ea00600070b3a73ce2ff2000001260601120000c27e"
+      }
+    },
+    {
+      "name": "unsupported",
+      "mode": "encode",
+      "command": {
+        "type": "getVersion"
+      },
+      "expect": {
+        "error": "unsupported"
+      }
+    },
+    {
+      "name": "alternative_delimiter_state",
+      "mode": "encode",
+      "command": {
+        "type": "positionSingle"
+      },
+      "session": {
+        "options": {
+          "alternative": "false"
+        },
+        "values": {
+          "jt808.delimiter": 231
+        }
+      },
+      "expect": {
+        "output": "e7820100000b3a73ce2ff20000d2e7"
+      }
+    },
+    {
+      "name": "protocol_version_3_position_single",
+      "mode": "encode",
+      "command": {
+        "type": "positionSingle"
+      },
+      "session": {
+        "values": {
+          "jt808.delimiter": 126,
+          "jt808.protocolVersion": 3
+        }
+      },
+      "expect": {
+        "output": "7e82014000030000012345678901234500002e7e"
+      }
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+@import 'tailwindcss';
+@import './tokens.css';
+@import 'maplibre-gl/dist/maplibre-gl.css';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* Map semantic tokens into Tailwind utilities: bg-surface, text-muted, border-border ... */
+@theme inline {
+  --color-bg: var(--tc-bg);
+  --color-bg-hover: var(--tc-bg-hover);
+  --color-bg-active: var(--tc-bg-active);
+  --color-surface: var(--tc-surface);
+  --color-surface-muted: var(--tc-surface-muted);
+  --color-surface-raised: var(--tc-surface-raised);
+  --color-border: var(--tc-border);
+  --color-border-strong: var(--tc-border-strong);
+  --color-fg: var(--tc-text);
+  --color-muted: var(--tc-text-muted);
+  --color-subtle: var(--tc-text-subtle);
+  --color-primary: var(--tc-primary);
+  --color-primary-hover: var(--tc-primary-hover);
+  --color-primary-soft: var(--tc-primary-soft);
+  --color-on-primary: var(--tc-on-primary);
+  --color-focus: var(--tc-focus);
+  --color-moving: var(--tc-moving);
+  --color-moving-text: var(--tc-moving-text);
+  --color-moving-soft: var(--tc-moving-soft);
+  --color-idle: var(--tc-idle);
+  --color-idle-text: var(--tc-idle-text);
+  --color-idle-soft: var(--tc-idle-soft);
+  --color-stationary: var(--tc-stationary);
+  --color-stationary-text: var(--tc-stationary-text);
+  --color-stationary-soft: var(--tc-stationary-soft);
+  --color-alarm: var(--tc-alarm);
+  --color-alarm-text: var(--tc-alarm-text);
+  --color-alarm-soft: var(--tc-alarm-soft);
+  --color-online: var(--tc-online);
+  --color-offline: var(--tc-offline);
+  --color-unknown: var(--tc-unknown);
+  --color-info: var(--tc-info);
+  --color-info-soft: var(--tc-info-soft);
+  --color-success: var(--tc-success);
+  --color-danger: var(--tc-danger);
+  --color-danger-soft: var(--tc-danger-soft);
+  --color-warning: var(--tc-warning-text);
+  --color-warning-soft: var(--tc-warning-soft);
+  --radius-sm: var(--tc-radius-sm);
+  --radius-md: var(--tc-radius);
+  --radius-lg: var(--tc-radius-lg);
+  --radius-xl: var(--tc-radius-xl);
+  --font-sans: var(--tc-font);
+  --font-mono: var(--tc-font-mono);
+  --shadow-pop: var(--tc-shadow);
+}
+
+@layer base {
+  html,
+  body,
+  #app {
+    height: 100%;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    margin: 0;
+    background: var(--tc-bg);
+    color: var(--tc-text);
+    font-family: var(--tc-font);
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+  h1 {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  h2 {
+    font-size: 16px;
+    font-weight: 600;
+  }
+  :focus-visible {
+    outline: 2px solid var(--tc-focus);
+    outline-offset: 2px;
+  }
+  button,
+  [role='button'] {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+  ::selection {
+    background: var(--tc-primary-soft);
+  }
+}
+
+@layer components {
+  .tc-input {
+    @apply w-full rounded-md border border-border bg-surface px-3 py-2 text-[13px] text-fg placeholder:text-subtle;
+    min-height: 36px;
+  }
+  .tc-input:hover {
+    border-color: var(--tc-border-strong);
+  }
+  .tc-input:focus-visible {
+    outline: 2px solid var(--tc-focus);
+    outline-offset: 0;
+    border-color: transparent;
+  }
+  .tc-input[aria-invalid='true'] {
+    border-color: var(--tc-danger);
+  }
+  .tc-input:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  .tc-card {
+    @apply rounded-xl border border-border bg-surface;
+  }
+  .tc-label {
+    @apply mb-1 block text-[13px] font-medium text-fg;
+  }
+  .tc-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--tc-border-strong) transparent;
+  }
+  .sr-only-focusable:not(:focus) {
+    @apply sr-only;
+  }
+}
+
+/* MapLibre theming */
+.maplibregl-ctrl-attrib {
+  font-size: 11px;
+  background: color-mix(in srgb, var(--tc-surface) 85%, transparent) !important;
+  color: var(--tc-text-muted);
+}
+.maplibregl-ctrl-attrib a {
+  color: var(--tc-text-muted) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

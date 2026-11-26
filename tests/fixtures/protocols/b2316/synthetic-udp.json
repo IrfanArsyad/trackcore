@@ -1,0 +1,23 @@
+{
+  "protocol": "b2316",
+  "transport": "udp",
+  "provenance": {
+    "kind": "derived",
+    "source": "src/test/java/org/traccar/protocol/B2316ProtocolDecoderTest.java",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0",
+    "notes": "field values of the upstream vector decoded per B2316ProtocolDecoder (alarm/battery/temperature/cell/wifi mapping) over UDP"
+  },
+  "session": {},
+  "steps": [
+    {"name": "records", "text": "{\"imei\":\"866349041783600\",\"data\":[{\"tm\":1631162952,\"wn\":2,\"gp\":\"151.21,-33.87\"},{\"tm\":1631158805,\"te\":\"312,363\",\"st\":0,\"ba\":3,\"sn\":80},{\"tm\":1631158829,\"ci\":\"505,1,8218,133179149,-108\"},{\"tm\":1631162956,\"wi\":\"101331c17f4f,-74;f46bef7953bb,-81;\",\"hr\":58}]}",
+     "expect": {"identify": "866349041783600", "positions": [
+       {"fixTime": "2021-09-09T04:49:12Z", "valid": true, "latitude": -33.87, "longitude": 151.21, "attributes": {"alarm": "sos"}},
+       {"checks": "attributes", "outdated": true, "deviceTime": "2021-09-09T03:40:05Z", "attributes": {"temp1": 31.2, "temp2": 36.3, "steps": 0, "batteryLevel": 80, "rssi": 80}},
+       {"checks": "none", "outdated": true, "network": {"cells": [{"mcc": 505, "mnc": 1, "lac": 8218, "cid": 133179149, "signal": -108}]}},
+       {"checks": "attributes", "attributes": {"heartRate": 58}, "network": {"wifi": [{"mac": "10:13:31:c1:7f:4f", "signal": -74}, {"mac": "f4:6b:ef:79:53:bb", "signal": -81}]}}]}},
+    {"name": "empty", "text": "{\"imei\":\"866349041783600\",\"data\":[]}", "expect": {}},
+    {"name": "bad-temperature", "text": "{\"imei\":\"866349041783600\",\"data\":[{\"tm\":1,\"te\":\"x\"}]}", "expect": {"error": "invalid"}}
+  ]
+}

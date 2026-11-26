@@ -1,0 +1,54 @@
+{
+  "protocol": "naviset",
+  "transport": "tcp",
+  "description": "truncated and short frames on an identified session (no reply, no panic)",
+  "provenance": {
+    "kind": "synthetic",
+    "notes": "TrackCore malformed-input cases",
+    "source": "src/main/java/org/traccar/protocol/NavisetProtocolDecoder.java"
+  },
+  "session": {
+    "uniqueId": "868204005958466"
+  },
+  "steps": [
+    {
+      "name": "one-byte",
+      "input": "13",
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "truncated-header",
+      "input": "1300e40738363832",
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "truncated-record",
+      "input": "6b511a203f95162b7822515d78a92503042df6030000ff040000c4003f1922471000001af3000030e4503490e8ff0000000000000000000000000000",
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "incomplete-frame",
+      "mode": "frame",
+      "input": "6b511a203f95162b7822515d78a92503042df6030000ff040000c4003f1922471000001af3000030e4503490e8ff00000000000000000000000000000000ff27000000000000808080808080808000000000ffdd00000000000000000000000000000000",
+      "expect": {
+        "frames": [],
+        "remainder": "6b511a203f95162b7822515d78a92503042df6030000ff040000c4003f1922471000001af3000030e4503490e8ff00000000000000000000000000000000ff27000000000000808080808080808000000000ffdd00000000000000000000000000000000"
+      }
+    },
+    {
+      "name": "max-declared-length",
+      "mode": "frame",
+      "input": "ff0f",
+      "expect": {
+        "frames": [],
+        "remainder": "ff0f"
+      }
+    }
+  ]
+}

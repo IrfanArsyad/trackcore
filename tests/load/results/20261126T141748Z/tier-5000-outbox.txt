@@ -1,0 +1,15 @@
+admin.stats|leased|36
+admin.stats|pending|31955
+drivers.associations|pending|18825
+events.device-status|leased|61
+events.device-status|pending|4410
+events.live|pending|1103
+events.positions|leased|39
+events.positions|pending|29809
+forwarding.events|pending|2608
+forwarding.positions|leased|46
+forwarding.positions|pending|35313
+geofences.positions|pending|24846
+maintenance.thresholds|pending|24047
+notifications.events|pending|1201
+trips.positions|pending|26511

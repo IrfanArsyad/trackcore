@@ -1,0 +1,15 @@
+{
+  "protocol": "gps103",
+  "transport": "tcp",
+  "provenance": {"kind": "synthetic", "notes": "malformed and truncated sentences: no match yields no position; values upstream fails to parse (exceptions) are decode errors; oversize data without delimiter is rejected"},
+  "session": {},
+  "steps": [
+    {"name": "empty-frame", "text": ";", "expect": {"error": "invalid"}},
+    {"name": "short", "text": "imei:1234567890123456789,xx;", "expect": {"identify": "1234567890123456789", "responseTexts": ["LOAD"]}},
+    {"name": "truncated", "text": "imei:359710045559474,tracker,151030080103,,F,000101.000,A,5443.3834,N;", "expect": {}},
+    {"name": "bad-temperature", "text": "imei:353451044508750,T:+2x.0,0809231929,,F,055403.000,A,2233.1870,N,11354.3067,E,0.00,,;", "expect": {"error": "invalid"}},
+    {"name": "int-overflow", "text": "imei:359710049090138,OBD,160629022949,99999999999,0.00,15.88,5632,122,40.39%,95,0.00%,2101,13.80,,,,;", "expect": {"error": "invalid"}},
+    {"name": "photo-bad-hex", "text": "imei:864180034124375,vr,zzzzzzzzzzzz;", "expect": {"error": "invalid"}},
+    {"name": "oversize", "mode": "stream", "text": "imei:", "expect": {"remainder": "696d65693a"}}
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "protocol": "jt600",
+  "transport": "tcp",
+  "provenance": {"kind": "synthetic", "notes": "fragmented binary frames, escaped '(' frames decoded after unescaping, unknown leading byte (upstream ParseException) and truncated binary data"},
+  "session": {},
+  "steps": [
+    {"name": "binary-fragmented", "mode": "stream",
+     "chunks": ["2475604055531611002311111600311326144436", "028210791d016c0000001f070000000020c03c4f6d07d80ccf"],
+     "expect": {"positions": [{}], "remainder": ""}},
+    {"name": "escaped-u01", "mode": "stream",
+     "text": "(3301210003=\u0011U01,040812,185302,T,22.564025,N,113.242329,E,5.21,152,9,32%,00000000000011,10133,5173,22,100,1)",
+     "expect": {"responseTexts": ["(S39)"], "positions": [{"latitude": 22.564025}], "remainder": ""}},
+    {"name": "unknown-start", "mode": "stream", "text": "ABCDEFGHIJKL", "expect": {"error": "invalid", "remainder": "4142434445464748494a4b4c"}},
+    {"name": "binary-no-complete-record", "input": "24756040555316110023111116003113261444360282", "expect": {"identify": "7560405553"}},
+    {"name": "binary-truncated-index", "input": "2475604055531611002311111600311326144436028210791d016c00", "expect": {"error": "invalid"}},
+    {"name": "peripherals-short", "text": "(805420197,1,168,WLNET,5,2,)", "expect": {"error": "invalid"}}
+  ]
+}

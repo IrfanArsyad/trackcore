@@ -1,0 +1,104 @@
+{
+  "protocol": "xexun2",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "upstream-test",
+    "source": "src/test/java/org/traccar/protocol/Xexun2ProtocolDecoderTest.java",
+    "method": "testDecode",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0"
+  },
+  "session": {},
+  "frameCheck": true,
+  "steps": [
+    {
+      "line": 13,
+      "input": "faaf00140a5a8618810536243350005ed8e101005b64622880401b001482060864cc2296f840daa22aa884f008c87483c291efddc4f09fc2f49db3c058ef68005a9abe1ae8299d6449bac4e984e0c1d6baa8469d265ff2b60100cc00080000fb2e0013572a3600000002000000000000faaf",
+      "expect": {
+        "positions": [
+          {
+            "checks": "attributes"
+          }
+        ]
+      }
+    },
+    {
+      "line": 17,
+      "input": "faaf00140004863921033475388000afb7d203003800380038f9608a7b801e0060820205788a205df523d97844fdb90443d37844fdb90465cfb4fbf946b0e8cef639095803f8cc00000002350000004000fa608a7ba81e0060820205788a205df523d97844fdb90443d2f639095803f8cfb4fbf946b0e8ce7844fdb90465cd00000002350000004000fb608a7bd01e0060820205788a205df523d97844fdb90443d2f639095803f8cfb4fbf946b0e8ce7844fdb90465cd00000002350000004000faaf",
+      "expect": {
+        "positions": [
+          {
+            "checks": "attributes"
+          },
+          {
+            "checks": "attributes"
+          },
+          {
+            "checks": "attributes"
+          }
+        ]
+      }
+    },
+    {
+      "line": 23,
+      "input": "faaf0014000286147503139003400032f2b001002f4260b0d6a0008019104a3378323130333135317c323130333132303100704020308715758089502023015648643670faaf",
+      "expect": {
+        "positions": [
+          {
+            "checks": "attributes"
+          }
+        ]
+      }
+    },
+    {
+      "line": 27,
+      "input": "faaf0014000486188105421927500035e6d2010032fc60ec264d00002003000000020205444e6dd72699d674427f7712cbc3bcf2afd910bac1c6fbe474cfc7a9b4fbe474cfc7a6faaf",
+      "expect": {
+        "positions": [
+          {
+            "checks": "attributes"
+          }
+        ]
+      }
+    },
+    {
+      "line": 31,
+      "input": "faaf00140cf18626490454584530002bf2dd0200130013d360efd7f514006402010d46322c4a450ba026d460efd7fa14006402010d46322c4a450ba026faaf",
+      "expect": {
+        "positions": [
+          {},
+          {}
+        ]
+      }
+    },
+    {
+      "line": 36,
+      "input": "faaf0014000c8622050512345670002df3a001002a0062d9047400005e0280001e47001b400d4ba732df505e40b4153aaf78fef00109000000000042b36666faaf",
+      "expect": {
+        "positions": [
+          {
+            "fixTime": "2022-07-21T07:47:00Z",
+            "valid": true,
+            "latitude": 51.68715,
+            "longitude": 0.06103
+          }
+        ]
+      }
+    },
+    {
+      "line": 40,
+      "input": "faaf0014000086220505123456700016f86f0100130065f0b2c200000002010ac63daae045679dd0faaf",
+      "expect": {
+        "positions": [
+          {
+            "fixTime": "2024-03-12T19:53:38Z",
+            "valid": true,
+            "latitude": 37.09772,
+            "longitude": -121.64531
+          }
+        ]
+      }
+    }
+  ]
+}

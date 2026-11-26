@@ -1,0 +1,21 @@
+{
+  "protocol": "hoopo",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "derived",
+    "source": "src/test/java/org/traccar/protocol/HoopoProtocolDecoderTest.java",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0",
+    "notes": "field values of the upstream vector decoded per HoopoProtocolDecoder; JsonFrameDecoder stream with noise; message without eventData"
+  },
+  "session": {},
+  "steps": [
+    {"name": "event", "mode": "stream",
+     "text": "xx{\"deviceId\":\"BCCD2559\",\"eventData\":{\"latitude\":32.04746,\"longitude\":34.75843,\"eventType\":\"InMotion\",\"batteryLevel\":100},\"movement\":{\"Speed\":1},\"eventTime\":\"2022-01-20T05:55:27Z\"}",
+     "expect": {"identify": "BCCD2559", "positions": [{"fixTime": "2022-01-20T05:55:27Z", "valid": true, "latitude": 32.04746, "longitude": 34.75843,
+       "speedKnots": 1, "attributes": {"event": "InMotion", "batteryLevel": 100}}], "remainder": ""}},
+    {"name": "no-event", "text": "{\"deviceId\":\"BCCD2559\"}", "expect": {"identify": "BCCD2559"}},
+    {"name": "bad-time", "text": "{\"deviceId\":\"BCCD2559\",\"eventData\":{},\"eventTime\":\"yesterday\"}", "expect": {"error": "invalid"}}
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "protocol": "gt06",
+  "transport": "tcp",
+  "description": "time request, command result string, GK310 heartbeat",
+  "provenance": {
+    "kind": "synthetic",
+    "notes": "TrackCore-authored GT06 frames built from the Gt06ProtocolDecoder (Traccar v6.17.0) layouts; CRC16-X25 per upstream Checksum; no device payloads"
+  },
+  "session": {
+    "uniqueId": "352887071911998"
+  },
+  "frameCheck": true,
+  "steps": [
+    {
+      "name": "time_request",
+      "input": "7878058a000861570d0a",
+      "expect": {
+        "responses": [
+          "78780b8a1a06010c0000000008a20d0a"
+        ]
+      }
+    },
+    {
+      "name": "command_result",
+      "input": "787817150f0000000152656c61792c31204f4b2100020009c8670d0a",
+      "expect": {
+        "responses": [
+          "787805150009b3600d0a"
+        ],
+        "commandResults": [
+          {
+            "result": "Relay,1 OK!"
+          }
+        ],
+        "positions": [
+          {
+            "checks": "none",
+            "outdated": true,
+            "attributes": {
+              "result": "Relay,1 OK!"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "heartbeat_0x23",
+      "input": "78780b2307019c030002000a2d150d0a",
+      "expect": {
+        "responses": [
+          "78780523000ad18c0d0a"
+        ],
+        "positions": [
+          {
+            "checks": "none",
+            "outdated": true,
+            "attributes": {
+              "armed": true,
+              "ignition": true,
+              "charge": true,
+              "battery": 4.12,
+              "rssi": 3
+            },
+            "attributeTypes": {
+              "battery": "double",
+              "rssi": "integer"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "protocol": "meitrack",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "upstream-test",
+    "source": "src/test/java/org/traccar/protocol/MeitrackProtocolEncoderTest.java",
+    "method": "testEncode",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0",
+    "notes": "encoder test: session uniqueId from upstream BaseTest mock"
+  },
+  "session": {
+    "uniqueId": "123456789012345"
+  },
+  "steps": [
+    {
+      "line": 18,
+      "mode": "encode",
+      "command": {
+        "type": "positionSingle"
+      },
+      "expect": {
+        "outputText": "@@A25,123456789012345,A10*58\r\n"
+      }
+    },
+    {
+      "line": 24,
+      "mode": "encode",
+      "command": {
+        "type": "requestPhoto"
+      },
+      "expect": {
+        "outputText": "@@A46,123456789012345,D03,1,camera_picture.jpg*1C\r\n"
+      }
+    },
+    {
+      "line": 32,
+      "mode": "encode",
+      "command": {
+        "type": "sendSms",
+        "attributes": {
+          "message": "Meitrack",
+          "phone": "15360853789"
+        }
+      },
+      "expect": {
+        "outputText": "@@A48,123456789012345,C02,0,15360853789,Meitrack*8B\r\n"
+      }
+    }
+  ]
+}

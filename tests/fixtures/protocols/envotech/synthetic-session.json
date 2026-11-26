@@ -1,0 +1,21 @@
+{
+  "protocol": "envotech",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "derived",
+    "source": "src/test/java/org/traccar/protocol/EnvotechProtocolDecoderTest.java",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0",
+    "notes": "values of upstream vectors decoded per EnvotechProtocolDecoder (lock event alarm, separate device and fix times); '#' framed stream"
+  },
+  "session": {},
+  "steps": [
+    {"name": "lock-event", "mode": "stream",
+     "text": "$80SLM,60,000F,F016109,290322100445,AF2463902,000406,0000,000,00018780,54000000'29032209493500406302S03966062E000348*E637#$80",
+     "expect": {"identify": "F016109", "positions": [{"deviceTime": "2022-03-29T10:04:45Z", "fixTime": "2022-03-29T09:49:35Z", "valid": false,
+       "latitude": -4.06302, "longitude": 39.66062, "attributes": {"alarm": "lock", "event": 96, "rssi": 24, "power": 0.0, "battery": 4.06,
+       "input": 0, "out": 0, "fuel": 0, "weight": null, "status": 100224}, "attributeTypes": {"status": "long", "event": "integer"}}],
+       "remainder": "243830"}}
+  ]
+}

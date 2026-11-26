@@ -1,0 +1,89 @@
+{
+  "protocol": "progress",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "synthetic",
+    "notes": "TrackCore-authored malformed/unidentified/fragmented/oversize cases for the LengthFieldBasedFrameDecoder(LE, 1024, 2, 2, 4) pipeline."
+  },
+  "session": {},
+  "steps": [
+    {
+      "name": "point_unidentified",
+      "input": "0a0026000500000000f15365d2277d226587a90bd20400005a2339300714a0860100000000000000000044332211",
+      "expect": {
+        "error": "notidentified"
+      }
+    },
+    {
+      "name": "truncated_ident",
+      "input": "020037000100000003003131310f003335343836",
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "fragmented_stream",
+      "mode": "stream",
+      "chunks": [
+        "020037",
+        "000100000003003131310f003335343836383035313339303036320f0032353030313633383238353135",
+        "3535010000000100000000000000e6bb97b60a0026000500",
+        "000000f15365d2277d226587a90bd20400005a2339300714a0860100000000000000000044332211"
+      ],
+      "expect": {
+        "identify": "250016382851555",
+        "positions": [
+          {}
+        ],
+        "remainder": ""
+      }
+    },
+    {
+      "name": "truncated_point",
+      "input": "0a0026000500000000f15365d2277d226587a90bd20400005a2339300714",
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "truncated_alarm_crc_keeps_ack",
+      "input": "c80026000900000078f15365d2277d226587a90b00000000000000000305b48601000000000000000000",
+      "expect": {
+        "responses": [
+          "c900000000000000"
+        ]
+      }
+    },
+    {
+      "name": "truncated_alarm_body",
+      "input": "c80026000900000078f15365d2277d226587a90b000000000000",
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "oversize",
+      "mode": "frame",
+      "input": "0a00f903",
+      "expect": {
+        "error": "toolarge"
+      }
+    },
+    {
+      "name": "max_frame_waits",
+      "mode": "frame",
+      "input": "0a00f803",
+      "expect": {
+        "frames": [],
+        "remainder": "0a00f803"
+      }
+    },
+    {
+      "name": "three_bytes",
+      "input": "0a00f8",
+      "expect": {
+        "error": "invalid"
+      }
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "protocol": "topflytech",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "synthetic",
+    "notes": "TrackCore-authored Topflytech cases built from upstream TopflytechProtocolDecoder PATTERN and CharacterDelimiterFrameDecoder(1024, ')') (tool: /home/fanz/.cache/tc/tf_syn.py)"
+  },
+  "session": {},
+  "frameCheck": true,
+  "steps": [
+    {
+      "name": "no_match",
+      "text": "(hello)",
+      "expect": {}
+    },
+    {
+      "name": "missing_course",
+      "text": "(880316890094910130531152205A0706.1395S11024.0965E000.0)",
+      "expect": {}
+    },
+    {
+      "name": "trailing_garbage_not_matched",
+      "text": "(880316890094910130531152205A0706.1395S11024.0965E000.0251.25X)",
+      "expect": {}
+    },
+    {
+      "name": "latitude_out_of_range",
+      "text": "(880316890094910130531152205A9906.1395S11024.0965E000.0251.25)",
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "longitude_out_of_range",
+      "text": "(880316890094910130531152205A0706.1395S18124.0965E000.0251.25)",
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "binary_noise",
+      "input": "00ff7f80fe29",
+      "expect": {}
+    },
+    {
+      "name": "lenient_date",
+      "text": "(880316890094910131340256161A0706.1395S11024.0965E000.0251.25)",
+      "expect": {
+        "positions": [
+          {
+            "checks": "none",
+            "fixTime": "2014-02-10T02:02:01Z"
+          }
+        ]
+      }
+    }
+  ]
+}

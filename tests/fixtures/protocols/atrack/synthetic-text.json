@@ -1,0 +1,125 @@
+{
+  "protocol": "atrack",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "synthetic",
+    "notes": "TrackCore-authored ASCII reports: ACK uses header id/index (index truncated to 16 bits like ByteBuf.writeShort), field values, custom data with an embedded %CI form, $OK before identification, malformed header."
+  },
+  "session": {},
+  "frameCheck": false,
+  "steps": [
+    {
+      "name": "ok_unidentified",
+      "text": "$OK\r\n",
+      "expect": {
+        "error": "notidentified"
+      }
+    },
+    {
+      "name": "report",
+      "text": "@P,75B3,120,79779,358901048091554,20180412142514,20180412142514,20180413000655,16423389,48178700,108,2,6.5,9,0,0,0,0,0,2000,2000,\u001a\r\n",
+      "expect": {
+        "identify": "358901048091554",
+        "responses": [
+          "fe02000000000000007837a3"
+        ],
+        "positions": [
+          {
+            "fixTime": "2018-04-12T14:25:14Z",
+            "latitude": 48.1787,
+            "longitude": 16.423389,
+            "course": 108,
+            "valid": true,
+            "attributes": {
+              "event": 2,
+              "odometer": 650.0,
+              "hdop": 0.9,
+              "input": 0,
+              "output": 0,
+              "adc1": 0,
+              "temp1": 2000,
+              "temp2": 2000
+            },
+            "attributeTypes": {
+              "event": "integer",
+              "odometer": "double",
+              "temp1": "integer"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "custom_cell",
+      "session": {
+        "options": {
+          "custom": "true"
+        }
+      },
+      "text": "@P,0EBB,687,1917,357298070426498,1534718280,1534718279,1534739774,-88643875,44210148,270,2,57128,6,1,130,0,0,,2000,2000,,%CI%GQ%GS%CN%CE%LC%MV%SA,5,10,310260,7888593,4000,137,16\r\n",
+      "expect": {
+        "positions": [
+          {
+            "attributes": {
+              "rssi": 10,
+              "power": 13.7,
+              "sat": 16
+            },
+            "network": {
+              "cells": [
+                {
+                  "mcc": 310,
+                  "mnc": 260,
+                  "lac": 4000,
+                  "cid": 7888593,
+                  "signal": 5
+                }
+              ]
+            }
+          }
+        ],
+        "responses": [
+          "fe0200000000000002af077d"
+        ]
+      }
+    },
+    {
+      "name": "custom_bad_number_keeps_ack",
+      "text": "@P,0EBB,687,1917,357298070426498,1534718280,1534718279,1534739774,-88643875,44210148,270,2,57128,6,1,130,0,0,,2000,2000,,%CI%GQ%SA,5,xx\r\n",
+      "expect": {
+        "responses": [
+          "fe0200000000000002af077d"
+        ]
+      }
+    },
+    {
+      "name": "short_header",
+      "session": {
+        "options": {
+          "custom": "false"
+        }
+      },
+      "text": "@P,1,2\r\n",
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "bad_id",
+      "text": "@P,1,x,3,4,5,6\r\n",
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "line_not_matching",
+      "text": "@P,1,2,3,357298070426498,garbage\r\n",
+      "expect": {
+        "identify": "357298070426498",
+        "responses": [
+          "fe0200000000000000020003"
+        ]
+      }
+    }
+  ]
+}

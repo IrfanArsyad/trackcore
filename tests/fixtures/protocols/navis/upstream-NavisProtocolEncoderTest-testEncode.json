@@ -1,0 +1,31 @@
+{
+  "protocol": "navis",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "upstream-test",
+    "source": "src/test/java/org/traccar/protocol/NavisProtocolEncoderTest.java",
+    "method": "testEncode",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0",
+    "notes": "encoder test: session uniqueId from upstream BaseTest mock"
+  },
+  "session": {
+    "uniqueId": "123456789012345"
+  },
+  "steps": [
+    {
+      "line": 19,
+      "mode": "encode",
+      "command": {
+        "type": "custom",
+        "attributes": {
+          "data": "*!SETOUT 1Y"
+        }
+      },
+      "expect": {
+        "output": "404e544300000000010000000b004f5c2a215345544f5554203159"
+      }
+    }
+  ]
+}

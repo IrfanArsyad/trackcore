@@ -1,0 +1,116 @@
+{
+  "protocol": "gt02",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "upstream-test",
+    "source": "src/test/java/org/traccar/protocol/Gt02ProtocolDecoderTest.java",
+    "method": "testDecode",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0"
+  },
+  "session": {},
+  "frameCheck": true,
+  "steps": [
+    {
+      "line": 13,
+      "input": "6868150000035889905895258400831c07415045584f4b210d0a",
+      "expect": {
+        "positions": [
+          {
+            "checks": "attributes"
+          }
+        ]
+      }
+    },
+    {
+      "line": 17,
+      "input": "68682d0000035889905895258400951c1f415045584572726f723a20506172616d65746572203120284f4e2f4f4646290d0a",
+      "expect": {
+        "positions": [
+          {
+            "checks": "attributes"
+          }
+        ]
+      }
+    },
+    {
+      "line": 21,
+      "input": "68680f0504035889905831401700df1a00000d0a",
+      "expect": {
+        "positions": [
+          {
+            "checks": "attributes"
+          }
+        ]
+      }
+    },
+    {
+      "line": 25,
+      "input": "6868130504035889905831401700001a040423261e290d0a",
+      "expect": {
+        "positions": [
+          {
+            "checks": "attributes"
+          }
+        ]
+      }
+    },
+    {
+      "line": 29,
+      "input": "68681905040358899058314017000e1a010a2623211b2722252329000d0a",
+      "expect": {
+        "positions": [
+          {
+            "checks": "attributes"
+          }
+        ]
+      }
+    },
+    {
+      "line": 33,
+      "input": "68681a060303588990500037252de91a010a171a191b171915191e10000d0a",
+      "expect": {
+        "positions": [
+          {
+            "checks": "attributes"
+          }
+        ]
+      }
+    },
+    {
+      "line": 37,
+      "input": "68682500000123456789012345000110010101010101026b3f3e026b3f3e000000000000000000010d0a",
+      "expect": {
+        "positions": [
+          {
+            "fixTime": "2001-01-01T01:01:01Z",
+            "valid": true,
+            "latitude": -22.5461,
+            "longitude": -22.5461
+          }
+        ]
+      }
+    },
+    {
+      "line": 41,
+      "input": "6868110603035889905101276600001a0402292d0d0a",
+      "expect": {
+        "positions": [
+          {
+            "checks": "attributes"
+          }
+        ]
+      }
+    },
+    {
+      "line": 45,
+      "input": "68682500a403588990510127660001100e09060a1d1b00ade1c90b79ea3000011b000000000000050d0a",
+      "expect": {
+        "positions": [
+          {}
+        ]
+      }
+    }
+  ]
+}

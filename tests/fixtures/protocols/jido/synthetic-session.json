@@ -1,0 +1,19 @@
+{
+  "protocol": "jido",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "derived",
+    "source": "src/test/java/org/traccar/protocol/JidoProtocolDecoderTest.java",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0",
+    "notes": "values of the upstream vectors decoded per JidoProtocolDecoder; '#' framed stream"
+  },
+  "session": {},
+  "steps": [
+    {"name": "coalesced", "mode": "stream",
+     "text": "*12345678910101000,03,130517,160435,1820.5845,N,07833.2478,E,1,58#*1234",
+     "expect": {"identify": "12345678910101000", "positions": [{"fixTime": "2017-05-13T16:04:35Z", "valid": true, "latitude": 18.343075, "longitude": 78.55413,
+       "attributes": {"alarm": "lowBattery"}}], "remainder": "2a31323334"}}
+  ]
+}

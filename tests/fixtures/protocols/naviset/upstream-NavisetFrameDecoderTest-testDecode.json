@@ -1,0 +1,25 @@
+{
+  "protocol": "naviset",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "upstream-test",
+    "source": "src/test/java/org/traccar/protocol/NavisetFrameDecoderTest.java",
+    "method": "testDecode",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0"
+  },
+  "session": {},
+  "steps": [
+    {
+      "line": 13,
+      "mode": "frame",
+      "input": "1310e4073836383230343030353935383436362a060716",
+      "expect": {
+        "frames": [
+          "1310e4073836383230343030353935383436362a060716"
+        ]
+      }
+    }
+  ]
+}

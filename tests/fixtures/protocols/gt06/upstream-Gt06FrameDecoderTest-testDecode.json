@@ -1,0 +1,105 @@
+{
+  "protocol": "gt06",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "upstream-test",
+    "source": "src/test/java/org/traccar/protocol/Gt06FrameDecoderTest.java",
+    "method": "testDecode",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0"
+  },
+  "session": {},
+  "steps": [
+    {
+      "line": 13,
+      "mode": "frame",
+      "input": "787803691604130318491475905bd30e25001e10bbf7635d14759006e626560501cc0028660f213228660f1f2828660ea81e286610731428660f20140d0a",
+      "expect": {
+        "frames": [
+          "787803691604130318491475905bd30e25001e10bbf7635d14759006e626560501cc0028660f213228660f1f2828660ea81e286610731428660f20140d0a"
+        ]
+      }
+    },
+    {
+      "line": 16,
+      "mode": "frame",
+      "input": "78780d0103563140414198583c0d0a",
+      "expect": {
+        "frames": [
+          "78780d0103563140414198583c0d0a"
+        ]
+      }
+    },
+    {
+      "line": 19,
+      "mode": "frame",
+      "input": "787800691709261259400700cc0400d376714600d37a3d5000d37a3c5000d393505a00d3765d5a00d376735a00d32e6b640d0a",
+      "expect": {
+        "frames": [
+          "787800691709261259400700cc0400d376714600d37a3d5000d37a3c5000d393505a00d3765d5a00d376735a00d32e6b640d0a"
+        ]
+      }
+    },
+    {
+      "line": 22,
+      "mode": "frame",
+      "input": "7878121011091c0b1e2e98058507f80097a6ac03344a0d0a",
+      "expect": {
+        "frames": [
+          "7878121011091c0b1e2e98058507f80097a6ac03344a0d0a"
+        ]
+      }
+    },
+    {
+      "line": 25,
+      "mode": "frame",
+      "input": "787808171709281135331491827b75594dc8d719a9708452cad719a9708550cad719a97086521491827b75574cac9e17b308085dc8d71939633947cad71939633a480700cc0400d37a3d5a00d37a3d5a00d37a3d5a00d37a3d5a00d37a3d5a00d37a3d5a00d37a3d5a0d0a",
+      "expect": {
+        "frames": [
+          "787808171709281135331491827b75594dc8d719a9708452cad719a9708550cad719a97086521491827b75574cac9e17b308085dc8d71939633947cad71939633a480700cc0400d37a3d5a00d37a3d5a00d37a3d5a00d37a3d5a00d37a3d5a00d37a3d5a00d37a3d5a0d0a"
+        ]
+      }
+    },
+    {
+      "line": 28,
+      "mode": "frame",
+      "input": "787808134606020002044dc5050d0a",
+      "expect": {
+        "frames": [
+          "787808134606020002044dc5050d0a"
+        ]
+      }
+    },
+    {
+      "line": 31,
+      "mode": "frame",
+      "input": "78781f1210020e14061dcc0476fcd0003e3faf3e14b20000000000000000044ef6740d0a",
+      "expect": {
+        "frames": [
+          "78781f1210020e14061dcc0476fcd0003e3faf3e14b20000000000000000044ef6740d0a"
+        ]
+      }
+    },
+    {
+      "line": 34,
+      "mode": "frame",
+      "input": "78780d010352887071911998000479d00d0a",
+      "expect": {
+        "frames": [
+          "78780d010352887071911998000479d00d0a"
+        ]
+      }
+    },
+    {
+      "line": 37,
+      "mode": "frame",
+      "input": "78782516000000000000c000000000000000000020000900fa0210ef00fb620006640301000468030d0a",
+      "expect": {
+        "frames": [
+          "78782516000000000000c000000000000000000020000900fa0210ef00fb620006640301000468030d0a"
+        ]
+      }
+    }
+  ]
+}

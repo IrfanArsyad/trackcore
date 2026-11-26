@@ -1,0 +1,31 @@
+{
+  "protocol": "teltonika",
+  "transport": "udp",
+  "provenance": {
+    "kind": "upstream-test",
+    "source": "src/test/java/org/traccar/protocol/TeltonikaProtocolDecoderTest.java",
+    "method": "testDecodeConnectionless",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0"
+  },
+  "session": {},
+  "steps": [
+    {
+      "line": 260,
+      "input": "ff",
+      "expect": {}
+    },
+    {
+      "line": 262,
+      "input": "0049cafe0122000f33353734353430373237313339373508010000015d3766f6a800003eef961ec6215e0063006d09003100070401000200f001c8000242381c18003201c7000000e10001",
+      "expect": {
+        "positions": [
+          {
+            "checks": "attributes"
+          }
+        ]
+      }
+    }
+  ]
+}

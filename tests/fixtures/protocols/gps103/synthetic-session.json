@@ -1,0 +1,36 @@
+{
+  "protocol": "gps103",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "derived",
+    "source": "src/main/java/org/traccar/protocol/Gps103ProtocolDecoder.java",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0",
+    "notes": "responses written by Gps103ProtocolDecoder.decode when a channel exists (upstream tests pass a null channel); logon identifies the device; values derived from upstream vectors and decoder source"
+  },
+  "session": {},
+  "steps": [
+    {"name": "logon", "text": "##,imei:359586015829802,A;", "expect": {"identify": "359586015829802", "responseTexts": ["LOAD"], "ackPolicy": "immediate"}},
+    {"name": "heartbeat", "text": "359586015829802;", "expect": {"responseTexts": ["ON"], "ackPolicy": "immediate"}},
+    {"name": "heartbeat-prefix", "text": "359769031878322imei:359769031878322,tracker,1602160718,2,F,221811.000,A,1655.2193,S,14546.6722,E,0.00,,;",
+     "expect": {"identify": "359769031878322", "responseTexts": ["ON"], "positions": [{"valid": true, "latitude": -16.920321666666666, "longitude": 145.77787}]}},
+    {"name": "sos", "text": "imei:359586015829802,help me,0809231429,13554900601,F,062947.294,A,2234.4026,N,11354.3277,E,0.00,;",
+     "expect": {"responseTexts": ["**,imei:359586015829802,E;"], "ackPolicy": "afterCommit", "positions": [
+       {"fixTime": "2008-09-23T06:29:47Z", "attributes": {"alarm": "sos"}}]}},
+    {"name": "timezone-delta", "text": "imei:359710049092324,tracker,151027025958,,F,235957.000,A,2429.5156,N,04424.5828,E,0.01,27.91,,0,0,,,;",
+     "expect": {"positions": [{"fixTime": "2015-10-26T23:59:57Z", "speedKnots": 0.01, "course": 27.91,
+       "attributes": {"ignition": false, "door": false}, "attributeTypes": {"ignition": "boolean"}}]}},
+    {"name": "obd-attributes", "text": "imei:359710049090138,OBD,160629022949,51442,0.00,15.88,5632,122,40.39%,95,0.00%,2101,13.80,,,,;",
+     "expect": {"positions": [{"checks": "attributes", "outdated": true, "deviceTime": "2016-06-29T02:29:49Z",
+       "attributes": {"odometer": 51442, "fuelConsumption": 15.88, "hours": 20275200000, "obdSpeed": 122, "engineLoad": "40.39%",
+         "coolantTemp": 95, "throttle": "0.00%", "rpm": 2101, "battery": 13.8, "dtcs": null},
+       "attributeTypes": {"odometer": "integer", "hours": "long", "obdSpeed": "integer", "coolantTemp": "integer", "battery": "double"}}]}},
+    {"name": "lbs-cell", "text": "imei:863070016871385,tracker,0000000119,,L,,,0FB6,,CB5D,,,;",
+     "expect": {"positions": [{"checks": "none", "outdated": true, "network": {"cells": [{"mcc": 0, "mnc": 0, "lac": 4022, "cid": 52061}]}}]}},
+    {"name": "alternative", "text": "imei:861359038609986,Equipo 1,---,------,----,214734,241018,26,1,-33.42317,-70.61930,067,229,0674,1.00,08,0,1,---,*",
+     "expect": {"positions": [{"fixTime": "2018-10-24T21:47:34Z", "valid": true, "latitude": -33.42317, "longitude": -70.6193,
+       "speed": 18.611111, "course": 229, "altitude": 674, "tolerance": 0.001,
+       "attributes": {"rssi": 26, "hdop": 1.0, "sat": 8, "ignition": false, "charge": true, "event": null}}]}}
+  ]
+}

@@ -1,0 +1,27 @@
+# Keep the build context small and free of secrets.
+.git
+.github
+.env
+.env.*
+*.env
+config.yaml
+data/
+backups/
+**/*.tcbk
+**/node_modules
+web/dist
+web/playwright-report
+web/test-results
+web/blob-report
+web/coverage
+**/*.tsbuildinfo
+internal/webassets/dist/*
+!internal/webassets/dist/.gitkeep
+!internal/webassets/dist/index.html
+sbom*.json
+dist/
+bin/
+coverage.out
+*.test
+.idea
+.vscode

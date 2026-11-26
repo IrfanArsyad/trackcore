@@ -1,0 +1,21 @@
+{
+  "protocol": "carscop",
+  "transport": "tcp",
+  "provenance": {
+    "kind": "derived",
+    "source": "src/main/java/org/traccar/protocol/CarscopProtocolDecoder.java",
+    "upstream": "traccar v6.17.0",
+    "commit": "45ae7321fe56688ca26f2f5b62e6dbb7a4737562",
+    "license": "Apache-2.0",
+    "notes": "messages without UB05 need a previously identified connection; '^' framing; vectors from CarscopProtocolDecoderTest"
+  },
+  "session": {},
+  "steps": [
+    {"name": "unidentified", "text": "*160618232614UD00232614A5009.1747N01910.3829E0.000160618298.2811000000L000000^", "expect": {}},
+    {"name": "login-coalesced", "mode": "stream", "text": "*040331141830UB05123456789012345061825A2934.0133N10627.2544E000.0040331309.6200000000L000000^*0403",
+     "expect": {"identify": "123456789012345", "positions": [{"fixTime": "2004-03-31T06:18:25Z", "latitude": 29.566888333333335, "longitude": 106.45424,
+       "course": 309.62, "attributes": {"status": "00000000", "odometer": 0}}], "remainder": "2a30343033"}},
+    {"name": "identified", "text": "*160618233129UB00HSO", "expect": {}},
+    {"name": "short-ub05", "text": "*UB05123", "expect": {"error": "invalid"}}
+  ]
+}

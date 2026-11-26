@@ -1,0 +1,8 @@
+events.device-status|leased|67
+events.device-status|pending|500
+events.live|leased|2
+events.live|pending|1
+forwarding.events|leased|13
+forwarding.events|pending|3
+notifications.events|leased|2
+notifications.events|pending|1
