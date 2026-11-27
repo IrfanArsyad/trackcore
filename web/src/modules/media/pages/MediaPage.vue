@@ -27,6 +27,9 @@ const session = useSession()
 const lookups = useLookups()
 const prefs = usePreferences()
 const canWrite = computed(() => session.can('write'))
+// Deleting device media needs device write access (server: CanWriteDevice), so
+// device-read-only accounts may upload but not delete.
+const canDelete = computed(() => session.can('writeDevices'))
 
 const deviceId = ref<string | null>(null)
 const initial = presetRange('last7d', prefs.timeZone)
@@ -119,6 +122,6 @@ const icons = { video: FileVideo, audio: FileAudio, file: FileIcon, image: FileI
       </div>
     </States>
     <UploadMediaDialog v-model:open="uploadOpen" :device-id="deviceId" @uploaded="onUploaded" />
-    <MediaDetailDialog v-model:open="detailOpen" :item="current" :can-delete="canWrite" @delete="remove" />
+    <MediaDetailDialog v-model:open="detailOpen" :item="current" :can-delete="canDelete" @delete="remove" />
   </div>
 </template>

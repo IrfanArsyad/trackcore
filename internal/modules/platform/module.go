@@ -5,8 +5,12 @@ package platform
 
 import (
 	"context"
+	"crypto/subtle"
 	"encoding/json"
+	"net"
 	"net/http"
+	"net/netip"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -14,6 +18,7 @@ import (
 	"github.com/go-chi/chi/v5"
 
 	"trackcore/internal/core/database"
+	"trackcore/internal/core/httpx"
 	"trackcore/internal/core/metrics"
 	"trackcore/internal/core/module"
 	"trackcore/internal/core/outbox"
@@ -30,8 +35,13 @@ type Deps struct {
 	Scheduler *scheduler.Scheduler
 	Metrics   *metrics.Metrics
 	Version   string
-	// MetricsToken optionally protects /metrics with a bearer token.
+	// MetricsToken optionally protects /metrics with a bearer token
+	// (config metrics.token).
 	MetricsToken string
+	// MetricsAllowedCIDRs optionally restricts /metrics to client addresses
+	// (CIDRs or single IPs; config metrics.allowedCidrs). The client address
+	// is httpx.ClientIP (server.trustedProxies aware), else RemoteAddr.
+	MetricsAllowedCIDRs []string
 }
 
 // Module is the platform module.
@@ -126,13 +136,7 @@ func (m *Module) RootRoutes(r chi.Router) {
 	r.Get("/readyz", m.readyz)
 	if m.d.Metrics != nil {
 		h := m.d.Metrics.Handler()
-		r.Get("/metrics", func(w http.ResponseWriter, r *http.Request) {
-			if m.d.MetricsToken != "" && r.Header.Get("Authorization") != "Bearer "+m.d.MetricsToken {
-				w.WriteHeader(http.StatusUnauthorized)
-				return
-			}
-			h.ServeHTTP(w, r)
-		})
+		r.Get("/metrics", m.metricsGuard(h).ServeHTTP)
 	}
 }
 
@@ -170,4 +174,63 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(v)
+}
+
+// metricsGuard applies the optional address allowlist (403) and bearer
+// token (401) to the metrics handler; both unset leaves it open.
+func (m *Module) metricsGuard(next http.Handler) http.Handler {
+	allowed := parsePrefixes(m.d.MetricsAllowedCIDRs)
+	want := []byte("Bearer " + m.d.MetricsToken)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-store")
+		if len(m.d.MetricsAllowedCIDRs) > 0 && !addrAllowed(requestIP(r), allowed) {
+			http.Error(w, "forbidden", http.StatusForbidden)
+			return
+		}
+		if m.d.MetricsToken != "" && subtle.ConstantTimeCompare([]byte(r.Header.Get("Authorization")), want) != 1 {
+			w.Header().Set("WWW-Authenticate", `Bearer realm="metrics"`)
+			http.Error(w, "unauthorized", http.StatusUnauthorized)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+func parsePrefixes(list []string) []netip.Prefix {
+	var out []netip.Prefix
+	for _, s := range list {
+		s = strings.TrimSpace(s)
+		if p, err := netip.ParsePrefix(s); err == nil {
+			out = append(out, p.Masked())
+		} else if a, err := netip.ParseAddr(s); err == nil {
+			a = a.Unmap()
+			out = append(out, netip.PrefixFrom(a, a.BitLen()))
+		}
+	}
+	return out
+}
+
+func requestIP(r *http.Request) string {
+	if ip := httpx.ClientIP(r.Context()); ip != "" {
+		return ip
+	}
+	host, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err != nil {
+		return r.RemoteAddr
+	}
+	return host
+}
+
+func addrAllowed(ip string, allowed []netip.Prefix) bool {
+	a, err := netip.ParseAddr(ip)
+	if err != nil {
+		return false
+	}
+	a = a.Unmap()
+	for _, p := range allowed {
+		if p.Contains(a) {
+			return true
+		}
+	}
+	return false
 }

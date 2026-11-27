@@ -59,7 +59,7 @@ func TestSniffWhitelist(t *testing.T) {
 		}
 	}
 	if !Compatible("image/jpg", "image/jpeg") || !Compatible("", "image/png") || !Compatible("application/octet-stream", "video/mp4") ||
-		!Compatible("jpg", "image/jpeg") || !Compatible("image/png; charset=binary", "image/png") {
+		!Compatible("jpg", "image/jpeg") || !Compatible("jpeg", "image/jpeg") || !Compatible(".JPEG", "image/jpeg") || !Compatible("image/png; charset=binary", "image/png") {
 		t.Fatal("compatible declarations rejected")
 	}
 	if Compatible("image/png", "image/jpeg") || Compatible("text/html", "image/png") || Compatible("png", "image/jpeg") {

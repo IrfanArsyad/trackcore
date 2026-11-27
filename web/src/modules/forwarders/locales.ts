@@ -70,6 +70,15 @@ export default {
     error: 'Error',
     invalidUrl: 'Enter a valid http(s) URL.',
     invalidHost: 'Enter host:port.',
+    clearSecret: 'Remove signing secret',
+    clearSecretHint: 'Requests are sent unsigned after saving. The removal is recorded in the audit log.',
+    deliveryStatuses: { success: 'Delivered', failure: 'Failed, will retry', dead: 'Failed permanently' },
+    deliveryStatusHints: {
+      success: 'The target accepted the delivery.',
+      failure: 'This attempt failed; the item stays queued and is retried with backoff.',
+      dead: 'Attempts exhausted or the target rejected it permanently; the item was discarded.',
+    },
+    deliveryKinds: { position: 'Position', event: 'Event', raw: 'Raw packet' },
   },
   id: {
     target: 'Tujuan',
@@ -142,5 +151,14 @@ export default {
     error: 'Galat',
     invalidUrl: 'Masukkan URL http(s) yang valid.',
     invalidHost: 'Masukkan host:port.',
+    clearSecret: 'Hapus rahasia penandatanganan',
+    clearSecretHint: 'Setelah disimpan, permintaan dikirim tanpa tanda tangan. Penghapusan dicatat di log audit.',
+    deliveryStatuses: { success: 'Terkirim', failure: 'Gagal, akan dicoba ulang', dead: 'Gagal permanen' },
+    deliveryStatusHints: {
+      success: 'Tujuan menerima pengiriman.',
+      failure: 'Percobaan ini gagal; item tetap di antrean dan dicoba ulang dengan jeda bertahap.',
+      dead: 'Percobaan habis atau tujuan menolak secara permanen; item dibuang.',
+    },
+    deliveryKinds: { position: 'Posisi', event: 'Peristiwa', raw: 'Paket mentah' },
   },
 }

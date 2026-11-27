@@ -347,3 +347,99 @@ func TestLicensesInventoryComplete(t *testing.T) {
 		}
 	}
 }
+
+// Every secret/env variable referenced by config/config.example.yaml must
+// reach the trackcore container (compose environment) and be documented in
+// the .env template and the wizard output, so e.g. SMTP passwords or AI
+// provider keys set in .env are not silently dropped.
+func TestComposePassesEveryConfiguredSecret(t *testing.T) {
+	var c composeFile
+	if err := yaml.Unmarshal(readFile(t, "compose.yaml"), &c); err != nil {
+		t.Fatal(err)
+	}
+	app := c.Services["trackcore"]
+	example := string(readFile(t, "config/config.example.yaml"))
+	refs := map[string]bool{}
+	for _, m := range regexp.MustCompile(`(?m)^\s*(?:env|dsnEnv|migrateDsnEnv):\s*([A-Z][A-Z0-9_]+)`).FindAllStringSubmatch(example, -1) {
+		refs[m[1]] = true
+	}
+	if len(refs) < 15 {
+		t.Fatalf("expected the example to reference at least 15 env variables, found %v", keys(refs))
+	}
+	out, err := Generate(WizardInput{PublicURL: "https://x.org"}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	envKeys := func(b []byte) map[string]bool {
+		k := map[string]bool{}
+		for _, l := range strings.Split(string(b), "\n") {
+			l = strings.TrimSpace(l)
+			if l != "" && !strings.HasPrefix(l, "#") {
+				k[strings.SplitN(l, "=", 2)[0]] = true
+			}
+		}
+		return k
+	}
+	wiz, tmpl := envKeys(out.Env), envKeys(readFile(t, "deploy/compose.env.example"))
+	for name := range refs {
+		v, ok := app.Environment[name]
+		s, _ := v.(string)
+		if !ok || !strings.HasPrefix(s, "${"+name) {
+			t.Errorf("compose.yaml trackcore.environment must pass %s from .env (got %q)", name, s)
+		}
+		if !wiz[name] || !tmpl[name] {
+			t.Errorf("%s must be listed in the wizard .env and deploy/compose.env.example (wizard=%v template=%v)", name, wiz[name], tmpl[name])
+		}
+	}
+	// the database superuser and role passwords never reach the app container
+	for _, k := range []string{"POSTGRES_PASSWORD", "TRACKCORE_DB_OWNER_PASSWORD", "TRACKCORE_DB_APP_PASSWORD"} {
+		if _, ok := app.Environment[k]; ok {
+			t.Errorf("%s must not be passed to the trackcore container", k)
+		}
+	}
+}
+
+// The wizard's -http-port is the published host port: the container port,
+// TRACKCORE_SERVER_PORT, the generated server.port and the healthcheck stay
+// on 8082, so a custom port no longer breaks the mapping or the healthcheck.
+func TestComposeWebPortFollowsWizard(t *testing.T) {
+	var c composeFile
+	if err := yaml.Unmarshal(readFile(t, "compose.yaml"), &c); err != nil {
+		t.Fatal(err)
+	}
+	app := c.Services["trackcore"]
+	if app.Environment["TRACKCORE_SERVER_PORT"] != "8082" {
+		t.Fatalf("TRACKCORE_SERVER_PORT must pin the container port: %v", app.Environment["TRACKCORE_SERVER_PORT"])
+	}
+	web := ""
+	for _, p := range app.Ports {
+		if strings.Contains(p, "TRACKCORE_HTTP_PORT") {
+			web = p
+		}
+	}
+	if !strings.HasSuffix(web, ":${TRACKCORE_HTTP_PORT:-8082}:8082/tcp") {
+		t.Fatalf("web port mapping must publish TRACKCORE_HTTP_PORT onto container port 8082: %q", web)
+	}
+	hc, _ := json.Marshal(app.Healthcheck["test"])
+	if !strings.Contains(string(hc), "127.0.0.1:8082/healthz") {
+		t.Fatalf("healthcheck must probe the container port 8082: %s", hc)
+	}
+	out, err := Generate(WizardInput{PublicURL: "https://x.org", HTTPPort: 9090, Protocols: map[string]int{"gt06": 5023}}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(out.Env), "TRACKCORE_HTTP_PORT=9090\n") {
+		t.Fatalf("wizard .env must carry the host port:\n%s", out.Env)
+	}
+	cfg := config.Default()
+	if err := config.Parse(out.Config, &cfg); err != nil {
+		t.Fatal(err)
+	}
+	if cfg.Server.Port != 8082 {
+		t.Fatalf("generated server.port must be the container port 8082, got %d", cfg.Server.Port)
+	}
+	// the container port still conflicts with a protocol on 8082
+	if _, err := Generate(WizardInput{PublicURL: "https://x.org", HTTPPort: 9090, Protocols: map[string]int{"gt06": 8082}}, nil); err == nil {
+		t.Fatal("protocol on the container web port accepted")
+	}
+}

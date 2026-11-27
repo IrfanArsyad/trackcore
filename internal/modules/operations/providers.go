@@ -126,6 +126,20 @@ func Inventory(c config.Config) []Provider {
 			Purpose: "tenant-configured position/event forwarding targets (HTTP, TCP, UDP)", Degradation: "deliveries queue up in the bounded persistent queue, are retried with backoff and drop oldest beyond the per-forwarder bound",
 			Offline: "destinations must be reachable inside the network; egress.allowPrivate/allowHosts control internal targets"},
 	}
+	for _, b := range c.Map.Basemaps {
+		ext := strings.HasPrefix(b.URL, "http://") || strings.HasPrefix(b.URL, "https://")
+		if b.Disabled || (!ext && len(b.Origins) == 0) {
+			continue
+		}
+		ep := browserOrigin(b.URL)
+		if !ext {
+			ep = b.Origins[0]
+		}
+		ps = append(ps, Provider{Name: "basemap:" + b.ID, Side: BrowserSide, Enabled: true, Endpoint: ep,
+			Purpose:     "selectable base map \"" + b.Name + "\" loaded by the browser",
+			Degradation: "that base map is blank; users can switch to another base map; markers, history and reports still work",
+			Offline:     "remove or disable it in map.basemaps, or point it at a local tile/style server"})
+	}
 	sort.Slice(ps, func(i, j int) bool { return ps[i].Name < ps[j].Name })
 	return ps
 }
@@ -158,9 +172,27 @@ func browserOrigin(tmpl string) string {
 // MapOrigins returns the CSP origins for the configured map tile/style URLs.
 func MapOrigins(m config.MapConfig) []string {
 	var out []string
-	for _, t := range []string{m.TileURL, m.StyleURL} {
+	add := func(t string) {
 		if o, err := webassets.OriginOf(t); err == nil {
+			for _, x := range out {
+				if x == o {
+					return
+				}
+			}
 			out = append(out, o)
+		}
+	}
+	add(m.TileURL)
+	add(m.StyleURL)
+	for _, b := range m.Basemaps {
+		if b.Disabled {
+			continue
+		}
+		if strings.HasPrefix(b.URL, "http://") || strings.HasPrefix(b.URL, "https://") {
+			add(b.URL) // same-origin styles (e.g. /map-styles/vivid.json) need no entry
+		}
+		for _, o := range b.Origins {
+			add(o)
 		}
 	}
 	return out

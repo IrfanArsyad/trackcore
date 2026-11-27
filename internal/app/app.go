@@ -170,13 +170,14 @@ func (a *App) assemble(ctx context.Context) error {
 
 	// --- foundation / platform / admin (settings are needed early)
 	found := foundation.New(a.Build, parity.FS)
-	a.Platform = platform.New(platform.Deps{DB: db, Outbox: a.Outbox, Scheduler: a.Scheduler, Metrics: a.Metrics, Version: a.Build.Version})
+	a.Platform = platform.New(platform.Deps{DB: db, Outbox: a.Outbox, Scheduler: a.Scheduler, Metrics: a.Metrics, Version: a.Build.Version,
+		MetricsToken: cfg.Metrics.Token.Get(), MetricsAllowedCIDRs: cfg.Metrics.AllowedCIDRs})
 	a.Admin = admin.New(admin.Deps{DB: db, Registry: a.Registry, Scheduler: a.Scheduler, Outbox: a.Outbox,
 		Devices: devDir, Users: users, Config: cfg, Version: a.Build.Version, StartedAt: a.started, Log: log, Now: now})
 	settings := a.Admin.Settings
 
 	// --- identity ↔ devices
-	a.Identity = identity.New(identity.Deps{DB: db, Config: cfg, Bus: a.Bus, Links: a.Links, Mailer: mail,
+	a.Identity = identity.New(identity.Deps{DB: db, Config: cfg, Bus: a.Bus, Links: a.Links, Mailer: mail, Settings: settings,
 		Version: a.Build.Version, Log: log, Now: now})
 	idSvc := a.Identity.Service
 	a.Devices = devices.New(devices.Deps{DB: db, Access: idSvc, Outbox: a.Outbox, Bus: a.Bus, Settings: settings, Log: log, Now: now})
@@ -198,7 +199,7 @@ func (a *App) assemble(ctx context.Context) error {
 	}
 
 	// --- calendars, positions
-	cal := calendars.New(calendars.Deps{DB: db, Access: idSvc, Log: log, Now: now})
+	cal := calendars.New(calendars.Deps{DB: db, Access: idSvc, Outbox: a.Outbox, Log: log, Now: now})
 	a.Positions = positions.New(positions.Deps{DB: db, Devices: dir, DeviceAccess: devSvc, Outbox: a.Outbox, Bus: a.Bus,
 		CommandResults: sink, Media: mediaP, Tracking: cfg.Tracking, Filter: cfg.Filter, Coordinates: cfg.Coordinates,
 		Calendars: cal.Service, Location: cfg.Location, MotionSpeedThreshold: cfg.Events.MotionSpeedThreshold,
@@ -248,7 +249,7 @@ func (a *App) assemble(ctx context.Context) error {
 	sms.set(notif.SMS())
 
 	// --- media, location, tracking, history, sharing
-	med, err := media.New(media.Deps{DB: db, DeviceAccess: devSvc, Devices: dir, Outbox: a.Outbox, Config: cfg.Media, Log: log, Now: now})
+	med, err := media.New(media.Deps{DB: db, DeviceAccess: devSvc, Devices: dir, Outbox: a.Outbox, Events: emit, Config: cfg.Media, Log: log, Now: now})
 	if err != nil {
 		return fmt.Errorf("media: %w", err)
 	}
@@ -277,7 +278,8 @@ func (a *App) assemble(ctx context.Context) error {
 		DataDir: cfg.Server.DataDir, Log: log, Now: now})
 	fwd := forwarding.New(forwarding.Deps{DB: db, Access: idSvc, Devices: dir, Positions: pos, Egress: pol, Metrics: a.Metrics, Log: log, Now: now})
 	a.Ops = operations.New(operations.Deps{Config: cfg, DB: db, Outbox: a.Outbox, Scheduler: a.Scheduler, Bus: a.Bus,
-		Metrics: a.Metrics, UI: webassets.FS(), Version: a.Build.Version, Log: log, Now: now})
+		Metrics: a.Metrics, UI: webassets.FS(), Version: a.Build.Version, Log: log, Now: now,
+		DynamicOrigins: func() []string { return mapSettingOrigins(settings) }})
 	uiMod := ui.New(nil) // SPA served by operations' root catch-all
 
 	mods := []module.Module{found, a.Platform, uiMod, a.Admin, a.Identity, a.Devices, psdk, a.Gateway, sim, cal, a.Positions,
@@ -507,4 +509,24 @@ func (a *App) Close() {
 // DataPath resolves a path under server.dataDir.
 func (a *App) DataPath(elem ...string) string {
 	return filepath.Join(append([]string{a.Cfg.Server.DataDir}, elem...)...)
+}
+
+// mapSettingOrigins returns the CSP origins of the admin map settings
+// map.tileUrl / map.styleUrl, so a runtime override (e.g. a local tile server)
+// is allowed by the UI Content-Security-Policy (cached one minute by the SPA
+// handler). Errors leave the static config origins in place.
+func mapSettingOrigins(st contracts.Settings) []string {
+	if st == nil {
+		return nil
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	var m config.MapConfig
+	for key, dst := range map[string]*string{"map.tileUrl": &m.TileURL, "map.styleUrl": &m.StyleURL} {
+		var v string
+		if ok, err := st.Get(ctx, key, &v); err == nil && ok {
+			*dst = v
+		}
+	}
+	return operations.MapOrigins(m)
 }

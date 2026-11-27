@@ -6,8 +6,8 @@ withDefaults(
   defineProps<{
     icon: Component
     label: string
-    size?: 'sm' | 'md' | 'lg'
-    variant?: 'ghost' | 'secondary' | 'map'
+    size?: 'xs' | 'sm' | 'md' | 'lg'
+    variant?: 'ghost' | 'secondary' | 'outline' | 'map' | 'danger'
     pressed?: boolean
     disabled?: boolean
     type?: 'button' | 'submit'
@@ -23,15 +23,17 @@ withDefaults(
     :title="label"
     :aria-pressed="pressed"
     :disabled="disabled"
-    class="inline-flex shrink-0 items-center justify-center rounded-md text-fg transition-colors disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+    class="inline-flex shrink-0 items-center justify-center rounded-md transition-[background-color,border-color,color] duration-150 ease-tc disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
     :class="[
-      size === 'sm' ? 'size-7' : size === 'lg' ? 'size-10' : 'size-9',
-      variant === 'secondary' ? 'border border-border bg-surface hover:bg-bg-hover' : '',
-      variant === 'ghost' ? 'hover:bg-bg-hover' : '',
-      variant === 'map' ? 'border border-border bg-surface shadow-sm hover:bg-bg-hover' : '',
-      pressed ? '!bg-primary-soft text-fg' : '',
+      size === 'xs' ? 'size-6' : size === 'sm' ? 'size-7' : size === 'lg' ? 'size-9' : 'size-8',
+      variant === 'secondary' ? 'border border-border-strong bg-surface text-fg hover:bg-surface-muted hover:border-border-hover' : '',
+      variant === 'outline' ? 'border border-border-strong bg-surface text-fg hover:bg-surface-muted hover:border-border-hover' : '',
+      variant === 'ghost' ? 'text-muted hover:bg-bg-hover hover:text-fg active:bg-bg-active' : '',
+      variant === 'danger' ? 'text-danger hover:bg-danger-soft' : '',
+      variant === 'map' ? 'border border-border bg-surface text-fg shadow-sm hover:bg-surface-muted' : '',
+      pressed ? '!border-primary-border !bg-primary-soft !text-primary-text' : '',
     ]"
   >
-    <component :is="icon" class="size-4" aria-hidden="true" />
+    <component :is="icon" :class="size === 'xs' ? 'size-3.5' : 'size-4'" aria-hidden="true" />
   </button>
 </template>

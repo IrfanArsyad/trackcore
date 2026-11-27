@@ -7,12 +7,12 @@ import DataTable from '@/shared/ui/DataTable.vue'
 import SelectField from '@/shared/ui/SelectField.vue'
 import Badge from '@/shared/ui/Badge.vue'
 import type { Column } from '@/shared/ui/types'
-import { channelLabel, eventTypeLabel } from '../labels'
+import { channelLabel, deliveryRecipient, deliveryTypeLabel } from '../labels'
 
 /**
  * Delivery ledger `GET /notifications/deliveries?status=&channel=&notificationId=&eventId=`:
  * `{id, notificationId, eventId, eventType, deviceId, userId, channel, recipient,
- * status: queued|sent|failed|dead, attempts, maxAttempts, nextAttemptAt, lastError,
+ * userName, userEmail (recipient user, resolved by the server), status: queued|sent|failed|dead, attempts, maxAttempts, nextAttemptAt, lastError,
  * responseStatus, subject, createdAt, updatedAt, sentAt}`.
  */
 interface Delivery {
@@ -22,6 +22,9 @@ interface Delivery {
   channel?: string
   eventType?: string
   recipient?: string
+  userId?: string | null
+  userName?: string
+  userEmail?: string
   status?: string
   attempts?: number
   maxAttempts?: number
@@ -47,9 +50,9 @@ const channelOptions = computed(() => CHANNELS.map((c) => ({ value: c, label: ch
 const columns = computed<Column<Delivery>[]>(() => [
   { key: 'createdAt', label: t('notifications.time'), sortable: true, format: (r) => fmt.dateTime(r.sentAt ?? r.createdAt) },
   { key: 'channel', label: t('notifications.channel'), format: (r) => (r.channel ? channelLabel(r.channel) : '–') },
-  { key: 'eventType', label: t('notifications.type'), hideOnMobile: true, format: (r) => (r.eventType ? eventTypeLabel(r.eventType) : '–') },
+  { key: 'eventType', label: t('notifications.type'), hideOnMobile: true, format: (r) => deliveryTypeLabel(r.eventType) },
   { key: 'subject', label: t('notifications.subjectLine'), hideOnMobile: true },
-  { key: 'recipient', label: t('notifications.recipient'), hideOnMobile: true },
+  { key: 'recipient', label: t('notifications.recipient'), hideOnMobile: true, format: (r) => deliveryRecipient(r) },
   { key: 'status', label: t('notifications.status'), sortable: true },
   { key: 'attempts', label: t('notifications.attempts'), align: 'right', hideOnMobile: true, format: (r) => (r.maxAttempts ? `${r.attempts ?? 0}/${r.maxAttempts}` : String(r.attempts ?? 0)) },
   { key: 'lastError', label: t('notifications.error'), hideOnMobile: true, format: (r) => [r.responseStatus ? `${t('notifications.responseStatus')} ${r.responseStatus}` : '', r.lastError ?? ''].filter(Boolean).join(' · ') || '–' },

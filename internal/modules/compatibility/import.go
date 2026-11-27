@@ -28,7 +28,7 @@ import (
 
 // TC-29-006/007/008 — offline Traccar database importer.
 //
-// The importer is an administrator CLI (`trackcore import …`), never a
+// The importer is an administrator CLI (`trackcore import-traccar …`), never a
 // runtime path. It reads a pinned Traccar 6.17.0 database read-only, builds
 // a mapping report (dry run = `plan`), creates every configuration object
 // through the native API in-process (so validation, authorization, audit and
@@ -173,7 +173,7 @@ func NativeFromRoutes(mount func(r chiRouter)) http.Handler { return nativeFromR
 
 // ---------------------------------------------------------------- CLI
 
-// ImportMain is the `trackcore import` entry point:
+// ImportMain is the `trackcore import-traccar` entry point:
 //
 //	import plan     --source-dsn DSN [--dialect postgres|mysql] --tenant T [--report f] [--format md|json]
 //	import run      --source-dsn DSN --tenant T [--credentials preserve|reissue] [--legacy-ids preserve|remap]

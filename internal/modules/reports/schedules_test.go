@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"strings"
 	"testing"
 	"time"
 
@@ -11,6 +12,7 @@ import (
 	"github.com/xuri/excelize/v2"
 
 	"trackcore/internal/core/auth"
+	"trackcore/internal/core/contracts"
 	"trackcore/internal/core/httpx"
 	"trackcore/internal/testutil/pgtest"
 )
@@ -232,5 +234,57 @@ func TestScheduleWithoutMailerOrCalendar(t *testing.T) {
 	got, _ = e.s.GetSchedule(ctx, sc2.ID)
 	if *got.LastError != "calendars module not available" {
 		t.Fatalf("no calendar module: %+v", *got.LastError)
+	}
+}
+
+// TC-21-009: like upstream scheduled reports (devices and groups linked to
+// the report), a schedule targets several devices and groups; every kind can
+// be scheduled (chart with keys) and the attachment format is honoured.
+func TestScheduleMultipleTargetsChartCSV(t *testing.T) {
+	e, db := dbEnv(t, nil)
+	grp := uuid.New()
+	a := e.devs.add(e.ta, "Alpha", nil)
+	b := e.devs.add(e.ta, "Beta", nil)
+	c := e.devs.add(e.ta, "Gamma", &grp)
+	_ = e.devs.add(e.ta, "Delta", nil) // not selected
+	jkt, _ := time.LoadLocation("Asia/Jakarta")
+	from, _ := CompletedPeriod(time.Now(), EveryDaily, jkt)
+	for _, d := range []contracts.DeviceInfo{a, b, c} {
+		e.pos.add(d, from.Add(time.Hour), -6.3, 106.7, 10, nil)
+	}
+	ctx := asP(admin(e.ta))
+	in := ScheduleInput{Name: "Speeds", Kind: KindChart, Format: FormatCSV, Every: EveryDaily, Recipients: []string{"ops@example.com"},
+		Filters: FiltersInput{DeviceIDs: []uuid.UUID{a.ID, b.ID}, GroupIDs: []uuid.UUID{grp}, Keys: []string{"speed"}, Timezone: "Asia/Jakarta"}}
+	sc, err := e.s.CreateSchedule(ctx, in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(sc.Filters.DeviceIDs) != 2 || len(sc.Filters.GroupIDs) != 1 || sc.Format != FormatCSV || sc.Kind != KindChart || len(sc.Filters.Keys) != 1 {
+		t.Fatalf("stored schedule: %+v", sc)
+	}
+	noKeys := in
+	noKeys.Filters.Keys = nil
+	if _, err := e.s.CreateSchedule(ctx, noKeys); !errors.Is(err, httpx.ErrValidation) {
+		t.Fatalf("chart schedule without keys: %v", err)
+	}
+	makeDue(t, db, sc.ID)
+	if n, err := e.s.RunDueSchedules(context.Background()); err != nil || n != 1 {
+		t.Fatalf("run: %d %v", n, err)
+	}
+	if len(e.mail.sent) != 1 || len(e.mail.sent[0].Attachments) != 1 {
+		t.Fatalf("mails: %+v", e.mail.sent)
+	}
+	att := e.mail.sent[0].Attachments[0]
+	body := string(att.Data)
+	if !strings.HasPrefix(att.ContentType, "text/csv") || !strings.HasSuffix(att.Name, ".csv") {
+		t.Fatalf("attachment format: %s %s", att.ContentType, att.Name)
+	}
+	for _, name := range []string{"Alpha", "Beta", "Gamma"} {
+		if !strings.Contains(body, name) {
+			t.Fatalf("attachment misses %s:\n%s", name, body)
+		}
+	}
+	if strings.Contains(body, "Delta") {
+		t.Fatalf("attachment contains an unselected device:\n%s", body)
 	}
 }

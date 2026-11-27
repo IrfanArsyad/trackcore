@@ -46,12 +46,29 @@ func TestConfigExampleLoads(t *testing.T) {
 	if err := config.Parse(readFile(t, "config/config.example.yaml"), &got); err != nil {
 		t.Fatal(err)
 	}
-	// Intentional, documented deviations: sample protocol entries, the
-	// recommended owner DSN variable and env references for every secret.
+	// Intentional, documented deviations: sample protocol entries and the
+	// recommended owner DSN variable.
 	got.Protocols, def.Protocols = nil, nil
 	got.Database.MigrateDSNEnv = def.Database.MigrateDSNEnv
-	clearSecretRefs(reflect.ValueOf(&got).Elem())
-	clearSecretRefs(reflect.ValueOf(&def).Elem())
+	// sample (disabled) assistant providers document how to connect models
+	got.Assistant.Providers, got.Assistant.DefaultProvider = nil, def.Assistant.DefaultProvider
+	// Every built-in secret defaults to the same TRACKCORE_* variable the
+	// example references, so a secret set only in .env works without a
+	// config.yaml block (docs/manual/lampiran-d-konfigurasi.md).
+	defRefs, gotRefs := map[string]config.SecretRef{}, map[string]config.SecretRef{}
+	secretRefs("", reflect.ValueOf(def), defRefs)
+	secretRefs("", reflect.ValueOf(got), gotRefs)
+	if len(defRefs) < 14 {
+		t.Fatalf("expected at least 14 built-in secret references, found %d", len(defRefs))
+	}
+	for p, r := range defRefs {
+		if !strings.HasPrefix(r.Env, "TRACKCORE_") || r.File != "" || r.Value != "" {
+			t.Errorf("default %s must reference a TRACKCORE_* environment variable, got %+v", p, r)
+		}
+		if gotRefs[p] != r {
+			t.Errorf("config.example.yaml %s = %+v, default %+v", p, gotRefs[p], r)
+		}
+	}
 	nilEmptySlices(reflect.ValueOf(&got).Elem()) // `[]` in YAML documents the nil default
 	nilEmptySlices(reflect.ValueOf(&def).Elem())
 	if !reflect.DeepEqual(got, def) {
@@ -59,17 +76,18 @@ func TestConfigExampleLoads(t *testing.T) {
 	}
 }
 
-func clearSecretRefs(v reflect.Value) {
+// secretRefs collects every SecretRef field (outside slices) by field path.
+func secretRefs(path string, v reflect.Value, out map[string]config.SecretRef) {
 	if v.Kind() != reflect.Struct {
 		return
 	}
 	if v.Type() == reflect.TypeOf(config.SecretRef{}) {
-		v.Set(reflect.Zero(v.Type()))
+		out[path] = v.Interface().(config.SecretRef)
 		return
 	}
 	for i := 0; i < v.NumField(); i++ {
-		if v.Field(i).CanSet() {
-			clearSecretRefs(v.Field(i))
+		if v.Type().Field(i).IsExported() {
+			secretRefs(path+"."+v.Type().Field(i).Name, v.Field(i), out)
 		}
 	}
 }

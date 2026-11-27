@@ -203,6 +203,71 @@ func (repo) fingerprintsFrom(ctx context.Context, tx pgx.Tx, tenant, device uuid
 	return out, rows.Err()
 }
 
+// checkpointOf returns the stored checkpoint of a closed segment (nil when
+// the row does not exist or carries none).
+func (repo) checkpointOf(ctx context.Context, tx pgx.Tx, tenant, device, id uuid.UUID) (*State, error) {
+	var raw []byte
+	err := tx.QueryRow(ctx, `SELECT boundary FROM trips WHERE tenant_id=$1 AND device_id=$2 AND id=$3
+		UNION ALL
+		SELECT boundary FROM stops WHERE tenant_id=$1 AND device_id=$2 AND id=$3 LIMIT 1`, tenant, device, id).Scan(&raw)
+	if database.IsNoRows(err) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	var b boundary
+	if err := decodeBoundary(raw, &b); err != nil {
+		return nil, err
+	}
+	return b.Ckpt, nil
+}
+
+// fingerprintsBetween returns id -> fingerprint of closed segments starting
+// at or after from (nil = beginning) and before cut, in (fix time, position
+// id) order.
+func (repo) fingerprintsBetween(ctx context.Context, tx pgx.Tx, tenant, device uuid.UUID, from *time.Time, cut snap) (map[uuid.UUID]string, error) {
+	rows, err := tx.Query(ctx, `SELECT id, fingerprint FROM trips WHERE tenant_id=$1 AND device_id=$2
+		  AND ($3::timestamptz IS NULL OR start_time >= $3) AND (start_time, start_position_id) < ($4, $5)
+		UNION ALL
+		SELECT id, fingerprint FROM stops WHERE tenant_id=$1 AND device_id=$2
+		  AND ($3::timestamptz IS NULL OR start_time >= $3) AND (start_time, position_id) < ($4, $5)`,
+		tenant, device, from, cut.Fix, cut.ID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := map[uuid.UUID]string{}
+	for rows.Next() {
+		var id uuid.UUID
+		var fp string
+		if err := rows.Scan(&id, &fp); err != nil {
+			return nil, err
+		}
+		out[id] = fp
+	}
+	return out, rows.Err()
+}
+
+// deleteBetween deletes the closed segments fingerprintsBetween returns.
+func (repo) deleteBetween(ctx context.Context, tx pgx.Tx, tenant, device uuid.UUID, from *time.Time, cut snap) error {
+	for _, t := range [][2]string{{"trips", "start_position_id"}, {"stops", "position_id"}} { // whitelisted identifiers
+		if _, err := tx.Exec(ctx, `DELETE FROM `+t[0]+` WHERE tenant_id=$1 AND device_id=$2
+			AND ($3::timestamptz IS NULL OR start_time >= $3) AND (start_time, `+t[1]+`) < ($4, $5)`,
+			tenant, device, from, cut.Fix, cut.ID); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// setVersion bumps the output version without touching the streaming state.
+func (repo) setVersion(ctx context.Context, tx pgx.Tx, tenant, device uuid.UUID, version int) error {
+	_, err := tx.Exec(ctx, `UPDATE trip_state SET version=$3, updated_at=now() WHERE tenant_id=$1 AND device_id=$2`,
+		tenant, device, version)
+	return err
+}
+
 func (repo) deleteFrom(ctx context.Context, tx pgx.Tx, tenant, device uuid.UUID, from *time.Time) error {
 	for _, tbl := range []string{"trips", "stops"} { // whitelisted identifiers
 		if _, err := tx.Exec(ctx, `DELETE FROM `+tbl+` WHERE tenant_id=$1 AND device_id=$2 AND ($3::timestamptz IS NULL OR start_time >= $3)`,

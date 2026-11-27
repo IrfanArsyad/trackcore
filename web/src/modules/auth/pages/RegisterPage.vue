@@ -24,7 +24,7 @@ async function submit() {
   const e: Record<string, string> = {}
   if (!form.name.trim()) e.name = t('validation.required')
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = t('validation.email')
-  if (form.password.length < 8) e.password = t('validation.minLength', { min: 8 })
+  if (form.password.length < session.minPasswordLength) e.password = t('validation.minLength', { min: session.minPasswordLength })
   if (form.password !== form.confirm) e.confirm = t('validation.passwordsMismatch')
   errors.value = e
   if (Object.keys(e).length) return
@@ -54,7 +54,7 @@ async function submit() {
       <ErrorAlert :error="error" />
       <TextField v-model="form.name" :label="t('auth.name')" autocomplete="name" required :error="errors.name" />
       <TextField v-model="form.email" :label="t('auth.email')" type="email" autocomplete="email" required :error="errors.email" />
-      <TextField v-model="form.password" :label="t('auth.password')" type="password" autocomplete="new-password" required :hint="t('auth.passwordHint')" :error="errors.password" />
+      <TextField v-model="form.password" :label="t('auth.password')" type="password" autocomplete="new-password" required :hint="t('auth.passwordHint', { min: session.minPasswordLength })" :error="errors.password" />
       <TextField v-model="form.confirm" :label="t('auth.confirmPassword')" type="password" autocomplete="new-password" required :error="errors.confirm" />
       <Button type="submit" variant="primary" block :loading="loading">{{ t('auth.registerSubmit') }}</Button>
     </form>

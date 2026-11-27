@@ -5,8 +5,10 @@ import type { CommandUpdate, Device, Event, Position, TrackingSnapshot, WebNotif
 import { TrackingSocket, type DeltaMessage, type SnapshotMessage, type SocketStatus, type TrackingSocketOptions } from '@/shared/ws/trackingSocket'
 import { rafBatcher } from '@/shared/composables/dom'
 import { useLookups } from '@/shared/session/lookups'
-import { alarmOf } from '@/shared/status/status'
-import { trackedConnection, trackedMotion } from './tracked'
+import { alarmOf, STALE_AFTER_MS } from '@/shared/status/status'
+import type { Driver } from '@/shared/api/types'
+import { trackedConnection, trackedMotion, trackedStale, type LiveClock } from './tracked'
+import { driverNameIndex } from './fleet'
 
 /**
  * Live fleet state (TC-07 / TC-28-014).
@@ -49,6 +51,17 @@ export const useTracking = defineStore('tracking', () => {
   const notifications = shallowRef<WebNotification[]>([])
   const serverTime = ref<string | null>(null)
   const unauthorized = ref(false)
+  // staleness clock: positions age between deltas, so motion is re-evaluated
+  // every CLOCK_MS against server-aligned time (snapshot serverTime)
+  const CLOCK_MS = 30_000
+  const staleAfterMs = ref(STALE_AFTER_MS)
+  const skewMs = ref(0)
+  const tick = ref(Date.now())
+  let clockTimer: ReturnType<typeof setInterval> | null = null
+  const clock = computed<LiveClock>(() => ({ now: tick.value + skewMs.value, staleAfterMs: staleAfterMs.value }))
+  const lookups = useLookups()
+  /** Driver card code → driver name (fleet list and detail card show names, not codes). */
+  const driverNames = computed(() => driverNameIndex(lookups.list<Driver>('drivers')))
 
   let socket: TrackingSocket | null = null
   const eventListeners = new Set<EventListener>()
@@ -67,7 +80,15 @@ export const useTracking = defineStore('tracking', () => {
     triggerRef(positions)
   }
 
-  function applySnapshot(devs: Device[], poss: Position[], at?: string) {
+  function applyClock(at?: string, staleAfter?: number) {
+    const server = at ? Date.parse(at) : NaN
+    tick.value = Date.now()
+    // only correct a real skew (client clock off), never sub-second noise
+    skewMs.value = Number.isFinite(server) && Math.abs(server - tick.value) > 5000 ? server - tick.value : 0
+    if (typeof staleAfter === 'number' && staleAfter > 0) staleAfterMs.value = staleAfter * 1000
+  }
+
+  function applySnapshot(devs: Device[], poss: Position[], at?: string, staleAfter?: number) {
     const d = new Map<string, Device>()
     for (const x of devs) d.set(x.id, x)
     const p = new Map<string, Position>()
@@ -78,6 +99,7 @@ export const useTracking = defineStore('tracking', () => {
     pendingDevices.clear()
     pendingRemovals.clear()
     serverTime.value = at ?? null
+    applyClock(at, staleAfter)
     loaded.value = true
     error.value = null
     useLookups().seed('devices', devs)
@@ -143,7 +165,7 @@ export const useTracking = defineStore('tracking', () => {
     loading.value = true
     try {
       const snap = await api.get<TrackingSnapshot>('/tracking/snapshot')
-      applySnapshot(snap.devices ?? [], snap.positions ?? [], snap.serverTime)
+      applySnapshot(snap.devices ?? [], snap.positions ?? [], snap.serverTime, snap.staleAfter)
     } catch (e) {
       error.value = e
     } finally {
@@ -180,7 +202,7 @@ export const useTracking = defineStore('tracking', () => {
     void loadFavorites()
     if (!loaded.value) void loadSnapshot()
     socket = new TrackingSocket({
-      onSnapshot: (m: SnapshotMessage) => applySnapshot(m.devices, m.positions, m.serverTime),
+      onSnapshot: (m: SnapshotMessage) => applySnapshot(m.devices, m.positions, m.serverTime, m.staleAfter),
       onDelta: applyDelta,
       onStatus: (s) => (status.value = s),
       onUnauthorized: () => (unauthorized.value = true),
@@ -188,6 +210,9 @@ export const useTracking = defineStore('tracking', () => {
     })
     socket.start()
     if (typeof window !== 'undefined') window.addEventListener('online', onOnline)
+    if (!clockTimer) clockTimer = setInterval(() => (tick.value = Date.now()), CLOCK_MS)
+    // driver names for the fleet list; accounts without driver access keep the card codes
+    lookups.ensure('drivers').catch(() => undefined)
   }
 
   function onOnline() {
@@ -197,6 +222,8 @@ export const useTracking = defineStore('tracking', () => {
   function stop() {
     socket?.stop()
     socket = null
+    if (clockTimer) clearInterval(clockTimer)
+    clockTimer = null
     if (typeof window !== 'undefined') window.removeEventListener('online', onOnline)
   }
 
@@ -243,16 +270,26 @@ export const useTracking = defineStore('tracking', () => {
     return [...devices.value.values()]
   })
 
+  /**
+   * Legend/summary counts. Motion counts only include current positions:
+   * offline devices are counted as `offline`, other devices with an outdated
+   * fix as `stale` — never as moving/idle/stationary.
+   */
   const counts = computed(() => {
     void version.value
-    const c = { moving: 0, idle: 0, stationary: 0, offline: 0, online: 0, unknown: 0, alarm: 0, noPosition: 0, total: devices.value.size }
+    const now = clock.value
+    const c = { moving: 0, idle: 0, stationary: 0, offline: 0, online: 0, unknown: 0, alarm: 0, stale: 0, noPosition: 0, total: devices.value.size }
     for (const d of devices.value.values()) {
       const pos = positions.value.get(d.id)
-      c[trackedConnection(d)]++
+      const conn = trackedConnection(d)
+      c[conn]++
       if (alarmOf(pos)) c.alarm++
-      const m = trackedMotion(d, pos)
+      const stale = trackedStale(d, pos, now)
+      const m = trackedMotion(d, pos, stale)
       if (m) c[m]++
-      else c.noPosition++
+      else if (stale) {
+        if (conn !== 'offline') c.stale++
+      } else c.noPosition++
     }
     return c
   })
@@ -279,6 +316,9 @@ export const useTracking = defineStore('tracking', () => {
     notifications,
     serverTime,
     unauthorized,
+    clock,
+    staleAfterMs,
+    driverNames,
     deviceList,
     counts,
     device,

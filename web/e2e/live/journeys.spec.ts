@@ -9,16 +9,27 @@ import { LiveApi, loginUi, type LiveDevice } from './live'
 let api: LiveApi
 let ctx: APIRequestContext
 let devices: LiveDevice[] = []
+interface LiveAccount {
+  name: string
+  phone?: string
+  preferences?: Record<string, unknown>
+}
+/** The account's preferences before the run (restored afterwards). */
+let original: LiveAccount
 
 test.beforeAll(async ({ playwright, baseURL }) => {
   ctx = await playwright.request.newContext({ baseURL })
   api = new LiveApi(ctx)
   await api.login()
   devices = (await api.get<{ devices: LiveDevice[] }>('/tracking/snapshot')).devices
+  // journeys assert English labels: pin the UI language for the run
+  original = await api.get<LiveAccount>('/account')
+  await api.put('/account', { name: original.name, phone: original.phone ?? '', preferences: { ...(original.preferences ?? {}), language: 'en' } })
   expect(devices.length, 'the live server needs seeded devices').toBeGreaterThan(0)
 })
 
 test.afterAll(async () => {
+  if (original) await api.put('/account', { name: original.name, phone: original.phone ?? '', preferences: original.preferences ?? {} })
   await ctx?.dispose()
 })
 
@@ -128,13 +139,46 @@ test('summary report for a real device', async ({ page }) => {
   await page.getByTestId('report-run').click()
   const table = page.getByTestId('report-table')
   await expect(table).toContainText(d.name, { timeout: 20_000 })
-  await expect(page.getByTestId('report-csv')).toHaveAttribute('href', /\/api\/v1\/reports\/summary\?.*format=csv/)
+  // the export is fetched first (errors become a toast), then saved
+  const req = page.waitForRequest(/\/api\/v1\/reports\/summary\?.*format=csv/)
+  const dl = page.waitForEvent('download')
+  await page.getByTestId('report-csv').click()
+  await req
+  expect((await dl).suggestedFilename()).toMatch(/\.csv$/)
 })
 
 test('admin protocols page lists the real gateway adapters', async ({ page }) => {
   await loginUi(page, '/admin/protocols')
   await expect(page.getByRole('heading', { level: 1, name: 'Protocols & ports' })).toBeVisible()
   await expect(page.getByTestId('data-table')).toContainText(/gt06/i, { timeout: 15_000 })
+})
+
+test('map styles: vector basemap, back to raster, vehicle icons (preferences restored)', async ({ page }) => {
+  const before = original.preferences ?? {}
+  try {
+    await loginUi(page, '/fleet')
+    await expect(page.getByTestId('ws-status')).toHaveAttribute('data-status', 'live', { timeout: 15_000 })
+    await page.getByTestId('layers-button').click()
+    const pop = page.getByTestId('layers-popover')
+    const picker = pop.getByRole('radiogroup', { name: 'Map style' })
+    await expect(picker.getByRole('radio', { name: 'Vivid navigation' })).toBeVisible()
+    const style = page.waitForResponse((r) => r.url().endsWith('/map-styles/vivid.json'))
+    await picker.getByRole('radio', { name: 'Vivid navigation' }).click()
+    expect((await style).status(), 'the embedded UI must serve /map-styles/vivid.json').toBe(200)
+    const mapEl = page.getByTestId('map')
+    await expect(mapEl).toHaveAttribute('data-basemap', 'vivid')
+    await expect(mapEl).toHaveAttribute('data-app-layers', /vehicles-markers/, { timeout: 15_000 })
+    await picker.getByRole('radio', { name: 'Dark' }).click()
+    await expect(mapEl).toHaveAttribute('data-basemap', 'dark')
+    await expect(mapEl).toHaveAttribute('data-app-layers', /vehicles-markers/, { timeout: 15_000 })
+    await pop.getByTestId('marker-style').getByLabel('Vehicle icon').check()
+    await expect(page.getByTestId('vehicle-row').first().getByTestId('vehicle-icon')).toHaveAttribute('data-marker-style', 'icon')
+    await expect
+      .poll(async () => (await api.get<{ preferences?: Record<string, unknown> }>('/account')).preferences)
+      .toMatchObject({ mapLayer: 'dark', markerStyle: 'icon' })
+  } finally {
+    await api.put('/account', { name: original.name, phone: original.phone ?? '', preferences: { ...before, language: 'en', mapLayer: before.mapLayer ?? 'osm', markerStyle: before.markerStyle ?? 'arrow' } })
+  }
 })
 
 test('logout returns to the login page and protects the app', async ({ page }) => {

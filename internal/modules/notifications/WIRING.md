@@ -28,7 +28,9 @@ user links (`auth.Access` `ObjNotification`, `GrantOwner` on create).
 
 Routes (`/api/v1`): GET/POST `/notifications`, GET/PUT/DELETE `/notifications/{id}`,
 GET `/notifications/types`, GET `/notifications/channels`, POST `/notifications/test`
-`{channel?, webhookUrl?}`, GET `/notifications/deliveries?notificationId=&eventId=&status=&channel=`,
+`{channel?, webhookUrl?}`, GET `/notifications/deliveries?notificationId=&eventId=&status=&channel=`
+(items carry `userName`/`userEmail` of the recipient user, resolved per page from the caller's tenant
+`UserDirectory`; a web delivery's `recipient` is the user id; test sends have `eventType: "test"`),
 GET `/notifications/templates`, GET/PUT/DELETE `/notifications/templates/{type}/{lang}`
 (PUT/DELETE tenant admin; DELETE = reset, extension of the route plan),
 POST/DELETE `/notifications/push/subscribe`. Add these to `contracts/openapi.json`.
@@ -99,7 +101,7 @@ User attributes used (identity-owned): `telegramChatId`, `telegramSendLocation`,
 |---|---|
 | TC-15-001 CRUD, subtype, device/group selection | `TestRuleCRUDValidationPermissions`, `TestEventMatchingRecipientsAndChannels` |
 | TC-15-002 templates & localization | `TestDefaultTemplatesCoverEveryTypeAndLanguage`, `TestAlarmSubtypeNames`, `TestOverridesPrecedenceAndEscaping`, `TestTemplateValidation`, `TestFormatting`, `TestTestNotificationAndTemplatesAPI` |
-| TC-15-003 web & push | `TestEventMatchingRecipientsAndChannels` (web), `TestWebPush`, `TestPushSubscriptionAndDelivery` |
+| TC-15-003 web & push | `TestEventMatchingRecipientsAndChannels` (web), `TestWebPush`, `TestPushSubscriptionAndDelivery`; UI: toast + header list of recent web notifications (`web/src/modules/notifications/inbox.ts`, `NotificationBell.vue`, upstream web EventsDrawer: client-side, per tab/user, max 50, unread count; `inbox.spec.ts`, `e2e/notifications.spec.ts`) |
 | TC-15-004 SMTP | `TestSMTPStartTLSAuthMultipartAttachments`, `TestSMTPImplicitTLSAndFailClosed` |
 | TC-15-005 Telegram | `TestTelegram` |
 | TC-15-006 SMS | `TestHTTPSMS`, `TestEventMatchingRecipientsAndChannels` |

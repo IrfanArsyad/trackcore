@@ -46,7 +46,7 @@ Data: see TemplateData in templates.go.
 {{define "driverChanged.subject"}}{{.Device.Name}}: driver has changed{{end}}
 {{define "driverChanged.digest"}}Driver {{.DriverName}} has changed in {{.Device.Name}} at {{.Time}}{{end}}
 {{define "media.subject"}}{{.Device.Name}}: media received{{end}}
-{{define "media.digest"}}{{.Device.Name}} has sent {{or (attr .Event.Attributes "media") "media"}} at {{.Time}}{{end}}
+{{define "media.digest"}}{{$k := attr .Event.Attributes "media"}}{{.Device.Name}} has sent {{if eq $k "image"}}an image{{else if eq $k "video"}}a video{{else if eq $k "audio"}}an audio recording{{else}}media{{end}} at {{.Time}}{{end}}
 {{define "proximity.subject"}}{{.Device.Name}}: proximity{{end}}
 {{define "proximity.digest"}}{{.Device.Name}} proximity alert at {{.Time}}{{end}}
 {{define "custom.subject"}}{{.Device.Name}}: {{or (attr .Event.Attributes "title") "custom event"}}{{end}}

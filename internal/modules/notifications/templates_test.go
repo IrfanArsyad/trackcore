@@ -155,3 +155,23 @@ func TestFormatting(t *testing.T) {
 		t.Fatal("default language")
 	}
 }
+
+// The media digest names the kind the device sent (media event attribute
+// "media" = image|video|audio, upstream MediaEventHandler) in the language.
+func TestMediaDigestNamesKind(t *testing.T) {
+	r := &renderer{}
+	for _, c := range []struct{ kind, lang, want string }{
+		{"image", "id", "Sample mengirim foto pada 2026-01-02 03:04:05"},
+		{"audio", "id", "Sample mengirim rekaman suara pada 2026-01-02 03:04:05"},
+		{"video", "en", "Sample has sent a video at 2026-01-02 03:04:05"},
+		{"", "en", "Sample has sent media at 2026-01-02 03:04:05"},
+	} {
+		d := sampleData(contracts.EventMedia)
+		d.Language = c.lang
+		d.Event.Attributes = map[string]any{"media": c.kind, "file": "x.jpg"}
+		msg, err := r.Render(uuid.Nil, d)
+		if err != nil || msg.Digest != c.want {
+			t.Fatalf("%s/%s: %q %v", c.kind, c.lang, msg.Digest, err)
+		}
+	}
+}

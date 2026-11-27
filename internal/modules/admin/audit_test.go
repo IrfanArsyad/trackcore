@@ -111,3 +111,49 @@ func TestAuditTenantScopingAndFilters(t *testing.T) {
 		t.Fatalf("anonymous: %v", err)
 	}
 }
+
+// Share-link actors (share.access) are labelled from the share's own
+// share.create entry: creator e-mail and recorded name; no cross-tenant
+// lookups and no enrichment without a matching create entry.
+func TestAuditShareActorEnrichment(t *testing.T) {
+	creator := uuid.New()
+	e := newEnv(t, nil)
+	e.m.Audit.users = fakeUsers{users: map[uuid.UUID]contracts.UserInfo{creator: {ID: creator, TenantID: e.ta, Email: "owner@example.test"}}}
+	ctx := context.Background()
+	share, orphan := uuid.New(), uuid.New()
+	rec := func(en audit.Entry) {
+		if err := e.db.Tx(ctx, database.System(), func(tx pgx.Tx) error { return audit.Record(ctx, tx, en) }); err != nil {
+			t.Fatal(err)
+		}
+	}
+	rec(audit.Entry{TenantID: e.ta, ActorType: "user", ActorID: creator, Action: "share.create", ObjectType: "share",
+		ObjectID: share.String(), Details: map[string]any{"name": "Pengiriman Jakarta"}})
+	rec(audit.Entry{TenantID: e.ta, ActorType: "share", ActorID: share, Action: "share.access", ObjectType: "share", ObjectID: share.String()})
+	rec(audit.Entry{TenantID: e.ta, ActorType: "share", ActorID: orphan, Action: "share.access", ObjectType: "share", ObjectID: orphan.String()})
+	// same share id in another tenant must not borrow tenant A's create entry
+	rec(audit.Entry{TenantID: e.tb, ActorType: "share", ActorID: share, Action: "share.access", ObjectType: "share", ObjectID: share.String()})
+
+	now := time.Now().UTC()
+	q := AuditQuery{From: now.Add(-time.Hour), To: now.Add(time.Hour), Action: "share.access", Limit: 50}
+	items, _, err := e.m.Audit.Query(serverAdmin(e.ta), q)
+	if err != nil || len(items) != 3 {
+		t.Fatalf("query: %d %v", len(items), err)
+	}
+	for _, it := range items {
+		switch {
+		case *it.TenantID == e.ta && *it.ActorID == share:
+			if it.ActorName != "Pengiriman Jakarta" || it.ActorOwnerEmail != "owner@example.test" || it.ActorOwnerID == nil || *it.ActorOwnerID != creator {
+				t.Fatalf("share actor not enriched: %+v", it)
+			}
+		default:
+			if it.ActorName != "" || it.ActorOwnerEmail != "" || it.ActorOwnerID != nil {
+				t.Fatalf("unexpected enrichment: %+v", it)
+			}
+		}
+	}
+	// tenant admins get the same labels within their tenant only
+	items, _, err = e.m.Audit.Query(tenantAdmin(e.tb), q)
+	if err != nil || len(items) != 1 || items[0].ActorOwnerEmail != "" {
+		t.Fatalf("tenant B: %+v %v", items, err)
+	}
+}

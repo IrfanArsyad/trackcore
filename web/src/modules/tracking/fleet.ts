@@ -1,6 +1,6 @@
 import type { ConnectionStatus, Device, Position } from '@/shared/api/types'
 import { alarmOf, type MarkerState, type Motion } from '@/shared/status/status'
-import { trackedAddress, trackedConnection, trackedMarker, trackedMotion } from './tracked'
+import { trackedAddress, trackedConnection, trackedMarker, trackedMotion, trackedStale, type LiveClock } from './tracked'
 
 /** Pure fleet list model: row building, filtering, sorting (TC-07-004). */
 
@@ -14,13 +14,19 @@ export interface FleetRow {
   id: string
   device: Device
   position: Position | undefined
+  /** Current motion; null without a position or while the position is stale. */
   motion: Motion | null
+  /** The latest position is historical (offline / older than the stale limit): speed is last known only. */
+  stale: boolean
   connection: ConnectionStatus
   alarm: string | null
   marker: MarkerState
   /** epoch ms of the most recent communication / fix (0 = never). */
   lastUpdate: number
+  /** Current speed (m/s) for sorting; 0 while stale. */
   speed: number
+  /** Current driver (name resolved from the driver card code), or null. */
+  driver: DriverInfo | null
   /** Lower-cased haystack for search. */
   haystack: string
 }
@@ -31,31 +37,70 @@ function ts(v: string | null | undefined): number {
   return Number.isNaN(n) ? 0 : n
 }
 
-export function driverOf(d: Device, p?: Position): string {
-  const a = p?.attributes ?? {}
-  const v = a.driverName ?? a.driverUniqueId ?? d.attributes?.driverName ?? d.contact
-  return typeof v === 'string' ? v : ''
+/** Driver shown for a vehicle: `name` is the display text, `code` the card/RFID identifier (secondary). */
+export interface DriverInfo {
+  name: string
+  code: string
 }
 
-export function buildRow(d: Device, p: Position | undefined): FleetRow {
+/** Driver card code (`driverUniqueId`, also RFID/iButton aliases) → driver name. */
+export type DriverNames = ReadonlyMap<string, string>
+
+/** Builds the code → name index from the drivers list (primary code and every alias). */
+export function driverNameIndex(drivers: readonly { name?: string; uniqueId?: string; identifiers?: string[] }[]): Map<string, string> {
+  const out = new Map<string, string>()
+  for (const dr of drivers) {
+    if (!dr.name) continue
+    for (const code of [dr.uniqueId, ...(dr.identifiers ?? [])]) if (code && !out.has(code)) out.set(code, dr.name)
+  }
+  return out
+}
+
+const str = (v: unknown): string => (typeof v === 'string' ? v.trim() : typeof v === 'number' ? String(v) : '')
+
+/**
+ * Driver of a vehicle: the position's `driverName` or the driver registered
+ * for its `driverUniqueId` card code; the code itself only when no driver is
+ * registered for it. Falls back to the device's `driverName` attribute or
+ * contact.
+ */
+export function driverInfoOf(d: Device, p?: Position, names?: DriverNames): DriverInfo | null {
+  const a = p?.attributes ?? {}
+  const code = str(a.driverUniqueId)
+  const name = str(a.driverName) || (code ? (names?.get(code) ?? '') : '')
+  if (name || code) return { name: name || code, code: name && code !== name ? code : '' }
+  const fallback = str(d.attributes?.driverName) || str(d.contact)
+  return fallback ? { name: fallback, code: '' } : null
+}
+
+/** Display text of the driver (name, or the card code when unregistered). */
+export function driverOf(d: Device, p?: Position, names?: DriverNames): string {
+  return driverInfoOf(d, p, names)?.name ?? ''
+}
+
+export function buildRow(d: Device, p: Position | undefined, clock?: LiveClock, drivers?: DriverNames): FleetRow {
   const lastUpdate = Math.max(ts(d.lastUpdate), ts(p?.serverTime), ts(p?.fixTime))
+  const stale = trackedStale(d, p, clock)
+  const driver = driverInfoOf(d, p, drivers)
   return {
     id: d.id,
     device: d,
     position: p,
-    motion: trackedMotion(d, p),
+    motion: trackedMotion(d, p, stale),
+    stale,
     connection: trackedConnection(d),
     alarm: alarmOf(p),
-    marker: trackedMarker(d, p),
+    marker: trackedMarker(d, p, stale),
     lastUpdate,
-    speed: p?.speed ?? 0,
-    haystack: [d.name, d.uniqueId, d.model, d.contact, d.phone, trackedAddress(d, p), driverOf(d, p)].filter(Boolean).join(' ').toLowerCase(),
+    speed: stale ? 0 : (p?.speed ?? 0),
+    driver,
+    haystack: [d.name, d.uniqueId, d.model, d.contact, d.phone, trackedAddress(d, p), driver?.name, driver?.code].filter(Boolean).join(' ').toLowerCase(),
   }
 }
 
-export function buildRows(devices: Iterable<Device>, positions: Map<string, Position>): FleetRow[] {
+export function buildRows(devices: Iterable<Device>, positions: Map<string, Position>, clock?: LiveClock, drivers?: DriverNames): FleetRow[] {
   const out: FleetRow[] = []
-  for (const d of devices) out.push(buildRow(d, positions.get(d.id)))
+  for (const d of devices) out.push(buildRow(d, positions.get(d.id), clock, drivers))
   return out
 }
 

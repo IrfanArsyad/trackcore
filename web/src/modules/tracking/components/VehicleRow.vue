@@ -5,8 +5,8 @@ import { MapPin, Star, Truck, UserRound } from '@lucide/vue'
 import { useFormat } from '@/shared/composables/useFormat'
 import MotionBadge from '@/shared/ui/MotionBadge.vue'
 import ConnectionBadge from '@/shared/ui/ConnectionBadge.vue'
-import DirectionIcon from './DirectionIcon.vue'
-import { driverOf, type FleetRow } from '../fleet'
+import VehicleIcon from '@/modules/vehicles/VehicleIcon.vue'
+import type { FleetRow } from '../fleet'
 
 /**
  * One vehicle in the virtualized fleet list (role="option"; no focusable
@@ -23,11 +23,13 @@ const props = defineProps<{
   posinset: number
   setsize: number
 }>()
-const emit = defineEmits<{ select: [id: string]; toggleFavorite: [id: string] }>()
+const emit = defineEmits<{
+  select: [id: string]
+  toggleFavorite: [id: string]
+}>()
 const { t } = useI18n()
 const fmt = useFormat()
 
-const driver = computed(() => driverOf(props.row.device, props.row.position))
 const model = computed(() => props.row.device.model || props.row.device.category || '')
 const updated = computed(() => (props.row.lastUpdate ? fmt.relative(props.row.lastUpdate, props.now) : t('common.never')))
 </script>
@@ -39,32 +41,42 @@ const updated = computed(() => (props.row.lastUpdate ? fmt.relative(props.row.la
     :aria-selected="selected"
     :aria-posinset="posinset"
     :aria-setsize="setsize"
-    class="group relative flex h-[88px] cursor-pointer gap-3 border-b border-border px-3 py-3 select-none"
+    class="group relative flex h-[80px] cursor-pointer gap-3 border-b border-border px-3 py-2.5 select-none"
     :class="[selected ? 'bg-primary-soft' : 'hover:bg-bg-hover', active ? 'outline-2 -outline-offset-2 outline-focus' : '']"
     data-testid="vehicle-row"
     :data-device-id="row.id"
     @click="emit('select', row.id)"
   >
-    <DirectionIcon :state="row.marker" :course="row.position?.course ?? 0" />
+    <VehicleIcon :category="row.device.category" :state="row.marker" :course="row.position?.course ?? row.device.course ?? 0" :size="32" />
     <div class="min-w-0 flex-1">
       <div class="flex items-center gap-2">
         <span class="truncate text-[13px] font-semibold" data-testid="vehicle-name">{{ row.device.name }}</span>
-        <MotionBadge :motion="row.motion" :alarm="row.alarm" />
-        <span v-if="row.position" class="border-l border-border pl-2 text-xs font-medium whitespace-nowrap tabular-nums" data-testid="vehicle-speed">{{
+        <MotionBadge :motion="row.motion" :alarm="row.alarm" :stale="row.stale" />
+        <!-- a stale fix's speed is history, not a live value: shown on the detail card as "last known speed" -->
+        <span v-if="row.position && !row.stale" class="border-l border-border pl-2 text-xs font-medium whitespace-nowrap tabular-nums" data-testid="vehicle-speed">{{
           fmt.speed(row.position.speed)
         }}</span>
         <span class="ml-auto shrink-0 text-[11px] whitespace-nowrap text-muted">{{ updated }}</span>
       </div>
       <div class="mt-1 flex min-w-0 items-center gap-3 text-xs text-muted">
-        <span v-if="model" class="inline-flex min-w-0 items-center gap-1"><Truck class="size-3.5 shrink-0" aria-hidden="true" /><span class="truncate">{{ model }}</span></span>
-        <span v-if="driver" class="inline-flex min-w-0 items-center gap-1"
-          ><UserRound class="size-3.5 shrink-0" aria-hidden="true" /><span class="sr-only">{{ t('tracking.driver') }}: </span><span class="truncate">{{ driver }}</span></span
+        <span v-if="model" class="inline-flex min-w-0 items-center gap-1"
+          ><Truck class="size-3.5 shrink-0" aria-hidden="true" /><span class="truncate">{{ model }}</span></span
+        >
+        <span v-if="row.driver" class="inline-flex min-w-0 items-center gap-1" data-testid="vehicle-driver"
+          ><UserRound class="size-3.5 shrink-0" aria-hidden="true" /><span class="sr-only">{{ t('tracking.driver') }}: </span><span class="truncate">{{ row.driver.name }}</span
+          ><span v-if="row.driver.code" class="shrink-[2] truncate text-subtle"
+            ><span class="sr-only">, {{ t('tracking.driverCode') }}</span> {{ row.driver.code }}</span
+          ></span
         >
         <ConnectionBadge class="ml-auto shrink-0" :status="row.connection" :icon-only="row.connection === 'online'" />
       </div>
       <div class="mt-1 flex min-w-0 items-center gap-1 text-xs text-muted">
         <MapPin class="size-3.5 shrink-0" aria-hidden="true" />
-        <span class="truncate">{{ row.position ? row.position.address || t('tracking.noAddress') : t('tracking.noPositionYet') }}</span>
+        <span v-if="row.position?.address" class="truncate">{{ row.position.address }}</span>
+        <span v-else-if="row.position" class="truncate text-subtle tabular-nums"
+          ><span class="sr-only">{{ t('tracking.coordinates') }}: </span>{{ fmt.coords(row.position.latitude, row.position.longitude) }}</span
+        >
+        <span v-else class="truncate">{{ t('tracking.noPositionYet') }}</span>
       </div>
     </div>
     <span

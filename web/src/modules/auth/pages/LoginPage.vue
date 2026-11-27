@@ -108,7 +108,7 @@ function back() {
       <div v-if="passwordAllowed" class="my-4 flex items-center gap-3 text-xs text-muted">
         <span class="h-px flex-1 bg-border" />{{ t('auth.or') }}<span class="h-px flex-1 bg-border" />
       </div>
-      <a :href="oidcHref" class="inline-flex h-9 w-full items-center justify-center gap-2 rounded-md border border-border text-[13px] font-medium hover:bg-bg-hover" data-testid="oidc-login">
+      <a :href="oidcHref" class="inline-flex h-8 w-full items-center justify-center gap-2 rounded-md border border-border text-[13px] font-medium hover:bg-bg-hover" data-testid="oidc-login">
         <KeyRound class="size-4" aria-hidden="true" />{{ t('auth.signInSso') }}
       </a>
     </template>

@@ -160,14 +160,14 @@ func DefaultSchema(cfg config.Config) []SettingDef {
 		// registration
 		{Key: "registration", Type: TypeBool, Group: "registration", Scope: ScopePublic, Default: cfg.Security.Registration,
 			Description: "Allow self-registration of new users"},
-		{Key: "registration.defaultRole", Type: TypeEnum, Group: "registration", Scope: ScopeAdmin, Default: "viewer", Enum: roles,
+		{Key: "registration.defaultRole", Type: TypeEnum, Group: "registration", Scope: ScopeAdmin, Default: "operator", Enum: roles,
 			Description: "Role assigned to self-registered users"},
-		{Key: "registration.tenantId", Type: TypeString, Group: "registration", Scope: ScopeAdmin, Default: cfg.OIDC.DefaultTenant, MaxLength: 36, Format: "uuid",
+		{Key: "registration.tenantId", Type: TypeString, Group: "registration", Scope: ScopeAdmin, Default: firstNonEmpty(cfg.Security.RegistrationTenant, cfg.OIDC.DefaultTenant), MaxLength: 36, Format: "uuid",
 			Description: "Tenant receiving self-registered users (empty = first tenant)"},
 		// limits
 		{Key: "limits.deviceLimit", Type: TypeInt, Group: "limits", Scope: ScopeAdmin, Default: -1, Min: fp(-1), Max: fp(1_000_000),
 			Description: "Default device quota for new users (-1 = unlimited)"},
-		{Key: "limits.userLimit", Type: TypeInt, Group: "limits", Scope: ScopeAdmin, Default: 0, Min: fp(-1), Max: fp(1_000_000),
+		{Key: "limits.userLimit", Type: TypeInt, Group: "limits", Scope: ScopeAdmin, Default: -1, Min: fp(-1), Max: fp(1_000_000),
 			Description: "Default number of users a new manager may create (-1 = unlimited)"},
 		// device defaults
 		{Key: "device.defaultAttributes", Type: TypeObject, Group: "devices", Scope: ScopeAdmin, Default: map[string]any{}, MaxBytes: 16 << 10,
@@ -185,8 +185,10 @@ func DefaultSchema(cfg config.Config) []SettingDef {
 			Description: "Raster tile URL template ({z}/{x}/{y})"},
 		{Key: "map.attribution", Type: TypeString, Group: "map", Scope: ScopePublic, Default: cfg.Map.Attribution, MaxLength: 500,
 			Description: "Attribution text for the base layer"},
-		{Key: "map.layers", Type: TypeStringList, Group: "map", Scope: ScopePublic, Default: []string{"osm"}, MaxItems: 32, MaxLength: 64,
-			Description: "Base layers offered in the layer switcher, first is default"},
+		{Key: "map.layers", Type: TypeStringList, Group: "map", Scope: ScopePublic, Default: []string{}, MaxItems: 32, MaxLength: 64,
+			Description: "Basemap ids offered in the layer switcher, in this order (ids from map.basemaps, plus \"style\"/\"tiles\" for map.styleUrl/map.tileUrl); the first is the default for users without a preference; empty = every enabled basemap"},
+		{Key: "map.clustering", Type: TypeBool, Group: "map", Scope: ScopePublic, Default: cfg.Map.Clustering,
+			Description: "Group nearby vehicle markers on the live map"},
 		{Key: "map.overlayUrl", Type: TypeString, Group: "map", Scope: ScopePublic, Default: "", MaxLength: 2048, Format: "url",
 			Description: "Optional raster overlay tile URL template"},
 		{Key: "map.poiLayer", Type: TypeString, Group: "map", Scope: ScopePublic, Default: "", MaxLength: 2048, Format: "url",
@@ -750,4 +752,14 @@ func jsonEqual(a, b json.RawMessage) bool {
 	xb, _ := json.Marshal(x)
 	yb, _ := json.Marshal(y)
 	return bytes.Equal(xb, yb)
+}
+
+// firstNonEmpty returns the first non-empty string.
+func firstNonEmpty(v ...string) string {
+	for _, x := range v {
+		if x != "" {
+			return x
+		}
+	}
+	return ""
 }

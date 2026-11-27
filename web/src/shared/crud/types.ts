@@ -36,10 +36,14 @@ export interface FieldDef {
   autocomplete?: string
   /** Spans the full form width. */
   full?: boolean
+  /** `multiselect` only: compact popover checklist with search (long lists such as devices). */
+  compact?: boolean
   visible?: (form: FormModel) => boolean
   disabled?: (form: FormModel, mode: 'create' | 'edit') => boolean
   /** Client-side validation; return a message for invalid values. */
   validate?: (value: unknown, form: FormModel) => string | undefined
+  /** Also run `validate` for empty values (cross-field rules such as "device or group"). */
+  validateEmpty?: boolean
 }
 
 export function resolveOptions(f: FieldDef): SelectOption<string | number>[] {
@@ -58,7 +62,11 @@ export function validateForm(fields: FieldDef[], form: FormModel, t: (k: string,
       errors[f.key] = t('validation.required')
       continue
     }
-    if (empty) continue
+    if (empty) {
+      const custom = f.validateEmpty ? f.validate?.(v, form) : undefined
+      if (custom) errors[f.key] = custom
+      continue
+    }
     if (f.type === 'email' && typeof v === 'string' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) errors[f.key] = t('validation.email')
     if (f.type === 'number') {
       if (typeof v !== 'number' || Number.isNaN(v)) errors[f.key] = t('validation.number')

@@ -40,7 +40,9 @@ const positions = new Map<string, Position>([
   ['b', pos('b', 0, { ignition: true })],
   ['c', pos('c', 0, { alarm: 'sos' }, '2026-01-01T09:00:00Z')],
 ])
-const rows = buildRows(devices, positions)
+// clock aligned with the fixture fixes (otherwise every 2026-01-01 fix is stale)
+const clock = { now: Date.parse('2026-01-01T10:06:00Z'), staleAfterMs: 10 * 60_000 }
+const rows = buildRows(devices, positions, clock)
 
 describe('buildRows', () => {
   it('derives motion, connection, alarm and marker state separately', () => {

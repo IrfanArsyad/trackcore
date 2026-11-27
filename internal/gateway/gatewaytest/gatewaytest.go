@@ -268,8 +268,9 @@ type Devices struct {
 	resolves atomic.Int64
 	Tenant   uuid.UUID
 	// AllowRegister enables RegisterUnknown.
-	AllowRegister bool
-	registered    []string
+	AllowRegister   bool
+	registered      []string
+	registeredNames map[string]string
 	// Events receives status changes (buffered, non-blocking).
 	Events     chan StatusEvent
 	resolveErr error
@@ -324,6 +325,13 @@ func (d *Devices) Statuses() []StatusEvent {
 
 // Resolves returns the number of ResolveUniqueID calls.
 func (d *Devices) Resolves() int64 { return d.resolves.Load() }
+
+// RegisteredName returns the name passed to RegisterUnknown for uid.
+func (d *Devices) RegisteredName(uid string) string {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	return d.registeredNames[uid]
+}
 
 // Registered returns identifiers created by RegisterUnknown.
 func (d *Devices) Registered() []string {
@@ -403,13 +411,17 @@ func (d *Devices) MarkUpdate(context.Context, pgx.Tx, uuid.UUID, uuid.UUID, stri
 }
 
 // RegisterUnknown implements contracts.DeviceDirectory.
-func (d *Devices) RegisterUnknown(_ context.Context, tenant uuid.UUID, uid, _, _ string) (contracts.DeviceRef, error) {
+func (d *Devices) RegisterUnknown(_ context.Context, tenant uuid.UUID, uid, _, name string) (contracts.DeviceRef, error) {
 	if !d.AllowRegister {
 		return contracts.DeviceRef{}, errors.New("registration disabled")
 	}
 	ref := d.Add(uid, false)
 	d.mu.Lock()
 	d.registered = append(d.registered, uid)
+	if d.registeredNames == nil {
+		d.registeredNames = map[string]string{}
+	}
+	d.registeredNames[uid] = name
 	d.mu.Unlock()
 	_ = tenant
 	return ref, nil

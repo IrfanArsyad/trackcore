@@ -49,6 +49,8 @@ export interface Principal {
 export interface SessionResponse {
   principal: Principal
   csrfToken: string
+  /** Restricted session: TOTP enrolment required (security.totpEnforce). */
+  totpSetupRequired?: boolean
 }
 
 /** Public map block of `GET /server/info`. */
@@ -86,9 +88,16 @@ export interface Preferences {
   distanceUnit?: DistanceUnit
   volumeUnit?: VolumeUnit
   coordinateFormat?: CoordinateFormat
+  /** Basemap id from the `/tracking/map-config` catalogue. */
   mapLayer?: string
   theme?: ThemePref
+  /** Map markers: directional arrow or vehicle icon from the device category. */
+  markerStyle?: MarkerStylePref
+  /** Desaturate raster basemaps (design default: on). */
+  mapGrayscale?: boolean
 }
+
+export type MarkerStylePref = 'arrow' | 'icon'
 
 export interface Account {
   id?: UUID
@@ -212,7 +221,14 @@ export interface ImportRow {
   row: number
   uniqueId: string
   status: 'created' | 'updated' | 'unchanged' | 'error'
+  /** English server text (field errors joined as "field: message; …"). */
   message?: string
+  /** Error code of the failed row (`validation_failed`, `conflict`, `quota_exceeded`, …). */
+  code?: string
+  /** Field errors of a `validation_failed` row (CSV column + message). */
+  fields?: { field: string; message: string }[]
+  /** Other error details (e.g. `{ deviceLimit }` for `quota_exceeded`). */
+  details?: unknown
   deviceId?: UUID
 }
 
@@ -220,6 +236,8 @@ export interface ImportReport {
   dryRun: boolean
   created: number
   updated: number
+  /** Rows matching an existing device without any change (not written). */
+  unchanged?: number
   errors: number
   rows: ImportRow[]
 }
@@ -263,6 +281,8 @@ export interface TrackingSnapshot {
   devices: Device[]
   positions: Position[]
   serverTime: ISODate
+  /** Seconds after which a fix is stale (tracking.offlineTimeout). */
+  staleAfter?: number
 }
 
 export interface MapLayerConfig {
@@ -275,6 +295,12 @@ export interface MapLayerConfig {
   urlTemplate?: string
   default?: boolean
   enabled?: boolean
+  /** Selectable basemap from the catalogue. */
+  basemap?: boolean
+  /** Dark basemap (light marker outlines). */
+  dark?: boolean
+  /** CSS colour for the picker swatch. */
+  preview?: string
   tileSize?: number
   minZoom?: number
   maxZoom?: number

@@ -143,6 +143,7 @@ func TestInventoryAndOfflineFindings(t *testing.T) {
 	// fully offline: everything off/local
 	c := config.Default()
 	c.Map.TileURL = "http://tiles.lan/{z}/{x}/{y}.png"
+	c.Map.Basemaps = nil // the built-in catalogue uses internet providers
 	if f := OfflineFindings(c); len(f) != 0 {
 		t.Fatalf("offline config has findings: %+v", f)
 	}

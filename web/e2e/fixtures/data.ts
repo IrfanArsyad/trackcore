@@ -89,11 +89,14 @@ export function trackedDevices() {
   return devices().map((d) => {
     const p = pos.find((x) => x.deviceId === d.id)!
     const a = p.attributes as Record<string, unknown>
-    const motion = p.speed > 0.5 ? 'moving' : a.ignition ? 'idle' : 'stopped'
+    // like the server: an offline device / a fix older than tracking.offlineTimeout is stale (motion unknown)
+    const stale = d.status === 'offline' || Date.now() - Date.parse(p.fixTime) > 600_000
+    const motion = stale ? 'unknown' : p.speed > 0.5 ? 'moving' : a.ignition ? 'idle' : 'stopped'
     return {
       ...d,
       connection: d.status,
       motion,
+      stale,
       favorite: false,
       positionId: p.id,
       fixTime: p.fixTime,
@@ -158,17 +161,27 @@ export function serverInfo(over: Record<string, unknown> = {}) {
   }
 }
 
-/** `GET /tracking/map-config` (layers[].url is a tile template). */
+/**
+ * `GET /tracking/map-config`: basemap catalogue (`basemap: true`, raster tile
+ * templates or vector style URLs, `dark`, `preview`) + tenant overlays.
+ * Tiles point at the local test tile handler; the vector entry uses the
+ * real same-origin `/map-styles/vivid.json` (its remote tiles are blocked).
+ */
 export function mapConfig() {
+  const tiles = '/test-tiles/{z}/{x}/{y}.png'
+  const osm = '© OpenStreetMap contributors'
   return {
     defaults: { latitude: -6.21, longitude: 106.83, zoom: 11 },
-    tileUrl: '/test-tiles/{z}/{x}/{y}.png',
-    attribution: '© OpenStreetMap contributors',
+    tileUrl: tiles,
+    attribution: osm,
     layers: [
-      { id: 'tiles', name: 'OpenStreetMap', type: 'raster', url: '/test-tiles/{z}/{x}/{y}.png', attribution: '© OpenStreetMap contributors', maxZoom: 19, default: true },
-      { id: 'alt', name: 'Alternative', type: 'raster', url: '/test-tiles/{z}/{x}/{y}.png', attribution: 'Test', maxZoom: 19 },
+      { id: 'osm', name: 'Standard', type: 'raster', url: tiles, attribution: osm, maxZoom: 19, basemap: true, preview: '#e8e4d8', default: true },
+      { id: 'voyager', name: 'Classic', type: 'raster', url: tiles, attribution: `${osm} © CARTO`, maxZoom: 20, basemap: true, preview: '#f2efe9' },
+      { id: 'dark', name: 'Dark', type: 'raster', url: tiles, attribution: `${osm} © CARTO`, maxZoom: 20, basemap: true, dark: true, preview: '#262626' },
+      { id: 'vivid', name: 'Vivid navigation', type: 'vector', url: '/map-styles/vivid.json', attribution: `${osm} · OpenFreeMap · OpenMapTiles`, maxZoom: 20, basemap: true, preview: '#5ec8f2' },
+      { id: 'satellite', name: 'Satellite', type: 'raster', url: tiles, attribution: 'Imagery © Esri', maxZoom: 19, basemap: true, dark: true, preview: '#3d4b2f' },
       // enabled tenant overlays from /map/layers are appended as `overlay:<id>`
-      { id: 'overlay:sea', name: 'Sea marks', type: 'raster', source: 'xyz', url: '/test-tiles/{z}/{x}/{y}.png', attribution: 'OpenSeaMap', minZoom: 0, maxZoom: 18, overlay: true, opacity: 0.8, position: 0 },
+      { id: 'overlay:sea', name: 'Sea marks', type: 'raster', source: 'xyz', url: tiles, attribution: 'OpenSeaMap', minZoom: 0, maxZoom: 18, overlay: true, opacity: 0.8, position: 0 },
     ],
     clustering: { enabled: true, maxZoom: 14, radius: 50 },
   }
@@ -219,7 +232,7 @@ export function mediaLimits() {
   return {
     maxFileBytes: 20971520,
     contentTypes: ['audio/mpeg', 'image/jpeg', 'image/png', 'image/webp', 'video/mp4'],
-    extensions: ['jpg', 'mp3', 'mp4', 'png', 'webp'],
+    extensions: ['jpe', 'jpeg', 'jpg', 'mp3', 'mp4', 'png', 'webp'],
     retentionDays: 90,
     quotaLimited: true,
   }

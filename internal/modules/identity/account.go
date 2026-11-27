@@ -1,7 +1,10 @@
 package identity
 
 import (
+	"bytes"
 	"context"
+	"encoding/base64"
+	"image/png"
 	"net/http"
 	"strings"
 	"time"
@@ -211,10 +214,28 @@ func (s *Service) GenerateTOTP(ctx context.Context) (*TOTPSetup, error) {
 		if err := s.repo.setTOTP(ctx, tx, p.TenantID, p.UserID, nil, &pending, u.totpLastStep); err != nil {
 			return err
 		}
-		setup = &TOTPSetup{Secret: pending, URL: key.URL()}
+		setup = &TOTPSetup{Secret: pending, URL: key.URL(), QRCode: totpQRCode(key)}
 		return audit.Record(ctx, tx, audit.FromContext(ctx, "totp.generate", "user", p.UserID.String()))
 	})
 	return setup, err
+}
+
+// totpQRSize is the edge length in pixels of the enrolment QR code.
+const totpQRSize = 240
+
+// totpQRCode renders the otpauth URI as a PNG data URI with the QR encoder
+// already bundled by github.com/pquerna/otp (github.com/boombuler/barcode,
+// MIT). It returns "" on failure; the secret and URI stay the fallback.
+func totpQRCode(key *otp.Key) string {
+	img, err := key.Image(totpQRSize, totpQRSize)
+	if err != nil {
+		return ""
+	}
+	var buf bytes.Buffer
+	if err := png.Encode(&buf, img); err != nil {
+		return ""
+	}
+	return "data:image/png;base64," + base64.StdEncoding.EncodeToString(buf.Bytes())
 }
 
 // EnableTOTP verifies a code for the pending secret, enables TOTP and

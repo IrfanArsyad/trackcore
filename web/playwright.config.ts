@@ -23,7 +23,8 @@ const shared: PlaywrightTestConfig['use'] = {
 
 const mocked: PlaywrightTestConfig = {
   testDir: './e2e',
-  testIgnore: ['**/live/**'],
+  // live journeys and the manual screenshot generator (own config) never run in the mocked suite
+  testIgnore: ['**/live/**', '**/manual/**'],
   fullyParallel: true,
   use: { ...shared, baseURL: `http://127.0.0.1:${PORT}` },
   projects: [

@@ -16,7 +16,17 @@ type pgxTx = pgx.Tx
 
 // optionalModules returns modules wired in optional files (compatibility,
 // quality); see compat.go.
-func (a *App) optionalModules() []module.Module { return append(a.extras, a.optionalWiring()...) }
+func (a *App) optionalModules() []module.Module {
+	mods := append(a.extras, a.optionalWiring()...)
+	for _, build := range optionalBuilders {
+		mods = append(mods, build(a))
+	}
+	return mods
+}
+
+// optionalBuilders construct modules registered by optional wiring files
+// (init in assistant.go).
+var optionalBuilders []func(*App) module.Module
 
 // afterHTTP runs hooks that need the native /api/v1 handler.
 func (a *App) afterHTTP() {

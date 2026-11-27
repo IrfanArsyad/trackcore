@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { Download, Eye, Gauge, History, Link2, ListTree, MapPin, Pencil, Plus, Trash2, Upload } from '@lucide/vue'
 import { api, type Query } from '@/shared/api/client'
-import { DEVICE_CATEGORIES, type Device, type ImportReport } from '@/shared/api/types'
+import { type Device, type ImportReport } from '@/shared/api/types'
 import { useCursorList } from '@/shared/composables/useQuery'
 import { useFormat } from '@/shared/composables/useFormat'
 import { confirm } from '@/shared/composables/confirm'
@@ -25,12 +25,16 @@ import EntitySelect from '@/shared/ui/EntitySelect.vue'
 import ReadonlyNotice from '@/shared/ui/ReadonlyNotice.vue'
 import ConnectionBadge from '@/shared/ui/ConnectionBadge.vue'
 import FormDialog from '@/shared/crud/FormDialog.vue'
+import CategoryPicker from '@/modules/vehicles/CategoryPicker.vue'
+import VehicleIcon from '@/modules/vehicles/VehicleIcon.vue'
+import { categoryLabelKey } from '@/modules/vehicles/icons'
 import LinksDialog from '@/shared/crud/LinksDialog.vue'
 import type { FieldDef, FormModel, PropertyType } from '@/shared/crud/types'
 import type { Column, MenuAction } from '@/shared/ui/types'
 import DeviceImportDialog from '../components/DeviceImportDialog.vue'
 import EffectiveAttributesDialog from '../components/EffectiveAttributesDialog.vue'
 import AccumulatorsDialog from '../components/AccumulatorsDialog.vue'
+import { ACCUMULATORS_CAP } from '../accumulators'
 import { deviceDefaults, deviceFromItem, devicePayload, isExpired, toPlain } from '../deviceForm'
 
 /** Device registry (TC-05): CRUD, filters, connections, import/export. */
@@ -72,12 +76,13 @@ const columns = computed<Column<Device>[]>(() => [
   { key: 'model', label: t('devices.model'), sortable: true, hideOnMobile: true },
   { key: 'phone', label: t('devices.phone'), hideOnMobile: true },
   { key: 'category', label: t('devices.category'), sortable: true, hideOnMobile: true },
+  { key: 'protocol', label: t('devices.protocol'), sortable: true, hideOnMobile: true },
   { key: 'lastUpdate', label: t('devices.lastUpdate'), sortable: true, sortValue: (d) => (d.lastUpdate ? Date.parse(d.lastUpdate) : 0) },
 ])
 
 function categoryLabel(c?: string) {
-  const k = c || 'default'
-  return (DEVICE_CATEGORIES as readonly string[]).includes(k) ? t(`devices.categories.${k}`) : k
+  const key = categoryLabelKey(c)
+  return key ? t(key) : (c ?? '')
 }
 
 // ---- form
@@ -85,7 +90,6 @@ const fields = computed<FieldDef[]>(() => [
   { key: 'name', label: t('devices.name'), type: 'text', required: true, autocomplete: 'off' },
   { key: 'uniqueId', label: t('devices.uniqueId'), type: 'text', required: true, hint: t('devices.uniqueIdHint'), autocomplete: 'off', validate: (v) => (typeof v === 'string' && /\s/.test(v.trim()) ? t('devices.uniqueIdHint') : undefined) },
   { key: 'groupId', label: t('devices.group'), type: 'entity', entity: 'groups' },
-  { key: 'category', label: t('devices.category'), type: 'select', required: true, options: DEVICE_CATEGORIES.map((c) => ({ value: c, label: t(`devices.categories.${c}`) })) },
   { key: 'model', label: t('devices.model'), type: 'text' },
   { key: 'phone', label: t('devices.phone'), type: 'text', autocomplete: 'off' },
   { key: 'contact', label: t('devices.contact'), type: 'text' },
@@ -168,13 +172,13 @@ function actionsFor(d: Device): MenuAction[] {
     { label: t('devices.showHistory'), icon: History, onSelect: () => void router.push({ name: 'history', query: { deviceId: d.id } }) },
     { label: t('devices.connections'), icon: Link2, onSelect: () => void openWith(d, 'links') },
     { label: t('devices.effectiveAttributes'), icon: ListTree, onSelect: () => void openWith(d, 'effective') },
-    { label: t('devices.accumulators'), icon: Gauge, hidden: !session.can('write'), onSelect: () => void openWith(d, 'acc') },
+    { label: t('devices.accumulators'), icon: Gauge, hidden: !session.can(ACCUMULATORS_CAP), onSelect: () => void openWith(d, 'acc') },
     { label: t('common.delete'), icon: Trash2, danger: true, hidden: !canWrite.value, onSelect: () => void remove(d) },
   ]
 }
 
 function onImported(r: ImportReport) {
-  toast.success(t('devices.imported', { created: r.created, updated: r.updated }))
+  toast.success(t('devices.imported', { created: r.created, updated: r.updated, unchanged: r.unchanged ?? 0 }))
   void list.reload()
   afterMutation()
 }
@@ -203,8 +207,8 @@ onMounted(() => {
       <SelectField v-model="status" class="w-full sm:w-44" :label="t('devices.statusFilter')" sr-only-label :options="statusOptions" :placeholder="t('devices.allStatuses')" />
       <EntitySelect v-model="groupId" class="w-full sm:w-52" kind="groups" :label="t('devices.groupFilter')" sr-only-label :placeholder="t('devices.allGroups')" />
       <div class="ml-auto flex flex-wrap gap-2">
-        <Button v-if="canWrite" :icon="Upload" data-testid="import-button" @click="importOpen = true">{{ t('devices.import') }}</Button>
-        <Button :icon="Download" @click="download('/devices/export')">{{ t('devices.export') }}</Button>
+        <Button v-if="canWrite" variant="outline" :icon="Upload" data-testid="import-button" @click="importOpen = true">{{ t('devices.import') }}</Button>
+        <Button variant="outline" :icon="Download" @click="download('/devices/export')">{{ t('devices.export') }}</Button>
       </div>
     </div>
 
@@ -219,6 +223,8 @@ onMounted(() => {
       :empty-title="filtered ? t('states.emptyFiltered') : t('devices.emptyTitle')"
       :empty-hint="filtered ? ' ' : t('devices.emptyHint')"
       clickable
+      density-toggle
+      density-key="devices"
       @retry="list.reload()"
       @load-more="list.loadMore()"
       @row-click="openEdit"
@@ -229,9 +235,15 @@ onMounted(() => {
         <Badge v-else-if="isExpired(row, now)" class="ml-1.5" tone="warning">{{ t('devices.expired') }}</Badge>
       </template>
       <template #cell-uniqueId="{ row }"><span class="font-mono text-xs">{{ row.uniqueId }}</span></template>
-      <template #cell-status="{ row }"><ConnectionBadge :status="connectionOf(row)" /></template>
+      <template #cell-status="{ row }"><ConnectionBadge :status="connectionOf(row)" variant="pill" /></template>
       <template #cell-groupId="{ row }">{{ row.groupId ? lookups.name('groups', row.groupId) || '–' : '–' }}</template>
-      <template #cell-category="{ row }">{{ categoryLabel(row.category) }}</template>
+      <template #cell-category="{ row }">
+        <span class="inline-flex items-center gap-1.5"><VehicleIcon :category="row.category" marker-style="icon" :size="22" />{{ categoryLabel(row.category) }}</span>
+      </template>
+      <template #cell-protocol="{ row }">
+        <span v-if="row.protocol" class="font-mono text-xs" data-testid="device-protocol">{{ row.protocol }}</span>
+        <span v-else class="text-muted">–</span>
+      </template>
       <template #cell-lastUpdate="{ row }">
         <time v-if="row.lastUpdate" :datetime="row.lastUpdate" :title="fmt.dateTime(row.lastUpdate)">{{ fmt.relative(row.lastUpdate, now) }}</time>
         <span v-else class="text-muted">{{ t('common.never') }}</span>
@@ -253,7 +265,22 @@ onMounted(() => {
       :readonly="!canWrite"
       :submit="submit"
       @saved="onSaved"
-    />
+    >
+      <template #default="{ form, set }">
+        <CategoryPicker
+          :model-value="String(form.category ?? 'default')"
+          :label="t('devices.category')"
+          collapsible
+          :disabled="!canWrite"
+          @update:model-value="set('category', $event || 'default')"
+        />
+        <p v-if="mode === 'edit' && current" class="text-xs text-muted" data-testid="device-protocol-detail">
+          {{ t('devices.protocol') }}:
+          <span v-if="current.protocol" class="font-mono text-fg">{{ current.protocol }}</span>
+          <span v-else>{{ t('devices.protocolUnknown') }}</span>
+        </p>
+      </template>
+    </FormDialog>
     <DeviceImportDialog v-model:open="importOpen" @imported="onImported" />
     <template v-if="target">
       <LinksDialog v-model:open="linksOpen" owner-type="device" :owner-id="target.id" :owner-name="target.name" :properties="linkProps" :readonly="!session.can('write')" />

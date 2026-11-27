@@ -3,64 +3,34 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ShieldCheck, ShieldOff } from '@lucide/vue'
 import { api, isApiError } from '@/shared/api/client'
-import type { Account } from '@/shared/api/types'
-import { normalizeSession, useSession } from '@/shared/session/session'
+import type { Account, SessionResponse } from '@/shared/api/types'
+import { useSession } from '@/shared/session/session'
 import { toast } from '@/shared/composables/toast'
 import TextField from '@/shared/ui/TextField.vue'
 import Button from '@/shared/ui/Button.vue'
 import SettingsSection from './SettingsSection.vue'
-import CopyField from './CopyField.vue'
+import TotpEnrollForm from './TotpEnrollForm.vue'
 
 /**
- * TOTP: `POST /account/totp` → `{secret, url}` (otpauth URI); `PUT /account/totp {code}`
- * enables and rotates the session (`{user, csrfToken, ...}`); `DELETE /account/totp {code}`
- * disables (a current one-time code is required).
+ * TOTP: enrolment via TotpEnrollForm (`POST`/`PUT /account/totp`, QR code +
+ * manual secret); `DELETE /account/totp {code}` disables (a current one-time
+ * code is required). Disabling is hidden when the server enforces 2FA
+ * (`server/info.totpEnforce`; the server answers 403 anyway).
  */
 const { t } = useI18n()
 const session = useSession()
 const enabled = computed(() => !!session.account?.totpEnabled)
-const setup = ref<{ secret: string; uri: string } | null>(null)
-const code = ref('')
-const codeError = ref<string | undefined>()
+const enforced = computed(() => !!session.serverInfo?.totpEnforce)
 const busy = ref(false)
-
-async function start() {
-  busy.value = true
-  try {
-    const res = await api.post<{ secret?: string; url?: string }>('/account/totp')
-    setup.value = { secret: res?.secret ?? '', uri: res?.url ?? '' }
-    code.value = ''
-  } catch (e) {
-    toast.fromError(e)
-  } finally {
-    busy.value = false
-  }
-}
 
 function setEnabled(v: boolean) {
   if (session.account) session.account = { ...(session.account as Account), totpEnabled: v }
 }
 
-async function enable() {
-  codeError.value = undefined
-  if (!/^\d{6,8}$/.test(code.value.trim())) {
-    codeError.value = t('validation.required')
-    return
-  }
-  busy.value = true
-  try {
-    const res = await api.put<unknown>('/account/totp', { code: code.value.trim() })
-    const rotated = normalizeSession(res)
-    if (rotated) session.setSession(rotated)
-    setEnabled(true)
-    setup.value = null
-    toast.success(t('account.totpEnabledToast'))
-  } catch (e) {
-    codeError.value = isApiError(e) ? e.fieldErrors.code : undefined
-    if (!codeError.value) toast.fromError(e)
-  } finally {
-    busy.value = false
-  }
+function onEnabled(rotated: SessionResponse | null) {
+  if (rotated) session.setSession(rotated)
+  setEnabled(true)
+  toast.success(t('account.totpEnabledToast'))
 }
 
 const disabling = ref(false)
@@ -96,28 +66,19 @@ async function disable() {
       {{ enabled ? t('account.totpEnabled') : t('account.totpDisabled') }}
     </p>
     <template v-if="enabled">
-      <Button v-if="!disabling" variant="danger" size="sm" data-testid="totp-disable" @click="disabling = true">{{ t('account.totpDisable') }}</Button>
-      <form v-else class="space-y-3" novalidate @submit.prevent="disable">
-        <p class="text-[13px] text-muted">{{ t('account.totpDisableConfirm') }}</p>
-        <div class="flex flex-wrap items-end gap-2">
-          <TextField v-model="disableCode" class="w-48" :label="t('account.totpCode')" inputmode="numeric" autocomplete="one-time-code" maxlength="8" :error="disableError" />
-          <Button type="submit" variant="danger" :loading="busy">{{ t('account.totpDisable') }}</Button>
-          <Button @click="disabling = false">{{ t('common.cancel') }}</Button>
-        </div>
-      </form>
+      <p v-if="enforced" class="text-[13px] text-muted" data-testid="totp-enforced">{{ t('account.totpEnforced') }}</p>
+      <template v-else>
+        <Button v-if="!disabling" variant="danger" size="sm" data-testid="totp-disable" @click="disabling = true">{{ t('account.totpDisable') }}</Button>
+        <form v-else class="space-y-3" novalidate @submit.prevent="disable">
+          <p class="text-[13px] text-muted">{{ t('account.totpDisableConfirm') }}</p>
+          <div class="flex flex-wrap items-end gap-2">
+            <TextField v-model="disableCode" class="w-48" :label="t('account.totpCode')" inputmode="numeric" autocomplete="one-time-code" maxlength="8" :error="disableError" />
+            <Button type="submit" variant="danger" :loading="busy">{{ t('account.totpDisable') }}</Button>
+            <Button @click="disabling = false">{{ t('common.cancel') }}</Button>
+          </div>
+        </form>
+      </template>
     </template>
-    <template v-else>
-      <Button v-if="!setup" size="sm" :loading="busy" data-testid="totp-setup" @click="start">{{ t('account.totpSetup') }}</Button>
-      <form v-else class="space-y-3" novalidate @submit.prevent="enable">
-        <p class="text-[13px] text-muted">{{ t('account.totpScan') }}</p>
-        <CopyField :label="t('account.totpSecret')" :value="setup.secret" />
-        <CopyField v-if="setup.uri" :label="t('account.totpUri')" :value="setup.uri" />
-        <div class="flex flex-wrap items-end gap-2">
-          <TextField v-model="code" class="w-48" :label="t('account.totpCode')" inputmode="numeric" autocomplete="one-time-code" maxlength="8" :error="codeError" />
-          <Button type="submit" variant="primary" :loading="busy">{{ t('account.totpEnable') }}</Button>
-          <Button @click="setup = null">{{ t('common.cancel') }}</Button>
-        </div>
-      </form>
-    </template>
+    <TotpEnrollForm v-else @enabled="onEnabled" />
   </SettingsSection>
 </template>

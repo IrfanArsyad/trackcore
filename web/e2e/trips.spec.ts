@@ -97,6 +97,24 @@ test.describe('trips & stops', () => {
     await expect(page.getByTestId('trips-summary')).toContainText('30 min')
   })
 
+  test('shows start and end odometer, counts only loaded tabs and labels a deep-linked range as custom', async ({ page, mock }) => {
+    await page.goto(`/trips?deviceId=${data.ids.dev1}&from=2026-01-05T00:00:00.000Z&to=2026-01-06T00:00:00.000Z`)
+    await expect(page.getByRole('combobox', { name: 'Time range' })).toHaveValue('custom')
+    const table = page.getByRole('table')
+    await expect(table).toContainText('Depot')
+    await expect(page.getByRole('columnheader', { name: 'Start odometer' })).toBeVisible()
+    await expect(page.getByRole('columnheader', { name: 'End odometer' })).toBeVisible()
+    const first = table.getByRole('row').nth(1)
+    await expect(first).toContainText('100 km')
+    await expect(first).toContainText('112.5 km')
+    // the trips tab shows its count; the stops tab has not been loaded yet → no "0" badge
+    await expect(page.getByRole('tab', { name: /Trips/ })).toContainText('2')
+    await expect(page.getByRole('tab', { name: /Stops/ })).toHaveText('Stops')
+    expect(mock.last('GET', '/stops')).toBeUndefined()
+    await page.getByRole('tab', { name: /Stops/ }).click()
+    await expect(page.getByRole('tab', { name: /Stops/ })).toContainText('1')
+  })
+
   test('play back opens history for the trip window', async ({ page }) => {
     await page.goto(`/trips?deviceId=${data.ids.dev1}`)
     await page.getByTestId('trip-playback').first().click()
@@ -113,8 +131,11 @@ test.describe('trips & stops', () => {
     await page.getByTestId('trips-recalculate').click()
     await page.getByTestId('confirm-ok').click()
     await expect(page.getByTestId('toast').first()).toContainText('Recalculated: 3 trips and 2 stops')
-    const body = mock.last('POST', '/trips/recalculate')?.body as { deviceId: string }
+    await expect(page.getByTestId('toast').first()).toContainText('Recomputed')
+    const body = mock.last('POST', '/trips/recalculate')?.body as { deviceId: string; from: string; to: string }
     expect(body.deviceId).toBe(data.ids.dev1)
+    // the selected range ("To") is sent and honoured by the server
+    expect(Date.parse(body.to)).toBeGreaterThan(Date.parse(body.from))
   })
 
   test('shows API errors with request id', async ({ page, mock }) => {

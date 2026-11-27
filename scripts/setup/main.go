@@ -67,7 +67,7 @@ func run(args []string, stdin io.Reader, stdout io.Writer) error {
 	fs := flag.NewFlagSet("setup", flag.ContinueOnError)
 	fs.SetOutput(stdout)
 	publicURL := fs.String("public-url", "", "external URL, e.g. https://track.example.com")
-	port := fs.Int("http-port", 8082, "web/API port")
+	port := fs.Int("http-port", 8082, "published host web/API port (TRACKCORE_HTTP_PORT; the container always listens on 8082)")
 	protocols := fs.String("protocols", "gt06:5023,teltonika:5027,osmand:5055", "enabled device protocols name:port,...")
 	proxy := fs.Bool("behind-proxy", false, "TLS terminates at a reverse proxy (trust private proxy ranges)")
 	lang := fs.String("language", "en", "default notification language (en|id)")

@@ -44,7 +44,7 @@ templat upstream). Setiap jenis event mendefinisikan "<type>.subject" dan
 {{define "driverChanged.subject"}}{{.Device.Name}}: pengemudi berganti{{end}}
 {{define "driverChanged.digest"}}Pengemudi {{.DriverName}} berganti di {{.Device.Name}} pada {{.Time}}{{end}}
 {{define "media.subject"}}{{.Device.Name}}: media diterima{{end}}
-{{define "media.digest"}}{{.Device.Name}} mengirim {{or (attr .Event.Attributes "media") "media"}} pada {{.Time}}{{end}}
+{{define "media.digest"}}{{$k := attr .Event.Attributes "media"}}{{.Device.Name}} mengirim {{if eq $k "image"}}foto{{else if eq $k "video"}}video{{else if eq $k "audio"}}rekaman suara{{else}}media{{end}} pada {{.Time}}{{end}}
 {{define "proximity.subject"}}{{.Device.Name}}: kedekatan{{end}}
 {{define "proximity.digest"}}{{.Device.Name}} peringatan kedekatan pada {{.Time}}{{end}}
 {{define "custom.subject"}}{{.Device.Name}}: {{or (attr .Event.Attributes "title") "event khusus"}}{{end}}

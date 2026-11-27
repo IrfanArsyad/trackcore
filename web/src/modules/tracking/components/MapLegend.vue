@@ -3,13 +3,19 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useTracking } from '../store'
 
-/** Fleetly-style legend with live counts (text + colour, never colour alone). */
+/**
+ * Fleetly-style legend with live counts (text + colour, never colour alone).
+ * Motion counts include current positions only; offline devices count as
+ * offline and online devices with an outdated fix as "Outdated" (shown only
+ * when there are any).
+ */
 const { t } = useI18n()
 const tracking = useTracking()
 const items = computed(() => [
   { key: 'moving', count: tracking.counts.moving, dot: 'bg-moving', text: 'text-moving-text' },
   { key: 'idle', count: tracking.counts.idle, dot: 'bg-idle', text: 'text-idle-text' },
   { key: 'stationary', count: tracking.counts.stationary, dot: 'bg-stationary', text: 'text-stationary-text' },
+  ...(tracking.counts.stale ? [{ key: 'stale', count: tracking.counts.stale, dot: 'border-2 border-dashed border-stationary bg-surface', text: 'text-muted' }] : []),
   { key: 'offline', count: tracking.counts.offline, dot: 'border-2 border-stationary bg-surface', text: 'text-muted' },
 ])
 </script>

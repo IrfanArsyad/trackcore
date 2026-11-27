@@ -80,9 +80,10 @@ const tabs = computed(() =>
 function itemsFor(p: PropertyType) {
   const q = search.value.trim().toLowerCase()
   return lookups
-    .list<{ id: string; name?: string; description?: string }>(KIND[p])
+    .list<{ id: string; name?: string; description?: string; uniqueId?: string }>(KIND[p])
     .filter((x) => x.id !== props.ownerId)
-    .map((x) => ({ id: x.id, label: x.name || x.description || x.id }))
+    // orders carry a uniqueId and an optional description instead of a name
+    .map((x) => ({ id: x.id, label: x.name || x.description || x.uniqueId || x.id }))
     .filter((x) => !q || x.label.toLowerCase().includes(q))
     .sort((a, b) => a.label.localeCompare(b.label))
 }

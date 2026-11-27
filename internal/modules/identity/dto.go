@@ -61,6 +61,11 @@ type Preferences struct {
 	CoordinateFormat string `json:"coordinateFormat,omitempty"`
 	MapLayer         string `json:"mapLayer,omitempty"`
 	Theme            string `json:"theme,omitempty"`
+	// MarkerStyle selects map markers: arrow (directional arrow) or icon
+	// (vehicle icon from the device category, rotated by course).
+	MarkerStyle string `json:"markerStyle,omitempty"`
+	// MapGrayscale desaturates raster basemaps (design default: grayscale map).
+	MapGrayscale *bool `json:"mapGrayscale,omitempty"`
 }
 
 // UnmarshalJSON rejects unknown preference keys (API input is a whitelist).
@@ -103,6 +108,7 @@ func (p Preferences) Validate(v *httpx.Validation, prefix string) {
 	v.Check(oneOf(p.CoordinateFormat, "dd", "ddm", "dms"), prefix+"coordinateFormat", "must be one of dd, ddm, dms")
 	v.Check(p.MapLayer == "" || mapLayerRe.MatchString(p.MapLayer), prefix+"mapLayer", "invalid map layer identifier")
 	v.Check(oneOf(p.Theme, "light", "dark", "system"), prefix+"theme", "must be one of light, dark, system")
+	v.Check(oneOf(p.MarkerStyle, "arrow", "icon"), prefix+"markerStyle", "must be one of arrow, icon")
 }
 
 // Map returns the preferences as a generic map (contracts.UserInfo).
@@ -334,6 +340,10 @@ type SessionInfo struct {
 type TOTPSetup struct {
 	Secret string `json:"secret"`
 	URL    string `json:"url"`
+	// QRCode is the otpauth URI rendered as a PNG data URI
+	// (data:image/png;base64,...) for authenticator apps; Secret and URL
+	// remain the manual fallback. Empty when rendering failed.
+	QRCode string `json:"qrCode,omitempty"`
 }
 
 // CreatedToken is returned once when an API token is created.

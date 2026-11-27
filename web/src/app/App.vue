@@ -24,6 +24,13 @@ onMounted(() => {
     toast.warning(t('app.sessionExpired'))
     void router.push({ name: 'login', query: { redirect: route.fullPath } })
   }
+  // security.totpEnforce: a restricted session gets 403 totp_setup_required
+  // everywhere except enrolment; route it to the enrolment page.
+  api.onTotpSetupRequired = () => {
+    if (!session.isAuthenticated) return
+    session.totpSetupRequired = true
+    if (route.name !== 'totp-enroll') void router.push({ name: 'totp-enroll' })
+  }
 })
 </script>
 

@@ -122,8 +122,7 @@ func newDBEnv(t *testing.T) *dbEnv {
 	}
 	e.mod = New(Deps{DB: db.DB, DeviceAccess: dev, Devices: dev.Directory(), Positions: pos, MotionSpeedThreshold: 0.5,
 		Map: config.Default().Map, Settings: fakeSettings{m: map[string]any{"map.defaultZoom": 5, "map.defaultLatitude": 999,
-			"map.layers": []map[string]any{{"id": "sat", "name": "Satellite", "type": "raster", "url": "https://sat.example/{z}/{x}/{y}.jpg",
-				"attribution": "© Sat"}, {"id": "bad", "type": "raster", "url": "javascript:alert(1)"}}}}})
+			"map.layers": []string{}}}})
 	e.s = e.mod.Service
 	return e
 }
@@ -231,8 +230,28 @@ func TestMapConfig(t *testing.T) {
 	if c.Defaults.Zoom != 5 || c.Defaults.Latitude != config.Default().Map.DefaultLatitude {
 		t.Fatalf("defaults (invalid latitude setting must be ignored): %+v", c.Defaults)
 	}
-	if len(c.Layers) != 2 || c.Layers[0].ID != "tiles" || !c.Layers[0].Default || c.Layers[1].ID != "sat" || c.Layers[1].Attribution != "© Sat" {
+	// built-in basemap catalogue (the configured tileUrl is the "osm" entry,
+	// so no duplicate "tiles" layer); empty map.layers offers all of it
+	byID := map[string]MapLayer{}
+	for _, l := range c.Layers {
+		byID[l.ID] = l
+	}
+	if _, dup := byID["tiles"]; dup {
+		t.Fatalf("tileUrl duplicated as a separate layer: %+v", c.Layers)
+	}
+	osm, vivid := byID["osm"], byID["vivid"]
+	if !osm.Default || !osm.Basemap || vivid.Type != "vector" || vivid.URL != "/map-styles/vivid.json" || vivid.Preview == "" ||
+		!byID["dark"].Dark || len(c.Layers) != len(config.DefaultBasemaps()) {
 		t.Fatalf("layers: %+v", c.Layers)
+	}
+	defaults := 0
+	for _, l := range c.Layers {
+		if l.Default {
+			defaults++
+		}
+	}
+	if defaults != 1 {
+		t.Fatalf("exactly one default base layer expected, got %d", defaults)
 	}
 	if !strings.Contains(c.Attribution, "OpenStreetMap") || !c.Clustering.Enabled {
 		t.Fatalf("attribution/clustering: %+v", c)

@@ -10,7 +10,7 @@ const { t } = useI18n()
     <MapPinOff class="mb-3 size-10 text-muted" aria-hidden="true" />
     <h2 class="text-lg font-semibold">{{ t('states.notFound') }}</h2>
     <p class="mt-2 text-[13px] text-muted">{{ t('states.notFoundHint') }}</p>
-    <RouterLink to="/fleet" class="mt-6 inline-flex h-9 items-center rounded-md border border-border px-3.5 text-[13px] font-medium hover:bg-bg-hover">
+    <RouterLink to="/fleet" class="mt-6 inline-flex h-8 items-center rounded-md border border-border px-3.5 text-[13px] font-medium hover:bg-bg-hover">
       {{ t('states.goHome') }}
     </RouterLink>
   </div>

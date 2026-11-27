@@ -150,7 +150,7 @@ func TestJobFailuresAndQuota(t *testing.T) {
 		t.Fatal(err)
 	}
 	j, _ := e.s.GetJob(ctx, big.ID)
-	if j.Status != JobFailed || j.Error == nil || *j.Error != "report exceeds the row limit" {
+	if j.Status != JobFailed || j.Error == nil || !strings.HasPrefix(*j.Error, "report exceeds the row limit (limit ") {
 		t.Fatalf("row limit job: %+v", j)
 	}
 	e.pos.err = errors.New("connection refused to 10.0.0.5")

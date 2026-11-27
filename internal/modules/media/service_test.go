@@ -275,6 +275,8 @@ func newRouter(e *tenv) http.Handler {
 				p = &auth.Principal{UserID: operatorID, TenantID: e.ta, Role: auth.RoleOperator}
 			case "viewer":
 				p = &auth.Principal{UserID: viewerID, TenantID: e.ta, Role: auth.RoleViewer}
+			case "deviceReadonly": // operator with the device-read-only flag, linked to devA
+				p = &auth.Principal{UserID: devroID, TenantID: e.ta, Role: auth.RoleOperator, DeviceReadonly: true}
 			}
 			if p != nil {
 				req = req.WithContext(auth.WithPrincipal(req.Context(), p))
@@ -289,6 +291,7 @@ func newRouter(e *tenv) http.Handler {
 var (
 	operatorID = uuid.MustParse("00000000-0000-0000-0000-0000000000a1")
 	viewerID   = uuid.MustParse("00000000-0000-0000-0000-0000000000a2")
+	devroID    = uuid.MustParse("00000000-0000-0000-0000-0000000000a3")
 )
 
 func multipartBody(t *testing.T, deviceID string, filename, ct string, data []byte) (*bytes.Buffer, string) {
@@ -316,6 +319,7 @@ func TestUploadStreamAndAuthorization(t *testing.T) {
 	e := setup(t, config.MediaConfig{MaxFileBytes: 1 << 20})
 	e.acc.links[operatorID] = []uuid.UUID{e.devA2}
 	e.acc.links[viewerID] = []uuid.UUID{e.devA}
+	e.acc.links[devroID] = []uuid.UUID{e.devA}
 	h := newRouter(e)
 	do := func(as, method, path string, body io.Reader, ct string, hdr map[string]string) *httptest.ResponseRecorder {
 		req := httptest.NewRequest(method, path, body)
@@ -363,6 +367,22 @@ func TestUploadStreamAndAuthorization(t *testing.T) {
 			t.Errorf("%s: %d want %d (%s)", name, w.Code, c.status, w.Body)
 		}
 	}
+	// device-read-only users may still upload (device data, not a device
+	// definition edit); a ".jpeg" name is accepted and kept as a JPEG
+	if b, ctype := multipartBody(t, e.devA.String(), "photo.jpeg", "image/jpeg", jpegBytes); true {
+		w := do("deviceReadonly", http.MethodPost, "/media", b, ctype, nil)
+		var up Media
+		_ = json.Unmarshal(w.Body.Bytes(), &up)
+		if w.Code != http.StatusCreated || up.ContentType != "image/jpeg" {
+			t.Fatalf("device-readonly jpeg upload: %d %s", w.Code, w.Body)
+		}
+		if w := do("deviceReadonly", http.MethodDelete, "/media/"+up.ID.String(), nil, "", nil); w.Code != http.StatusForbidden {
+			t.Fatalf("device-readonly delete: %d", w.Code)
+		}
+		if w := do("admin", http.MethodDelete, "/media/"+up.ID.String(), nil, "", nil); w.Code != http.StatusNoContent {
+			t.Fatalf("admin delete: %d", w.Code)
+		}
+	}
 	if w := do("admin", http.MethodPost, "/media", strings.NewReader("{}"), "application/json", nil); w.Code != 415 {
 		t.Errorf("non-multipart: %d", w.Code)
 	}
@@ -404,6 +424,11 @@ func TestUploadStreamAndAuthorization(t *testing.T) {
 		{"otherTenant", http.MethodGet, "/media/" + m.ID.String() + "/content", 404},
 		{"otherTenant", http.MethodDelete, "/media/" + m.ID.String(), 404},
 		{"viewer", http.MethodDelete, "/media/" + m.ID.String(), 403},
+		// device-read-only: may view (and upload, below) but not delete device
+		// evidence — same rule as position deletion (CanWriteDevice); the UI
+		// hides Delete via the writeDevices capability.
+		{"deviceReadonly", http.MethodGet, "/media/" + m.ID.String(), 200},
+		{"deviceReadonly", http.MethodDelete, "/media/" + m.ID.String(), 403},
 		{"admin", http.MethodGet, "/media/not-a-uuid", 404},
 		{"admin", http.MethodGet, "/media/" + uuid.NewString() + "/content", 404},
 		{"operator", http.MethodGet, "/media?deviceId=" + e.devA.String(), 404},
@@ -547,5 +572,71 @@ func TestNewServiceConfigErrors(t *testing.T) {
 	m, err := New(Deps{Config: config.MediaConfig{Storage: "local", Path: t.TempDir()}})
 	if err != nil || m.Manifest().ID != "media" || m.Manifest().Required {
 		t.Fatalf("module: %v", err)
+	}
+}
+
+// fakeEmitter records events emitted inside the media transaction.
+type fakeEmitter struct {
+	mu   sync.Mutex
+	evs  []contracts.NewEvent
+	fail error
+}
+
+func (f *fakeEmitter) Emit(_ context.Context, tx pgx.Tx, ev contracts.NewEvent) (bool, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if tx == nil {
+		return false, errors.New("emit outside a transaction")
+	}
+	if f.fail != nil {
+		return false, f.fail
+	}
+	f.evs = append(f.evs, ev)
+	return true, nil
+}
+
+// Upstream Event.TYPE_MEDIA: media a device sends emits one "media" event
+// (attributes media=image|video|audio, file) atomically with the metadata
+// row; user uploads do not; a failing emit rolls the ingestion back.
+func TestIngestEmitsMediaEvent(t *testing.T) {
+	em := &fakeEmitter{}
+	e := setup(t, config.MediaConfig{MaxFileBytes: 1 << 20}, func(d *Deps) { d.Events = em })
+	pid := int64(77)
+	at := time.Date(2025, 3, 4, 5, 6, 7, 0, time.UTC)
+	info, err := e.s.Ingest(context.Background(), ref(e.ta, e.devA), "", "cam.jpg", bytes.NewReader(jpegBytes), &pid, at)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(em.evs) != 1 {
+		t.Fatalf("events: %+v", em.evs)
+	}
+	ev := em.evs[0]
+	if ev.Type != contracts.EventMedia || ev.TenantID != e.ta || ev.DeviceID != e.devA || !ev.EventTime.Equal(at) ||
+		ev.PositionID == nil || *ev.PositionID != pid || ev.Key != "media:"+e.devA.String()+":"+info.ID.String() ||
+		ev.Attributes["media"] != "image" || ev.Attributes["file"] != "cam.jpg" || ev.Attributes["mediaId"] != info.ID.String() {
+		t.Fatalf("media event: %+v", ev)
+	}
+	// user uploads are not device media events (upstream emits only for decoded positions)
+	if _, err := e.s.Upload(admin(e.ta), e.devA, "", "up.png", bytes.NewReader(pngBytes)); err != nil {
+		t.Fatal(err)
+	}
+	if len(em.evs) != 1 {
+		t.Fatalf("upload emitted a media event: %+v", em.evs)
+	}
+	// emit failure → no metadata row, no orphan blob
+	before := e.count(t, `SELECT count(*) FROM media`)
+	blobs := blobCount(t, e.root)
+	em.fail = errors.New("boom")
+	if _, err := e.s.Ingest(context.Background(), ref(e.ta, e.devA), "", "x.png", bytes.NewReader(pngBytes), nil, at); err == nil {
+		t.Fatal("ingest succeeded although the event could not be emitted")
+	}
+	if e.count(t, `SELECT count(*) FROM media`) != before || blobCount(t, e.root) != blobs {
+		t.Fatal("failed ingestion left a row or blob behind")
+	}
+	// kind mapping
+	for ct, want := range map[string]string{"video/mp4": "video", "audio/mpeg": "audio", "application/pdf": "file"} {
+		if got := MediaEvent(&Media{ContentType: ct, CapturedAt: at}).Attributes["media"]; got != want {
+			t.Fatalf("%s → %v", ct, got)
+		}
 	}
 }

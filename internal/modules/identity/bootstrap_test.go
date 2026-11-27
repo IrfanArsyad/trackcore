@@ -61,6 +61,13 @@ func TestBootstrapWithGeneratedSetupToken(t *testing.T) {
 	if n := strings.Count(logs.String(), "initial setup required"); n != 1 {
 		t.Fatalf("setup warning logged %d times", n)
 	}
+	// the log names the token file but never contains the token value
+	if strings.Contains(logs.String(), token) {
+		t.Fatal("generated setup token logged")
+	}
+	if !strings.Contains(logs.String(), "setupTokenFile="+path) {
+		t.Fatalf("setup token file path not logged: %s", logs.String())
+	}
 	// restart: same token, no second log line
 	if err := e.m.Start(context.Background()); err != nil {
 		t.Fatal(err)
@@ -114,7 +121,7 @@ func TestBootstrapWithGeneratedSetupToken(t *testing.T) {
 func TestBootstrapConfiguredTokenAndCLI(t *testing.T) {
 	var logs syncBuffer
 	e := newEnv(t, withLog(&logs), withConfig(func(c *config.Config) {
-		c.Security.SetupToken = config.SecretRef{Value: config.Secret("configured-setup-token-value")}
+		c.Security.SetupToken = config.SecretRef{Value: config.Secret("configured-setup-token-value"), Env: "TRACKCORE_SETUP_TOKEN"}
 	}))
 	if err := e.m.Start(context.Background()); err != nil {
 		t.Fatal(err)
@@ -124,6 +131,9 @@ func TestBootstrapConfiguredTokenAndCLI(t *testing.T) {
 	}
 	if strings.Contains(logs.String(), "configured-setup-token-value") {
 		t.Fatal("configured token logged")
+	}
+	if !strings.Contains(logs.String(), "setupTokenEnv=TRACKCORE_SETUP_TOKEN") {
+		t.Fatalf("configured token source not logged: %s", logs.String())
 	}
 	if err := e.s.BootstrapAdmin(context.Background(), "bad", "x", testPassword, "Main"); !errors.Is(err, httpx.ErrValidation) {
 		t.Fatalf("invalid CLI bootstrap: %v", err)

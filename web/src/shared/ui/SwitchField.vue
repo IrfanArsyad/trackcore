@@ -18,7 +18,7 @@ const id = props.id ?? uid('sw')
       v-model="model"
       :disabled="disabled"
       :aria-describedby="hint ? `${id}-hint` : undefined"
-      class="relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border border-border-strong bg-bg-active transition-colors data-[state=checked]:border-transparent data-[state=checked]:bg-moving disabled:opacity-50"
+      class="relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border border-border-strong bg-bg-active transition-colors data-[state=checked]:border-transparent data-[state=checked]:bg-primary-strong disabled:opacity-50"
     >
       <SwitchThumb class="block size-4 translate-x-0.5 rounded-full bg-white shadow transition-transform data-[state=checked]:translate-x-4" />
     </SwitchRoot>

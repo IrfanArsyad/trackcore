@@ -12,6 +12,7 @@ med, err := media.New(media.Deps{
     DeviceAccess: devicesModule.Service, // auth.DeviceAccess
     Devices:      devicesModule.Service, // contracts.DeviceDirectory; optional (rejects unknown devices early)
     Outbox:       ob,                    // optional: enqueues media.created in the metadata tx
+    Events:       evm.Emitter(),         // optional contracts.EventEmitter: device media emits the "media" event
     Config:       cfg.Media,             // storage, path, maxFileBytes, tenantQuotaBytes, retentionDays, s3*
     Log:          log,
 })
@@ -56,10 +57,10 @@ deletes remove the blob immediately; failures are retried by the job).
 | GET | `/media?deviceId=&from=&to=&limit=&cursor=` | any user; device must be visible | newest first by `capturedAt` |
 | POST | `/media` | write-capable user + device visible | multipart: `deviceId` field (or `?deviceId=`) **before** `file`; 201 `Media`; 415 type not allowed/mismatch; 413 too large; 403 quota |
 | GET | `/media/usage` | tenant admin | `{bytes, files, quotaBytes, maxFileBytes, retentionDays}` |
-| GET | `/media/limits` | any authenticated user | `{maxFileBytes, contentTypes[], extensions[], retentionDays, quotaLimited}` for client-side upload validation (no usage or quota values); `Cache-Control: private, max-age=300` |
+| GET | `/media/limits` | any authenticated user | `{maxFileBytes, contentTypes[], extensions[], retentionDays, quotaLimited}` for client-side upload validation (no usage or quota values); `extensions` lists every accepted extension incl. aliases (`jpg`, `jpeg`, `jpe`, `mov`, `qt`, …) from `AllowedTypes` + `extraExtensions` in `sniff.go` — the single source the UI file picker and pre-check use; `Cache-Control: private, max-age=300` |
 | GET | `/media/{id}` | device visible | metadata |
 | GET | `/media/{id}/content[?download=1]` | device visible | `http.ServeContent`: Range/206, If-None-Match (ETag = sha256), `Content-Security-Policy: sandbox`, `nosniff`, inline or attachment |
-| DELETE | `/media/{id}` | write-capable + device write (not device-readonly) | 204 |
+| DELETE | `/media/{id}` | write-capable + device write (not device-readonly) | 204. Device-read-only users may upload (device read) but not delete device evidence, the same rule as position deletion; the UI gates Delete on the `writeDevices` capability |
 
 Upload authorization mirrors upstream `POST /devices/{id}/image` (device
 permission + non-readonly user); deleting requires device write permission.
@@ -74,6 +75,19 @@ permission + non-readonly user); deleting requires device write permission.
 | viewer / readonly with the device | 200 | 403 | 403 |
 | operator with the device | 200 | 201 | 204 (unless deviceReadonly → 403) |
 | tenant admin | 200 | 201 | 204 |
+
+## Events
+
+Device ingestion (`Ingest`, source `device`) emits the upstream
+`Event.TYPE_MEDIA` event (`MediaEventHandler`) through `Deps.Events.Emit`
+in the same transaction as the metadata row: type `media`, key
+`media:<device>:<mediaId>` (replays never duplicate), event time =
+`capturedAt`, `positionId` when linked, attributes `media`
+(`image|video|audio`, `file` for other types), `file` (stored name),
+`mediaId`, `contentType`. The events module enqueues `event.created`, so
+notifications (rule type `media`), WebSocket and forwarding receive it. A
+failing emit rolls the ingestion back (the blob is deleted). User uploads
+(`POST /media`) do not emit events, as upstream.
 
 ## Audit
 

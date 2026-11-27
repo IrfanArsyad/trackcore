@@ -4,6 +4,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { nextTick } from 'vue'
 import { api, ApiError } from '@/shared/api/client'
 import { useSession } from '@/shared/session/session'
+import { useLookups } from '@/shared/session/lookups'
 import SendCommandDialog from './SendCommandDialog.vue'
 
 function principal(over: Record<string, unknown> = {}) {
@@ -120,5 +121,61 @@ describe('SendCommandDialog', () => {
     await mountDialog()
     expect(q('[data-testid="commands-no-permission"]')).not.toBeNull()
     expect(q<HTMLButtonElement>('[data-testid="command-submit"]')!.disabled).toBe(true)
+  })
+
+  it('localises safe-state reasons from their codes (user units)', async () => {
+    vi.spyOn(api, 'post').mockRejectedValueOnce(
+      new ApiError(409, 'unsafe_state', 'command rejected: device is not in a verified safe state', 'rid-3', {
+        commandId: 'c9',
+        reasons: ['device is moving at 10.0 m/s (maximum 1.0 m/s)', 'latest position has no valid GNSS fix'],
+        reasonCodes: [
+          { code: 'device_moving', message: 'device is moving at 10.0 m/s (maximum 1.0 m/s)', params: { speed: 10, maxSpeed: 1 } },
+          { code: 'position_invalid', message: 'latest position has no valid GNSS fix' },
+        ],
+      }),
+    )
+    await mountDialog()
+    await chooseType('engineStop')
+    await click('command-submit')
+    const input = q<HTMLInputElement>('[data-testid="risky-confirm-input"]')!
+    input.value = ' confirm '
+    input.dispatchEvent(new Event('input'))
+    await nextTick()
+    await click('command-submit')
+    const reasons = q('[data-testid="unsafe-reasons"]')!.textContent!
+    expect(reasons).toContain('The device is moving at 36')
+    expect(reasons).toContain('km/h')
+    expect(reasons).not.toContain('m/s')
+    expect(reasons).toContain('The latest position has no valid GNSS fix.')
+  })
+
+  it('explains that saved commands must be linked when none is offered for the device', async () => {
+    useLookups().seed('savedCommands', [{ id: 's1', name: 'Locate' }])
+    await mountDialog()
+    const hint = q('[data-testid="commands-saved-link-hint"]')
+    expect(hint).not.toBeNull()
+    expect(hint!.textContent).toContain('linked')
+  })
+
+  it('shows localised parameter labels and the missing command type labels', async () => {
+    vi.mocked(api.get).mockImplementation(async (path: string) => {
+      if (path === '/commands/types')
+        return {
+          items: [
+            { type: 'positionPeriodic', attributes: [{ key: 'frequency', type: 'number', required: true, min: 1, max: 604800, integer: true }], risky: false, retryable: true },
+            { type: 'deviceIdentification', attributes: [], risky: false, retryable: true },
+            { type: 'factoryReset', attributes: [], risky: true, retryable: false },
+            { type: 'videoStart', attributes: [], risky: false, retryable: false },
+            { type: 'videoStop', attributes: [], risky: false, retryable: false },
+          ],
+        } as never
+      return { items: [] } as never
+    })
+    await mountDialog()
+    const opts = [...q<HTMLSelectElement>('select[name="commandType"]')!.options].map((o) => o.textContent?.trim())
+    expect(opts).toEqual(expect.arrayContaining(['Device identification', 'Factory reset', 'Start video', 'Stop video']))
+    expect(opts).not.toContain('factoryReset')
+    await chooseType('positionPeriodic')
+    expect(document.body.textContent).toContain('Interval (seconds)')
   })
 })

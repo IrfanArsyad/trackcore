@@ -4,11 +4,16 @@ import type { Map as MlMap } from 'maplibre-gl'
 import type { SharePublicDevice } from '@/shared/api/types'
 import { onMapReady, removeLayers, upsertGeoJSON, useMap } from '@/shared/map/context'
 import { bboxOf, type LngLat } from '@/shared/map/geo'
-import { markerStateOf } from '@/shared/status/status'
+import { isStale, markerStateOf } from '@/shared/status/status'
+import { useNow } from '@/shared/composables/dom'
+import { markerImageExpression } from '@/shared/map/markers'
+import { usePreferences } from '@/shared/session/preferences'
 
 /** Markers for the public share page (no clustering; few vehicles). */
+const prefs = usePreferences()
 const props = defineProps<{ items: SharePublicDevice[] }>()
 const { map } = useMap()
+const now = useNow(30_000)
 const SRC = 'shared-vehicles'
 const LAYER = 'shared-vehicles-markers'
 let fitted = false
@@ -19,7 +24,10 @@ const fc = computed<GeoJSON.FeatureCollection>(() => ({
     .filter((d) => Number.isFinite(d.latitude) && Number.isFinite(d.longitude))
     .map((d) => ({
       type: 'Feature',
-      properties: { state: markerStateOf({ status: d.status }, { speed: d.speed, attributes: {} }), course: d.course ?? 0 },
+      properties: {
+        state: markerStateOf({ status: d.status }, { speed: d.speed, attributes: {} }, isStale(d.status, d.fixTime, now.value)),
+        course: d.course ?? 0,
+      },
       geometry: { type: 'Point', coordinates: [d.longitude, d.latitude] },
     })),
 }))
@@ -33,6 +41,13 @@ function fit(m: MlMap) {
   else m.fitBounds([[bb[0], bb[1]], [bb[2], bb[3]]], { padding: 64, maxZoom: 15, animate: false })
 }
 
+watch(
+  () => prefs.markerStyle,
+  (style) => {
+    if (map.value?.getLayer(LAYER)) map.value.setLayoutProperty(LAYER, 'icon-image', markerImageExpression(style))
+  },
+)
+
 onMapReady(
   (m) => {
     upsertGeoJSON(m, SRC, fc.value)
@@ -41,7 +56,7 @@ onMapReady(
       type: 'symbol',
       source: SRC,
       layout: {
-        'icon-image': ['concat', 'marker-', ['get', 'state']],
+        'icon-image': markerImageExpression(prefs.markerStyle),
         'icon-rotate': ['get', 'course'],
         'icon-rotation-alignment': 'map',
         'icon-allow-overlap': true,

@@ -28,6 +28,11 @@ describe('status indicators', () => {
     expect(w.find('svg').exists()).toBe(true)
     expect(mount(MotionBadge, { props: { motion: null } }).text()).toContain('No position')
     expect(mount(MotionBadge, { props: { motion: 'moving', alarm: 'sos' } }).text()).toContain('Alarm: SOS')
+    const stale = mount(MotionBadge, { props: { motion: null, stale: true } })
+    expect(stale.text()).toContain('Outdated')
+    expect(stale.attributes('data-stale')).toBe('true')
+    expect(stale.attributes('title')).toContain('last known')
+    expect(stale.find('svg').exists()).toBe(true)
   })
   it('render connection status separately with accessible text when icon-only', () => {
     const w = mount(ConnectionBadge, { props: { status: 'offline', iconOnly: true } })

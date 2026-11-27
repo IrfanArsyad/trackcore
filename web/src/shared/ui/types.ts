@@ -18,6 +18,8 @@ export interface Column<Row = Record<string, unknown>> {
   /** Hide below the md breakpoint. */
   hideOnMobile?: boolean
   width?: string
+  /** Keeps the cell on one line (dates, names, codes); right-aligned columns never wrap. */
+  nowrap?: boolean
 }
 
 export interface MenuAction {

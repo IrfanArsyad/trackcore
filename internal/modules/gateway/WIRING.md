@@ -83,9 +83,12 @@ id `gateway`, deps `platform`, required. Owned tables:
 * Backpressure: a bounded pool (`ingestWorkers`, `ingestQueue`); a connection
   waiting for queue space stops reading its socket. UDP peers have bounded
   inboxes (overflow counted, never ACKed). HTTP requests block likewise.
-* Unknown devices: per-IP attempt rate (`unknownRateLimit`/s) bounds DB work;
-  identifiers are quarantined after `quarantineAfter` attempts for
-  `quarantineDuration` (also IPs failing with many identifiers).
+* Unknown devices: data from an unregistered identifier is never stored; the
+  connection is closed without ACK and the attempt recorded in
+  `unknown_devices` (per-IP attempt rate `unknownRateLimit`/s bounds DB work).
+  Quarantine is temporary, not "until registered": an identifier (or an IP
+  failing with many identifiers) is blocked for `quarantineDuration` after
+  `quarantineAfter` attempts; register/delete lifts it immediately.
 
 ## Routes (`/api/v1`, server administrator only; 401/403 otherwise)
 
@@ -98,7 +101,7 @@ id `gateway`, deps `platform`, required. Owned tables:
 | GET | /admin/packets?protocol=&uniqueId=&limit=&cursor=&source=db\|memory | redacted hex, newest first, keyset cursor (packet id) |
 | POST | /admin/packets/replay | `{protocol, hex, transport?, uniqueId?, model?, options?}` or `{protocol, http:{method,url,contentType,body}}`; isolated decode, no persistence, bounded (64 KiB, 256 frames, 5 s); audited |
 | GET | /admin/unknown-devices?protocol=&limit=&cursor= | persisted attempts with count/quarantine |
-| POST | /admin/unknown-devices/{uniqueId}/register | `{tenantId, name?, protocol?}` -> `DeviceDirectory.RegisterUnknown`; record removed, quarantine lifted, audited (`name` is recorded in the audit only: the contract has no name parameter) |
+| POST | /admin/unknown-devices/{uniqueId}/register | `{tenantId, name?, protocol?}` -> `DeviceDirectory.RegisterUnknown`; record removed, quarantine lifted, audited. `name` becomes the device name (empty = the identifier); the device is not linked to any user (tenant administrators see it; link it via permissions). `protocol` is recorded in the audit; the device's `protocol` field is set by its first accepted connection |
 | DELETE | /admin/unknown-devices/{uniqueId} | discard + lift quarantine, audited |
 
 ## Jobs

@@ -9,7 +9,7 @@ import type { SelectOption } from '@/shared/ui/types'
 
 /** Compact multi-select: button showing the selection + popover checklist with search. */
 const model = defineModel<string[]>({ default: () => [] })
-const props = defineProps<{ label: string; options: SelectOption<string>[]; placeholder?: string; testid?: string }>()
+const props = defineProps<{ label: string; options: SelectOption<string>[]; placeholder?: string; testid?: string; hint?: string; error?: string; disabled?: boolean }>()
 const { t } = useI18n()
 const id = uid('ms')
 const search = ref('')
@@ -21,8 +21,9 @@ const filtered = computed(() => {
 const summary = computed(() => {
   if (!model.value.length) return props.placeholder ?? t('common.none')
   if (model.value.length === 1) return props.options.find((o) => o.value === model.value[0])?.label ?? model.value[0]
-  return t('reports.selectedCount', { count: model.value.length })
+  return t('common.selectedCount', { count: model.value.length })
 })
+const describedBy = computed(() => (props.error ? `${id}-err` : props.hint ? `${id}-hint` : undefined))
 
 function toggle(v: string, on: boolean) {
   const s = new Set(model.value)
@@ -40,11 +41,14 @@ function all(on: boolean) {
     <span :id="`${id}-label`" class="tc-label">{{ label }}</span>
     <PopoverRoot>
       <PopoverTrigger
-        class="tc-input flex items-center justify-between gap-2 text-left"
+        class="tc-input flex items-center justify-between gap-2 text-left disabled:cursor-not-allowed disabled:opacity-60"
         :aria-labelledby="`${id}-label ${id}-value`"
+        :aria-describedby="describedBy"
+        :aria-invalid="error ? 'true' : undefined"
+        :disabled="disabled"
         :data-testid="testid"
       >
-        <span :id="`${id}-value`" class="truncate" :class="model.length ? '' : 'text-subtle'">{{ summary }}</span>
+        <span :id="`${id}-value`" class="truncate" :class="model.length ? '' : 'text-muted'">{{ summary }}</span>
         <ChevronDown class="size-4 shrink-0 text-muted" aria-hidden="true" />
       </PopoverTrigger>
       <PopoverPortal>
@@ -70,5 +74,7 @@ function all(on: boolean) {
         </PopoverContent>
       </PopoverPortal>
     </PopoverRoot>
+    <p v-if="error" :id="`${id}-err`" class="mt-1 text-xs text-danger" role="alert">{{ error }}</p>
+    <p v-else-if="hint" :id="`${id}-hint`" class="mt-1 text-xs text-muted">{{ hint }}</p>
   </div>
 </template>

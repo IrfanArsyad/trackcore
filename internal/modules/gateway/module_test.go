@@ -496,6 +496,9 @@ func TestUnknownDevices(t *testing.T) {
 	if r := e.dev.Registered(); len(r) != 1 || r[0] != "ghost" {
 		t.Fatalf("devices module not called: %v", r)
 	}
+	if n := e.dev.RegisteredName("ghost"); n != "Ghost truck" {
+		t.Fatalf("name not passed to the devices module (it becomes the device name): %q", n)
+	}
 	_, b = e.do("sa", "GET", "/admin/unknown-devices", nil)
 	_ = json.Unmarshal(b, &list)
 	if len(list.Items) != 0 {

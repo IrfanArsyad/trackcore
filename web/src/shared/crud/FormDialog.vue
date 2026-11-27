@@ -2,7 +2,7 @@
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { isApiError } from '@/shared/api/client'
-import { errorMessage, errorRequestId } from '@/shared/composables/errors'
+import { errorDetail, errorMessage, errorRequestId } from '@/shared/composables/errors'
 import Dialog from '@/shared/ui/Dialog.vue'
 import Button from '@/shared/ui/Button.vue'
 import FormRenderer from './FormRenderer.vue'
@@ -93,6 +93,7 @@ async function onSubmit() {
     <form id="tc-form-dialog" novalidate @submit.prevent="onSubmit">
       <div v-if="formError" class="mb-4 rounded-lg border border-danger/40 bg-danger-soft px-3 py-2 text-[13px] text-danger" role="alert" data-testid="form-error">
         <p>{{ errorMessage(formError) }}</p>
+        <p v-if="errorDetail(formError)" class="mt-0.5 text-[12px] opacity-80">{{ errorDetail(formError) }}</p>
         <ul v-if="otherFieldErrors.length" class="mt-1 list-disc pl-4">
           <li v-for="fe in otherFieldErrors" :key="fe.field"><span class="font-mono text-[11px]">{{ fe.field }}</span>: {{ fe.message }}</li>
         </ul>

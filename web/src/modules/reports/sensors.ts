@@ -1,3 +1,5 @@
+import { unitsFromRegistry } from './chartScale'
+
 /** Core numeric position fields usable as chart keys besides telemetry sensors. */
 export const CORE_CHART_KEYS = ['speed', 'altitude', 'course', 'accuracy'] as const
 
@@ -21,4 +23,32 @@ export function chartKeysFromRegistry(raw: unknown): string[] {
     }
   }
   return [...keys].filter((k) => /^[A-Za-z][A-Za-z0-9_.]{0,63}$/.test(k))
+}
+
+export interface SensorRegistry {
+  /** Numeric chart keys (core fields + numeric sensors). */
+  keys: string[]
+  /** Registry unit per key (SI as delivered by the API). */
+  units: Record<string, string>
+}
+
+let cached: Promise<SensorRegistry> | null = null
+
+/** `GET /telemetry/sensors`, loaded once per session (empty on failure, retried next time). */
+export function loadSensorRegistry(get: (path: string) => Promise<unknown>): Promise<SensorRegistry> {
+  if (!cached) {
+    cached = get('/telemetry/sensors').then(
+      (raw) => ({ keys: chartKeysFromRegistry(raw), units: unitsFromRegistry(raw) }),
+      () => {
+        cached = null
+        return { keys: [], units: {} }
+      },
+    )
+  }
+  return cached
+}
+
+/** Test hook. */
+export function resetSensorRegistry(): void {
+  cached = null
 }

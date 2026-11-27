@@ -4,7 +4,8 @@ import { useI18n } from 'vue-i18n'
 import { api } from '@/shared/api/client'
 import type { Maintenance } from '@/shared/api/types'
 import { usePreferences } from '@/shared/session/preferences'
-import { distanceToSI, DISTANCE_LABEL } from '@/shared/format/units'
+import { distanceLabel, distanceToSI } from '@/shared/format/units'
+import { intlLocale } from '@/shared/i18n'
 import FormDialog from '@/shared/crud/FormDialog.vue'
 import { hoursToApi } from '../units'
 import type { FieldDef, FormModel } from '@/shared/crud/types'
@@ -18,7 +19,7 @@ const prefs = usePreferences()
 
 const fields = computed<FieldDef[]>(() => [
   { key: 'deviceId', label: t('common.device'), type: 'entity', entity: 'devices', required: true },
-  { key: 'odometer', label: t('maintenance.odometerAt', { unit: DISTANCE_LABEL[prefs.distanceUnit] }), type: 'number', min: 0, hint: t('maintenance.optional') },
+  { key: 'odometer', label: t('maintenance.odometerAt', { unit: distanceLabel(prefs.distanceUnit, intlLocale(prefs.locale)) }), type: 'number', min: 0, hint: t('maintenance.optional') },
   { key: 'hours', label: t('maintenance.engineHoursAt'), type: 'number', min: 0, hint: t('maintenance.optional') },
   { key: 'notes', label: t('common.notes'), type: 'textarea', rows: 3 },
 ])

@@ -12,6 +12,7 @@ import Badge from '@/shared/ui/Badge.vue'
 import ForwarderDeliveriesDialog from '../components/ForwarderDeliveriesDialog.vue'
 import { AUTH_TYPES, dataOptionsFor, FORWARDER_TYPES, formToForwarder, forwarderToForm, isRaw, validAddress, validHeaderLines, validUrl, type Forwarder } from '../forwarder'
 import { useLookups } from '@/shared/session/lookups'
+import { EVENT_TYPES } from '@/modules/events/eventTypes'
 
 /** Forwarders (TC-23, tenant admin): JSON/URL/TCP/UDP targets, filters, auth, signing, test, delivery log. */
 const { t, te } = useI18n()
@@ -20,11 +21,8 @@ const canWrite = computed(() => session.can('admin') && session.can('write'))
 const lookups = useLookups()
 void lookups.ensure('devices').catch(() => undefined)
 void lookups.ensure('groups').catch(() => undefined)
-const EVENT_TYPES = [
-  'commandResult', 'deviceOnline', 'deviceUnknown', 'deviceOffline', 'deviceInactive', 'queuedCommandSent', 'deviceMoving', 'deviceStopped',
-  'deviceOverspeed', 'deviceFuelDrop', 'deviceFuelIncrease', 'geofenceEnter', 'geofenceExit', 'geofenceDwell', 'alarm', 'ignitionOn',
-  'ignitionOff', 'maintenance', 'textMessage', 'driverChanged', 'media', 'proximity', 'custom',
-]
+// Event filter options come from the single UI copy of the server registry
+// (contracts.EventTypes, guarded by forwarder.spec.ts); the server rejects unknown types.
 function eventLabel(e: string): string {
   return te(`eventTypes.${e}`) ? t(`eventTypes.${e}`) : e
 }
@@ -104,8 +102,15 @@ const fields = (mode: 'create' | 'edit', item?: Forwarder): FieldDef[] => [
     type: 'password',
     hint: mode === 'edit' && item?.signingSecretSet ? t('forwarders.secretKeep') : t('forwarders.secretHint'),
     autocomplete: 'new-password',
-    visible: (f) => !isRaw(f.type),
+    visible: (f) => !isRaw(f.type) && f.clearSigningSecret !== true,
     validate: (v) => (typeof v === 'string' && v && v.length < 16 ? t('validation.minLength', { min: 16 }) : undefined),
+  },
+  {
+    key: 'clearSigningSecret',
+    label: t('forwarders.clearSecret'),
+    type: 'switch',
+    hint: t('forwarders.clearSecretHint'),
+    visible: (f) => mode === 'edit' && !!item?.signingSecretSet && !isRaw(f.type),
   },
   {
     key: 'deviceIds',
@@ -146,6 +151,7 @@ const defaults = (): FormModel => ({
   authUsername: '',
   authSecret: '',
   signingSecret: '',
+  clearSigningSecret: false,
   timeoutMs: 10000,
   maxQueue: 10000,
   attributes: {},

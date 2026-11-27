@@ -29,14 +29,18 @@ streams with 1001 (going away) and rejects new upgrades with 503.
 ## Routes
 | Method | Path | Notes |
 |---|---|---|
-| GET | /tracking/snapshot?q=&status=&motion=&favorites=&sort= | `{devices:[TrackedDevice], positions:[Position], serverTime}`; search/filter/sort (name·lastUpdate·status·motion) |
+| GET | /tracking/snapshot?q=&status=&motion=&favorites=&sort= | `{devices:[TrackedDevice], positions:[Position], serverTime, staleAfter}` (`staleAfter` seconds = `tracking.offlineTimeout`); search/filter/sort (name·lastUpdate·status·motion) |
 | GET/PUT | /tracking/favorites | `{deviceIds:[]}` per user; PUT replaces; every id must be visible (404), ≤ 1000. Allowed for viewer/read-only accounts (personal UI state) |
-| GET | /tracking/map-config | config.Map + settings `map.defaultLatitude/Longitude/Zoom`, `map.styleUrl`, `map.tileUrl`, `map.attribution`, `map.layers` ([{id,name,type:raster|vector,url,attribution,maxZoom,overlay,default}]), `map.clustering`; invalid values ignored. Tenant overlays from `Deps.Overlays` (`Overlays(ctx, tenant) ([]tracking.Overlay, error)`; Overlay = id, name, urlTemplate, type xyz\|wms, attribution, minZoom, maxZoom, opacity, position) are appended as `{id:"overlay:<id>", type:"raster", source:"xyz"\|"wms", overlay:true, minZoom, maxZoom, opacity, position}` sorted by position; invalid entries (non-http(s) URL, unknown type) are skipped and a source error only drops the overlays |
+| GET | /tracking/map-config | config.Map + settings `map.defaultLatitude/Longitude/Zoom`, `map.styleUrl`, `map.tileUrl`, `map.attribution`, `map.layers` (string list of basemap ids — catalogue `map.basemaps` ids plus `style`/`tiles` for `map.styleUrl`/`map.tileUrl` — offered in that order, first = default; empty = every enabled basemap; unknown ids ignored, all-unknown keeps the catalogue), `map.clustering` (bool, default config `map.clustering: true`; `clustering:{enabled,maxZoom:12,radius:48}`); invalid values ignored. `map.basemaps: []` removes the internet catalogue (offline sites, see docs/runbooks/offline-operation.md). Tenant overlays from `Deps.Overlays` (`Overlays(ctx, tenant) ([]tracking.Overlay, error)`; Overlay = id, name, urlTemplate, type xyz\|wms, attribution, minZoom, maxZoom, opacity, position) are appended as `{id:"overlay:<id>", type:"raster", source:"xyz"\|"wms", overlay:true, minZoom, maxZoom, opacity, position}` sorted by position; invalid entries (non-http(s) URL, unknown type) are skipped and a source error only drops the overlays |
 | WS | /ws/v1/tracking | see protocol below |
 
 `TrackedDevice` = `contracts.DeviceInfo` + `connection` (online/offline/unknown) +
 `motion` (moving/idle/stopped/unknown: speed > `events.motionSpeedThreshold` or
-`motion` attribute → moving; else ignition on → idle; else stopped) + `favorite`,
+`motion` attribute → moving; else ignition on → idle; else stopped) + `stale`
+(the device is offline or the fix is older than `tracking.offlineTimeout`: motion
+is then `unknown` — a vehicle that stopped reporting at speed is not shown as
+moving; speed/course stay the last known values; re-derived on every position,
+status and device change) + `favorite`,
 `positionId`, `fixTime`, `latitude`, `longitude`, `speed`, `course` (directional
 markers), `valid`, `address`, `sensors` (live attributes), `lastUpdate`.
 

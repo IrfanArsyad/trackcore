@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onMounted, reactive, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { FileSpreadsheet, FileText, Hourglass, Play } from '@lucide/vue'
-import { api } from '@/shared/api/client'
-import { downloadUrl } from '@/shared/api/download'
+import { DropdownMenuContent, DropdownMenuItem, DropdownMenuPortal, DropdownMenuRoot, DropdownMenuTrigger } from 'reka-ui'
+import { ChevronDown, FileSpreadsheet, FileText, Hourglass, Play } from '@lucide/vue'
+import { api, ApiError, isApiError } from '@/shared/api/client'
+import { fetchDownload } from '@/shared/api/download'
 import { useFormat } from '@/shared/composables/useFormat'
+import { errorMessage } from '@/shared/composables/errors'
 import { toast } from '@/shared/composables/toast'
 import { usePreferences } from '@/shared/session/preferences'
 import { useSession } from '@/shared/session/session'
@@ -13,18 +15,20 @@ import { presetRange, supportedTimeZones } from '@/shared/format/time'
 import type { Device } from '@/shared/api/types'
 import Tabs from '@/shared/ui/Tabs.vue'
 import SelectField from '@/shared/ui/SelectField.vue'
-import EntitySelect from '@/shared/ui/EntitySelect.vue'
 import DateRangePicker from '@/shared/ui/DateRangePicker.vue'
 import TextField from '@/shared/ui/TextField.vue'
 import DataTable from '@/shared/ui/DataTable.vue'
 import States from '@/shared/ui/States.vue'
 import Button from '@/shared/ui/Button.vue'
-import MultiSelect from '../components/MultiSelect.vue'
+import MultiSelect from '@/shared/ui/MultiSelect.vue'
 import CheckboxField from '@/shared/ui/CheckboxField.vue'
 import { useMaintenanceFormat } from '@/modules/maintenance/useMaintenanceFormat'
-import { chartKeysFromRegistry } from '../sensors'
-// ECharts is only downloaded when a chart report is displayed.
+import { loadSensorRegistry } from '../sensors'
+import { chartScale, type ChartScale } from '../chartScale'
+import { combinedItems, type CombinedItem } from '../combined'
+// ECharts and MapLibre are only downloaded when a chart / combined report is displayed.
 const ReportChart = defineAsyncComponent(() => import('../components/ReportChart.vue'))
+const CombinedReportMap = defineAsyncComponent(() => import('../components/CombinedReportMap.vue'))
 import JobsPanel from '../components/JobsPanel.vue'
 import SchedulesPanel from '../components/SchedulesPanel.vue'
 import { EVENT_TYPES, eventTypeLabel } from '@/modules/events/eventTypes'
@@ -56,7 +60,7 @@ const range = presetRange('today', prefs.timeZone)
 const f = reactive<ReportFilters>({
   kind: 'summary',
   deviceIds: [],
-  groupId: null,
+  groupIds: [],
   from: range.from,
   to: range.to,
   timezone: prefs.timeZone,
@@ -68,14 +72,13 @@ const f = reactive<ReportFilters>({
 const mf = useMaintenanceFormat()
 const keysText = ref('')
 const sensorKeys = ref<string[]>([])
+const sensorUnits = ref<Record<string, string>>({})
 
 onMounted(async () => {
   for (const k of ['devices', 'groups', 'geofences', 'drivers', 'maintenance'] as const) void lookups.ensure(k).catch(() => undefined)
-  try {
-    sensorKeys.value = chartKeysFromRegistry(await api.get<unknown>('/telemetry/sensors'))
-  } catch {
-    sensorKeys.value = []
-  }
+  const reg = await loadSensorRegistry((p) => api.get<unknown>(p))
+  sensorKeys.value = reg.keys
+  sensorUnits.value = reg.units
 })
 
 const kindLabel = (k: string) => (te(`reports.kinds.${k}`) ? t(`reports.kinds.${k}`) : k)
@@ -85,6 +88,7 @@ const kindModel = computed({
   set: (v: string | null | undefined) => {
     f.kind = (v ?? 'summary') as ReportKind
     rows.value = []
+    combined.value = []
     ran.value = false
   },
 })
@@ -94,6 +98,12 @@ const deviceOptions = computed(() =>
     .map((d) => ({ value: d.id, label: d.name || d.uniqueId }))
     .sort((a, b) => a.label.localeCompare(b.label)),
 )
+const groupOptions = computed(() =>
+  lookups
+    .list<{ id: string; name: string }>('groups')
+    .map((g) => ({ value: g.id, label: g.name || g.id }))
+    .sort((a, b) => a.label.localeCompare(b.label)),
+)
 const geofenceOptions = computed(() =>
   lookups
     .list<{ id: string; name: string }>('geofences')
@@ -101,10 +111,10 @@ const geofenceOptions = computed(() =>
     .sort((a, b) => a.label.localeCompare(b.label)),
 )
 const typeOptions = computed(() => EVENT_TYPES.map((v) => ({ value: v as string, label: eventTypeLabel(v, { t, te }) })))
-const keyOptions = computed(() => sensorKeys.value.map((k) => ({ value: k, label: k })))
+const keyLabel = (k: string) => (te(`reports.chartKeys.${k}`) ? t(`reports.chartKeys.${k}`) : k)
+const keyOptions = computed(() => sensorKeys.value.map((k) => ({ value: k, label: keyLabel(k) === k ? k : `${keyLabel(k)} (${k})` })))
 const tzOptions = supportedTimeZones().map((z) => ({ value: z, label: z }))
 const tzModel = computed({ get: () => f.timezone, set: (v: string | null | undefined) => (f.timezone = v || prefs.timeZone) })
-const groupModel = computed({ get: () => f.groupId, set: (v: string | null | undefined) => (f.groupId = v ?? null) })
 
 watch(keysText, (v) => {
   if (!sensorKeys.value.length) f.keys = v.split(/[,\s]+/).map((s) => s.trim()).filter(Boolean)
@@ -113,36 +123,54 @@ watch(keysText, (v) => {
 const valid = computed(() => filtersValid(f))
 const problem = computed(() => {
   if (!f.from || !f.to || Date.parse(f.from) >= Date.parse(f.to)) return t('range.invalid')
-  if (needsTarget(f.kind) && !f.deviceIds.length && !f.groupId) return t('reports.targetRequired')
+  if (needsTarget(f.kind) && !f.deviceIds.length && !f.groupIds.length) return t('reports.targetRequired')
   if (f.kind === 'chart' && !f.keys.length) return t('reports.keysRequired')
   if (f.kind === 'geofences' && !f.geofenceIds?.length) return t('reports.geofencesRequired')
   return ''
 })
 
 const rows = shallowRef<Row[]>([])
+const combined = shallowRef<CombinedItem[]>([])
+const selectedEvent = ref<string | null>(null)
 const ran = ref(false)
 const loading = ref(false)
 const error = ref<unknown>(null)
 const shownKind = ref<ReportKind>('summary')
 const shownKeys = ref<string[]>([])
 
+/** API errors keep their request id but carry the localised text (limits included). */
+function localized(e: unknown): unknown {
+  return isApiError(e) ? new ApiError(e.status, e.code, errorMessage(e), e.requestId, e.details) : e
+}
+
 async function run() {
   if (!valid.value) return
   loading.value = true
   error.value = null
+  selectedEvent.value = null
   try {
     const res = await api.get<unknown>(`/reports/${f.kind}`, reportQuery(f, 'json'))
     shownKind.value = f.kind
     shownKeys.value = [...f.keys]
     rows.value = normalizeRows(res, f.kind)
+    combined.value = f.kind === 'combined' ? combinedItems(res) : []
     ran.value = true
   } catch (e) {
-    error.value = e
+    error.value = localized(e)
     rows.value = []
+    combined.value = []
     ran.value = true
   } finally {
     loading.value = false
   }
+}
+
+const unitPrefs = computed(() => ({ speedUnit: prefs.speedUnit, distanceUnit: prefs.distanceUnit, volumeUnit: prefs.volumeUnit, speedLabel: fmt.speedLabel() }))
+const scaleFor = (key: string): ChartScale => chartScale(key, sensorUnits.value[key], unitPrefs.value)
+function chartValue(key: string, v: number | undefined): string {
+  if (v === undefined) return '–'
+  const sc = scaleFor(key)
+  return `${fmt.number(sc.convert(v), sc.digits)}${sc.unit ? ` ${sc.unit}` : ''}`
 }
 
 const ctx = computed<ColumnCtx>(() => ({
@@ -151,25 +179,42 @@ const ctx = computed<ColumnCtx>(() => ({
   dateTime: (v) => fmt.dateTime(v),
   speed: (v) => fmt.speed(v),
   distance: (v) => fmt.distance(v),
+  odometer: (v) => fmt.odometer(v),
   duration: (v) => fmt.duration(v),
   volume: (v) => fmt.volume(v),
   number: (v, d) => fmt.number(v, d),
   coords: (a, b) => fmt.coords(a, b),
   name: (k, id) => lookups.name(k, id),
   maintenanceValue: (type, v) => mf.value(type, 'value', v),
+  chartValue,
+  chartKey: keyLabel,
 }))
 const columns = computed(() => columnsFor(shownKind.value, rows.value, ctx.value, shownKeys.value))
 const chart = computed(() => (shownKind.value === 'chart' ? chartSeries(rows.value, shownKeys.value) : null))
+const showMap = computed(() => shownKind.value === 'combined' && !error.value && combined.value.some((c) => c.route.length > 0 || c.positions.length > 0))
 let rowSeq = 0
 const keyed = new WeakMap<Row, number>()
 function rowKey(r: Row): string | number {
+  if (typeof r.markerKey === 'string') return r.markerKey
   if (typeof r.id === 'string' || typeof r.id === 'number') return r.id
   if (!keyed.has(r)) keyed.set(r, ++rowSeq)
   return keyed.get(r) as number
 }
+function onRowClick(r: Row) {
+  if (shownKind.value === 'combined' && typeof r.markerKey === 'string') selectedEvent.value = r.markerKey
+}
 
-function href(format: ReportFormat) {
-  return downloadUrl(`/reports/${f.kind}`, reportQuery(f, format))
+const exporting = ref<ReportFormat | null>(null)
+async function exportReport(format: ReportFormat) {
+  if (!valid.value || exporting.value) return
+  exporting.value = format
+  try {
+    await fetchDownload(`/reports/${f.kind}`, reportQuery(f, format), `${f.kind}.${format}`)
+  } catch (e) {
+    toast.fromError(e)
+  } finally {
+    exporting.value = null
+  }
 }
 
 const queuing = ref(false)
@@ -204,7 +249,7 @@ const tabs = computed(() => [
           <SelectField v-model="kindModel" :label="t('reports.kind')" :options="kindOptions" data-testid="report-kind" />
           <template v-if="needsTarget(f.kind)">
             <MultiSelect v-model="f.deviceIds" :label="t('common.devices')" :options="deviceOptions" :placeholder="t('reports.noDevices')" testid="report-devices" />
-            <EntitySelect v-model="groupModel" kind="groups" :label="t('common.group')" :placeholder="t('common.none')" />
+            <MultiSelect v-model="f.groupIds" :label="t('reports.groups')" :options="groupOptions" :placeholder="t('reports.noGroups')" testid="report-groups" />
           </template>
           <SelectField v-model="tzModel" :label="t('common.timezone')" :options="tzOptions" />
           <DateRangePicker v-model:from="f.from" v-model:to="f.to" initial-preset="today" class="md:col-span-2 xl:col-span-4" />
@@ -220,19 +265,36 @@ const tabs = computed(() => [
           />
           <MultiSelect v-if="f.kind === 'events'" v-model="f.types" :label="t('reports.eventTypes')" :options="typeOptions" :placeholder="t('eventTypes.allEvents')" class="md:col-span-2" />
           <template v-if="f.kind === 'chart'">
-            <MultiSelect v-if="keyOptions.length" v-model="f.keys" :label="t('reports.keys')" :options="keyOptions" :placeholder="t('common.select')" class="md:col-span-2" />
+            <MultiSelect v-if="keyOptions.length" v-model="f.keys" :label="t('reports.keys')" :options="keyOptions" :placeholder="t('common.select')" :hint="t('reports.keysUnitsHint')" class="md:col-span-2" />
             <TextField v-else v-model="keysText" :label="t('reports.keys')" :hint="t('reports.keysHint')" placeholder="speed, fuel, power" class="md:col-span-2" />
           </template>
           <div class="flex flex-wrap items-center gap-2 md:col-span-2 xl:col-span-4">
             <Button type="submit" variant="primary" :icon="Play" :loading="loading" :disabled="!valid" data-testid="report-run">{{ t('reports.show') }}</Button>
             <template v-if="valid">
-              <a :href="href('csv')" class="inline-flex h-9 items-center gap-1.5 rounded-md border border-border px-3 text-[13px] font-medium hover:bg-bg-hover" data-testid="report-csv" download>
-                <FileText class="size-4" aria-hidden="true" />CSV
-              </a>
-              <a :href="href('xlsx')" class="inline-flex h-9 items-center gap-1.5 rounded-md border border-border px-3 text-[13px] font-medium hover:bg-bg-hover" data-testid="report-xlsx" download>
-                <FileSpreadsheet class="size-4" aria-hidden="true" />XLSX
-              </a>
-              <Button :icon="Hourglass" :loading="queuing" data-testid="report-queue" @click="queueJob('xlsx')">{{ t('reports.runInBackground') }}</Button>
+              <Button variant="outline" :icon="FileText" :loading="exporting === 'csv'" :disabled="!!exporting" data-testid="report-csv" @click="exportReport('csv')">CSV</Button>
+              <Button variant="outline" :icon="FileSpreadsheet" :loading="exporting === 'xlsx'" :disabled="!!exporting" data-testid="report-xlsx" @click="exportReport('xlsx')">XLSX</Button>
+              <DropdownMenuRoot :modal="false">
+                <DropdownMenuTrigger as-child>
+                  <Button :icon="Hourglass" :loading="queuing" data-testid="report-queue">
+                    {{ t('reports.runInBackground') }}
+                    <ChevronDown class="size-3.5 text-muted" aria-hidden="true" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuPortal>
+                  <DropdownMenuContent align="start" :side-offset="4" class="z-50 min-w-44 rounded-lg border border-border bg-surface-raised p-1 text-[13px] shadow-pop">
+                    <DropdownMenuItem
+                      v-for="fm in ['xlsx', 'csv'] as const"
+                      :key="fm"
+                      class="flex cursor-pointer items-center gap-2 rounded-md px-2.5 py-1.5 outline-none data-[highlighted]:bg-bg-hover"
+                      :data-testid="`report-queue-${fm}`"
+                      @select="queueJob(fm)"
+                    >
+                      <component :is="fm === 'xlsx' ? FileSpreadsheet : FileText" class="size-4" aria-hidden="true" />
+                      {{ t('reports.queueAs', { format: fm.toUpperCase() }) }}
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenuPortal>
+              </DropdownMenuRoot>
             </template>
             <p v-else class="text-[13px] text-muted" role="status">{{ problem }}</p>
           </div>
@@ -240,14 +302,17 @@ const tabs = computed(() => [
 
         <section v-if="ran || loading" :aria-label="t('reports.results')" aria-live="polite">
           <States v-if="chart && !error" :loading="loading" :empty="!loading && !rows.length" :empty-title="t('reports.noData')" :empty-hint="t('reports.noDataHint')">
-            <ReportChart :data="chart" />
+            <ReportChart :data="chart" :scale-for="scaleFor" :key-label="keyLabel" />
             <details class="mt-3">
               <summary class="cursor-pointer text-[13px] font-medium">{{ t('reports.dataTable') }}</summary>
               <div class="mt-2"><DataTable :columns="columns" :rows="rows" :row-key="rowKey" :caption="kindLabel(shownKind)" dense /></div>
             </details>
           </States>
           <template v-else>
-            <p v-if="rows.length" class="mb-2 text-xs text-muted">{{ t('common.itemsCount', { count: rows.length }) }}</p>
+            <CombinedReportMap v-if="showMap && !loading" class="mb-3" :items="combined" :selected="selectedEvent" @select="selectedEvent = $event" />
+            <p v-if="rows.length" class="mb-2 text-xs text-muted">
+              {{ t('common.itemsCount', { count: rows.length }) }}<template v-if="showMap"> · {{ t('reports.combinedHint') }}</template>
+            </p>
             <div data-testid="report-table">
               <DataTable
                 :columns="columns"
@@ -257,7 +322,10 @@ const tabs = computed(() => [
                 :loading="loading"
                 :error="error"
                 :empty-title="t('reports.noData')"
-                :empty-hint="t('reports.noDataHint')"
+                :empty-hint="shownKind === 'combined' && combined.length ? t('reports.combinedNoEvents') : t('reports.noDataHint')"
+                :selected-key="shownKind === 'combined' ? selectedEvent : null"
+                :clickable="shownKind === 'combined'"
+                @row-click="onRowClick"
                 @retry="run"
               />
             </div>

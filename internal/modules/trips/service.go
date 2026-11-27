@@ -1,7 +1,9 @@
 package trips
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -241,6 +243,10 @@ type rebuildReq struct {
 	snap  *stateRow
 	from  *time.Time
 	until *key
+	// rejoin (recalculation, new logic): once the replay has passed this
+	// time, it ends at the first checkpoint equal to the stored one (see
+	// replayStop) instead of replaying through the newest position.
+	rejoin *time.Time
 }
 
 type rebuildPlan struct {
@@ -248,6 +254,12 @@ type rebuildPlan struct {
 	closed      []segment
 	state       State
 	open        *segment
+	// cut is set when the replay rejoined the stored output: only rows
+	// starting in [anchorStart, cut) are replaced; rows from cut on and the
+	// device state row are kept (they are what the replay would reproduce).
+	cut *snap
+	// rejoinedAt is the closing position fix time of the rejoining checkpoint.
+	rejoinedAt time.Time
 }
 
 // sameSnapshot reports whether the locked state still equals the planned one.
@@ -267,7 +279,7 @@ func sameSnapshot(a, b *stateRow) bool {
 // the snapshot. extra runs inside the commit transaction (audit).
 func (s *Service) rebuildOptimistic(ctx context.Context, tenant, device uuid.UUID, cfg Config, req rebuildReq,
 	extra func(tx pgx.Tx, res *Result) error) (Result, error) {
-	plan, err := s.planRebuild(ctx, tenant, device, cfg, req.snap, req.from, req.until)
+	plan, err := s.planRebuild(ctx, tenant, device, cfg, req)
 	if err != nil {
 		return Result{DeviceID: device, Version: req.snap.Version}, err
 	}
@@ -332,9 +344,10 @@ func (s *Service) appendInOrder(ctx context.Context, tx pgx.Tx, tenant, device u
 //
 // planRebuild performs the replay without holding locks (see
 // rebuildOptimistic); commitRebuild diffs and writes under the row lock.
-func (s *Service) planRebuild(ctx context.Context, tenant, device uuid.UUID, cfg Config, st *stateRow, from *time.Time, until *key) (*rebuildPlan, error) {
+func (s *Service) planRebuild(ctx context.Context, tenant, device uuid.UUID, cfg Config, req rebuildReq) (*rebuildPlan, error) {
+	st, from, until := req.snap, req.from, req.until
 	if !cfg.Legacy {
-		return s.planRebuildNew(ctx, tenant, device, cfg, from, until)
+		return s.planRebuildNew(ctx, tenant, device, cfg, from, until, req.rejoin)
 	}
 	var anchor *boundary
 	if from != nil {
@@ -366,7 +379,7 @@ func (s *Service) planRebuild(ctx context.Context, tenant, device uuid.UUID, cfg
 		t := anchor.Start.Fix
 		anchorStart = &t
 	}
-	return s.replay(ctx, tenant, device, g, rangeFrom, anchorStart, until)
+	return s.replay(ctx, tenant, device, g, rangeFrom, anchorStart, until, nil)
 }
 
 // checkpointWindow bounds how many closed segments (latest end first) are
@@ -385,7 +398,7 @@ const checkpointWindow = 32
 // emitted at or before Q starts before it, so rows from the anchor on are
 // exactly the ones to recompute. Without a usable checkpoint the whole
 // history is replayed.
-func (s *Service) planRebuildNew(ctx context.Context, tenant, device uuid.UUID, cfg Config, from *time.Time, until *key) (*rebuildPlan, error) {
+func (s *Service) planRebuildNew(ctx context.Context, tenant, device uuid.UUID, cfg Config, from *time.Time, until *key, rejoin *time.Time) (*rebuildPlan, error) {
 	g := NewSegmenter(cfg, device)
 	rangeFrom := epoch
 	var anchorStart *time.Time
@@ -416,11 +429,58 @@ func (s *Service) planRebuildNew(ctx context.Context, tenant, device uuid.UUID, 
 			anchorStart = &t
 		}
 	}
-	return s.replay(ctx, tenant, device, g, rangeFrom, anchorStart, until)
+	var stop *replayStop
+	if rejoin != nil {
+		stop = &replayStop{after: *rejoin, rejoins: func(c segment) (bool, error) { return s.rejoins(ctx, tenant, c) }}
+	}
+	return s.replay(ctx, tenant, device, g, rangeFrom, anchorStart, until, stop)
+}
+
+// replayStop lets a recalculation replay end early (new logic only).
+//
+// Exactness: a closed segment's checkpoint is the complete segmenter state
+// right after its closing position Q. When the recomputed checkpoint equals
+// the one stored with the same (deterministic) segment id, the stored output
+// after Q was computed from that very state and the positions after Q, so
+// replaying further would only reproduce it. The stored rows starting at or
+// after the checkpoint anchor and the device state row are therefore kept;
+// the rows starting before the anchor are the ones the replay recomputed.
+// Positions after the requested range that changed in storage without
+// position events thus stay as they were materialized: the range is
+// honoured and the output stays continuous.
+type replayStop struct {
+	after   time.Time
+	rejoins func(segment) (bool, error)
+}
+
+// rejoins reports whether the stored row with c's id carries the same
+// checkpoint as c (see replayStop).
+func (s *Service) rejoins(ctx context.Context, tenant uuid.UUID, c segment) (bool, error) {
+	if c.Ckpt == nil || c.Ckpt.anchor() == nil {
+		return false, nil
+	}
+	var stored *State
+	err := s.d.DB.ReadTx(ctx, database.Tenant(tenant), func(tx pgx.Tx) error {
+		var err error
+		stored, err = s.repo.checkpointOf(ctx, tx, tenant, c.DeviceID, c.ID)
+		return err
+	})
+	if err != nil || stored == nil {
+		return false, err
+	}
+	a, err := json.Marshal(c.Ckpt)
+	if err != nil {
+		return false, err
+	}
+	b, err := json.Marshal(stored)
+	if err != nil {
+		return false, err
+	}
+	return bytes.Equal(a, b), nil
 }
 
 // replay streams positions from rangeFrom (bounded pages) into g.
-func (s *Service) replay(ctx context.Context, tenant, device uuid.UUID, g *Segmenter, rangeFrom time.Time, anchorStart *time.Time, until *key) (*rebuildPlan, error) {
+func (s *Service) replay(ctx context.Context, tenant, device uuid.UUID, g *Segmenter, rangeFrom time.Time, anchorStart *time.Time, until *key, stop *replayStop) (*rebuildPlan, error) {
 	rangeTo := farFuture
 	if until != nil {
 		// Range's upper bound is exclusive. PostgreSQL timestamptz (and pgx
@@ -441,7 +501,20 @@ func (s *Service) replay(ctx context.Context, tenant, device uuid.UUID, g *Segme
 			if until != nil && keyOf(p).after(*until) {
 				continue
 			}
+			before := len(g.closed)
 			g.Push(p)
+			if stop == nil || len(g.closed) == before || !p.FixTime.After(stop.after) {
+				continue
+			}
+			c := g.closed[len(g.closed)-1]
+			ok, err := stop.rejoins(c)
+			if err != nil {
+				return nil, err
+			}
+			if ok {
+				cut := *c.Ckpt.anchor()
+				return &rebuildPlan{anchorStart: anchorStart, closed: g.Drain(), cut: &cut, rejoinedAt: p.FixTime.UTC()}, nil
+			}
 		}
 		if len(page) < s.d.PageSize {
 			break
@@ -458,6 +531,9 @@ func (s *Service) replay(ctx context.Context, tenant, device uuid.UUID, g *Segme
 
 // commitRebuild applies a plan under the locked state row st.
 func (s *Service) commitRebuild(ctx context.Context, tx pgx.Tx, tenant, device uuid.UUID, st *stateRow, plan *rebuildPlan) (Result, error) {
+	if plan.cut != nil {
+		return s.commitRejoined(ctx, tx, tenant, device, st, plan)
+	}
 	res := Result{DeviceID: device, Version: st.Version}
 	closed, anchorStart := plan.closed, plan.anchorStart
 	existing, err := s.repo.fingerprintsFrom(ctx, tx, tenant, device, anchorStart)
@@ -497,6 +573,51 @@ func (s *Service) commitRebuild(ctx context.Context, tx pgx.Tx, tenant, device u
 		res.To = state.Last.Fix
 	}
 	for _, c := range closed {
+		if c.Kind == kindTrip {
+			res.Trips++
+		} else {
+			res.Stops++
+		}
+	}
+	return res, nil
+}
+
+// commitRejoined applies a plan that rejoined the stored output at plan.cut:
+// rows starting in [anchorStart, cut) are replaced; everything else (later
+// rows, the streaming state and the open segment) is kept.
+func (s *Service) commitRejoined(ctx context.Context, tx pgx.Tx, tenant, device uuid.UUID, st *stateRow, plan *rebuildPlan) (Result, error) {
+	res := Result{DeviceID: device, Version: st.Version}
+	existing, err := s.repo.fingerprintsBetween(ctx, tx, tenant, device, plan.anchorStart, *plan.cut)
+	if err != nil {
+		return res, err
+	}
+	changed := len(existing) != len(plan.closed)
+	for _, c := range plan.closed {
+		if changed {
+			break
+		}
+		changed = existing[c.ID] != c.fingerprint()
+	}
+	if changed {
+		res.Version++
+		if err := s.repo.deleteBetween(ctx, tx, tenant, device, plan.anchorStart, *plan.cut); err != nil {
+			return res, err
+		}
+		if err := s.repo.insertSegments(ctx, tx, tenant, plan.closed, res.Version); err != nil {
+			return res, err
+		}
+		if err := s.repo.setVersion(ctx, tx, tenant, device, res.Version); err != nil {
+			return res, err
+		}
+	}
+	res.Changed = changed
+	if plan.anchorStart != nil {
+		res.From = *plan.anchorStart
+	} else if len(plan.closed) > 0 {
+		res.From = plan.closed[0].Start.Fix
+	}
+	res.To = plan.rejoinedAt
+	for _, c := range plan.closed {
 		if c.Kind == kindTrip {
 			res.Trips++
 		} else {
@@ -717,8 +838,14 @@ func (s *Service) fillDrivers(ctx context.Context, tenant uuid.UUID, trips []con
 	}
 }
 
-// Recalculate recomputes a device's trips and stops from the segment
-// containing from through the newest position (tenant admin, TC-09-006).
+// Recalculate recomputes a device's trips and stops of [from, to] (tenant
+// admin, TC-09-006), starting at the segment containing from. With the new
+// trip logic (default) the replay ends at the first checkpoint after to that
+// equals the stored one, so trips after the range stay as materialized (see
+// replayStop). With the legacy logic, or when the recomputed output never
+// rejoins the stored one (e.g. after a configuration change), it continues
+// through the newest position so the output stays continuous; Result.To
+// reports how far it went.
 func (s *Service) Recalculate(ctx context.Context, in RecalculateInput) (Result, error) {
 	p, err := auth.RequireAdmin(ctx)
 	if err != nil {
@@ -767,6 +894,10 @@ func (s *Service) Recalculate(ctx context.Context, in RecalculateInput) (Result,
 		if st.State != nil {
 			f := in.From.UTC()
 			req.from = &f
+			if last, ok := st.State.LastKey(); ok && in.To.Before(last.Fix) {
+				to := in.To.UTC()
+				req.rejoin = &to
+			}
 		}
 		res, err := s.rebuildOptimistic(ctx, p.TenantID, in.DeviceID, cfg, req, audited)
 		if errors.Is(err, errStale) {

@@ -84,7 +84,9 @@ describe('map configuration', () => {
       ],
       clustering: { enabled: true, maxZoom: 14, radius: 50 },
     })
-    expect(c.layers.map((l) => l.id)).toEqual(['tiles', 'sat', 'rail'])
+    // vector entries are basemaps (MapLibre style URLs) since the basemap catalogue
+    expect(c.layers.map((l) => l.id)).toEqual(['tiles', 'sat', 'rail', 'vec'])
+    expect(c.layers[3]).toMatchObject({ type: 'vector', url: 'https://d/style.json' })
     expect(c.layers[0].tiles).toEqual(['https://a/{z}/{x}/{y}.png'])
     expect(c.layers[0].attribution).toBe('© OpenStreetMap contributors')
     expect(c.defaultLayer).toBe('sat')
@@ -111,7 +113,7 @@ describe('map configuration', () => {
   })
   it('builds a style with a grayscale raster base layer and dark inversion', () => {
     const c = normalizeMapConfig(null)
-    const style = buildStyle(c)
+    const style = buildStyle(c) as Exclude<ReturnType<typeof buildStyle>, string>
     expect(style.layers.map((l) => l.id)).toEqual(['background', 'base'])
     expect(basePaint(OSM_DEFAULT, false)['raster-saturation']).toBe(-1)
     const dark = basePaint(OSM_DEFAULT, true)

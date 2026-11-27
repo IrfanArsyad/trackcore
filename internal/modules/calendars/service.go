@@ -16,7 +16,9 @@ import (
 	"trackcore/internal/core/auth"
 	"trackcore/internal/core/contracts"
 	"trackcore/internal/core/database"
+	"trackcore/internal/core/eventbus"
 	"trackcore/internal/core/httpx"
+	"trackcore/internal/core/outbox"
 )
 
 // Deps are the constructor dependencies of the calendars service.
@@ -25,6 +27,9 @@ type Deps struct {
 	Access auth.Access
 	Log    *slog.Logger
 	Now    func() time.Time
+	// Outbox is optional; calendar.deleted is enqueued in the delete tx so
+	// modules holding the id can clear their references.
+	Outbox *outbox.Outbox
 	// CacheSize bounds the parsed-calendar LRU (default 1024 entries).
 	CacheSize int
 	// CacheTTL bounds staleness of cached calendars changed by another
@@ -232,8 +237,10 @@ func (s *Service) Update(ctx context.Context, id uuid.UUID, in Input) (*Calendar
 	return updated, nil
 }
 
-// Delete removes a calendar and its permission links. Consumers holding the
-// id (devices, geofences, notifications) then evaluate it as "no calendar".
+// Delete removes a calendar and its permission links and enqueues
+// calendar.deleted: devices, geofences, notifications and report schedules
+// then clear their calendar_id. Until they have, the evaluator already treats
+// the missing id as "no calendar".
 func (s *Service) Delete(ctx context.Context, id uuid.UUID) error {
 	p, err := auth.RequireWrite(ctx)
 	if err != nil {
@@ -253,12 +260,25 @@ func (s *Service) Delete(ctx context.Context, id uuid.UUID) error {
 		if err := s.d.Access.RevokeObject(ctx, tx, p.TenantID, auth.ObjCalendar, id); err != nil {
 			return err
 		}
+		if s.d.Outbox != nil {
+			env, err := eventbus.NewKeyed("calendar.deleted:"+id.String(), contracts.TopicCalendarDeleted, 1, p.TenantID,
+				s.d.Now(), contracts.CalendarDeleted{CalendarID: id})
+			if err != nil {
+				return err
+			}
+			if _, err := s.d.Outbox.Enqueue(ctx, tx, env, id.String()); err != nil {
+				return err
+			}
+		}
 		return audit.Record(ctx, tx, audit.FromContext(ctx, "calendar.delete", string(auth.ObjCalendar), id.String()))
 	})
 	if err != nil {
 		return err
 	}
 	s.cache.remove(cacheKey(p.TenantID, id))
+	if s.d.Outbox != nil {
+		s.d.Outbox.Notify()
+	}
 	return nil
 }
 

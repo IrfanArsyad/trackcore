@@ -7,7 +7,7 @@
 // 01200 calendars, 01300 notifications, 01400 commands, 01500 drivers,
 // 01600 maintenance, 01700 orders, 01800 poi, 01900 reports, 02000 location,
 // 02100 forwarding, 02200 sharing, 02300 media, 02400 admin,
-// 02500 compatibility, 02600 operations.
+// 02500 compatibility, 02600 operations, 02700 assistant.
 package migrations
 
 import "embed"

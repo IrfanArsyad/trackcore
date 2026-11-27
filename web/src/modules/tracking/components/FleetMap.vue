@@ -5,12 +5,17 @@ import maplibregl, { type GeoJSONSource, type MapLayerMouseEvent, type Map as Ml
 import { onMapReady, removeLayers, upsertGeoJSON, useMap } from '@/shared/map/context'
 import { bboxOf, type LngLat } from '@/shared/map/geo'
 import { rafBatcher, usePrefersReducedMotion } from '@/shared/composables/dom'
-import { trackedMarker } from '../tracked'
+import { markerImageExpression } from '@/shared/map/markers'
+import { usePreferences } from '@/shared/session/preferences'
+import { vehicleCategory } from '@/modules/vehicles/icons'
+import { useMapConfig } from '@/shared/map/mapConfig'
+import { trackedMarker, trackedStale } from '../tracked'
 import { useTracking } from '../store'
 
 /**
  * Live vehicle layer (TC-07-005, TC-28-007/014): clustered GeoJSON source,
- * status-coloured directional symbols rotated by course, HTML cluster count
+ * status-coloured directional arrows or category vehicle icons (user
+ * preference `markerStyle`) rotated by course, HTML cluster count
  * buttons (keyboard focusable, zoom to expansion), follow mode and fit-all.
  * Data updates are coalesced to one `setData` per animation frame.
  */
@@ -20,6 +25,8 @@ const { t } = useI18n()
 const { map } = useMap()
 const tracking = useTracking()
 const reduced = usePrefersReducedMotion()
+const prefs = usePreferences()
+const mapCfg = useMapConfig()
 
 const SRC = 'vehicles'
 const L_CLUSTER = 'vehicles-clusters'
@@ -34,7 +41,14 @@ function features(): GeoJSON.FeatureCollection {
     if (!p || !Number.isFinite(p.latitude) || !Number.isFinite(p.longitude)) continue
     out.push({
       type: 'Feature',
-      properties: { id: d.id, state: trackedMarker(d, p), course: p.course ?? 0, selected: d.id === props.selectedId, name: d.name },
+      properties: {
+        id: d.id,
+        state: trackedMarker(d, p, trackedStale(d, p, tracking.clock)),
+        category: vehicleCategory(d.category),
+        course: p.course ?? 0,
+        selected: d.id === props.selectedId,
+        name: d.name,
+      },
       geometry: { type: 'Point', coordinates: [p.longitude, p.latitude] },
     })
   }
@@ -161,9 +175,24 @@ function focusDevice(id: string) {
   moveTo([p.longitude, p.latitude], z)
 }
 
+watch(
+  () => prefs.markerStyle,
+  (style) => {
+    const m = map.value
+    if (m?.getLayer(L_MARKERS)) m.setLayoutProperty(L_MARKERS, 'icon-image', markerImageExpression(style))
+  },
+)
+
 onMapReady(
   (m: MlMap) => {
-    upsertGeoJSON(m, SRC, features(), { cluster: true, clusterMaxZoom: 12, clusterRadius: 48 })
+    // map.clustering (admin setting / config) can turn clustering off
+    const cl = mapCfg.config.clustering
+    const cluster = cl?.enabled !== false
+    upsertGeoJSON(m, SRC, features(), {
+      cluster,
+      clusterMaxZoom: typeof cl?.maxZoom === 'number' && cl.maxZoom > 0 ? cl.maxZoom : 12,
+      clusterRadius: typeof cl?.radius === 'number' && cl.radius > 0 ? cl.radius : 48,
+    })
     m.addLayer({
       id: L_CLUSTER,
       type: 'circle',
@@ -183,7 +212,7 @@ onMapReady(
       source: SRC,
       filter: ['!', ['has', 'point_count']],
       layout: {
-        'icon-image': ['concat', 'marker-', ['get', 'state'], ['case', ['get', 'selected'], '-selected', '']],
+        'icon-image': markerImageExpression(prefs.markerStyle),
         'icon-rotate': ['get', 'course'],
         'icon-rotation-alignment': 'map',
         'icon-allow-overlap': true,
@@ -209,6 +238,8 @@ onMapReady(
 )
 
 watch(() => tracking.version, schedule)
+// positions age into "stale" between deltas
+watch(() => tracking.clock, schedule)
 watch(
   () => props.selectedId,
   (id) => {

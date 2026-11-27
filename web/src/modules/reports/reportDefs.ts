@@ -1,6 +1,7 @@
 import type { Query } from '@/shared/api/client'
 import type { Column } from '@/shared/ui/types'
 import { describeEvent, eventTypeLabel } from '@/modules/events/eventTypes'
+import { markerKey, type CombinedEvent } from './combined'
 
 /** Report kinds served by `GET /reports/{kind}` (TC-21). */
 export const REPORT_KINDS = ['combined', 'route', 'positions', 'events', 'trips', 'stops', 'summary', 'geofences', 'chart', 'statistics', 'drivers', 'maintenance'] as const
@@ -13,7 +14,8 @@ export type Row = Record<string, unknown>
 export interface ReportFilters {
   kind: ReportKind
   deviceIds: string[]
-  groupId: string | null
+  /** Groups (nested subgroups included server side); upstream `groupId` repeats. */
+  groupIds: string[]
   from: string
   to: string
   timezone: string
@@ -32,7 +34,7 @@ export function needsTarget(_kind: ReportKind): boolean {
 
 export function filtersValid(f: ReportFilters): boolean {
   if (!f.from || !f.to || Date.parse(f.from) >= Date.parse(f.to)) return false
-  if (needsTarget(f.kind) && !f.deviceIds.length && !f.groupId) return false
+  if (needsTarget(f.kind) && !f.deviceIds.length && !f.groupIds.length) return false
   if (f.kind === 'chart' && !f.keys.length) return false
   if (f.kind === 'geofences' && !f.geofenceIds?.length) return false
   return true
@@ -45,7 +47,7 @@ export function filtersValid(f: ReportFilters): boolean {
 export function reportQuery(f: ReportFilters, format: ReportFormat = 'json'): Query {
   const q: Query = { from: f.from, to: f.to, timezone: f.timezone, format }
   if (f.deviceIds.length) q.deviceId = [...f.deviceIds]
-  if (f.groupId) q.groupId = f.groupId
+  if (f.groupIds.length) q.groupId = [...f.groupIds]
   if (f.kind === 'events' && f.types.length) q.type = [...f.types]
   if (f.kind === 'chart' && f.keys.length) q.keys = [...f.keys]
   if (f.kind === 'summary' && f.daily) q.daily = true
@@ -70,10 +72,10 @@ export interface FiltersInput {
   geofenceIds?: string[]
 }
 
-function targetFilters(f: Pick<ReportFilters, 'kind' | 'deviceIds' | 'groupId' | 'types' | 'keys' | 'daily' | 'geofenceIds'>): FiltersInput {
+function targetFilters(f: Pick<ReportFilters, 'kind' | 'deviceIds' | 'groupIds' | 'types' | 'keys' | 'daily' | 'geofenceIds'>): FiltersInput {
   const out: FiltersInput = {}
   if (f.deviceIds.length) out.deviceIds = [...f.deviceIds]
-  if (f.groupId) out.groupIds = [f.groupId]
+  if (f.groupIds.length) out.groupIds = [...f.groupIds]
   if (f.kind === 'events' && f.types.length) out.types = [...f.types]
   if (f.kind === 'chart' && f.keys.length) out.keys = [...f.keys]
   if (f.kind === 'summary' && f.daily) out.daily = true
@@ -87,14 +89,15 @@ export function jobFilters(f: ReportFilters): FiltersInput {
 }
 
 /** Filters for a schedule (the server computes the period; from/to/period must be empty). */
-export function scheduleFilters(f: Pick<ReportFilters, 'kind' | 'deviceIds' | 'groupId' | 'types' | 'keys' | 'daily' | 'timezone' | 'geofenceIds'>): FiltersInput {
+export function scheduleFilters(f: Pick<ReportFilters, 'kind' | 'deviceIds' | 'groupIds' | 'types' | 'keys' | 'daily' | 'timezone' | 'geofenceIds'>): FiltersInput {
   return { ...targetFilters(f), timezone: f.timezone }
 }
 
 /**
  * Normalises the `{kind, from, to, timezone, items}` envelope to flat rows.
  * `combined` items (`{deviceId, deviceName, route, events, positions}`) are
- * flattened to their events; `chart` items (`{deviceId, deviceName, key,
+ * flattened to their events (with the map `markerKey` and the event
+ * position's coordinates, speed and address); `chart` items (`{deviceId, deviceName, key,
  * points:[{t, v}]}`) to one row per point.
  */
 export function normalizeRows(raw: unknown, kind: ReportKind): Row[] {
@@ -109,8 +112,27 @@ export function normalizeRows(raw: unknown, kind: ReportKind): Row[] {
   if (kind === 'combined') {
     const flat: Row[] = []
     for (const r of rows) {
-      if (Array.isArray(r.events)) for (const e of r.events as Row[]) flat.push({ deviceId: r.deviceId, deviceName: r.deviceName, ...e })
-      else if (r.type && r.eventTime) flat.push(r)
+      if (Array.isArray(r.events)) {
+        const byId = new Map((Array.isArray(r.positions) ? (r.positions as Row[]) : []).map((p) => [p.id, p]))
+        ;(r.events as Row[]).forEach((e, i) => {
+          const p = byId.get(e.positionId)
+          const at = p
+            ? {
+                latitude: p.latitude,
+                longitude: p.longitude,
+                speed: p.speed,
+                address: p.address,
+              }
+            : {}
+          flat.push({
+            deviceId: r.deviceId,
+            deviceName: r.deviceName,
+            ...at,
+            ...e,
+            markerKey: markerKey(String(r.deviceId), e as unknown as CombinedEvent, i),
+          })
+        })
+      } else if (r.type && r.eventTime) flat.push(r)
     }
     return flat
   }
@@ -118,7 +140,14 @@ export function normalizeRows(raw: unknown, kind: ReportKind): Row[] {
     const flat: Row[] = []
     for (const r of rows) {
       if (!Array.isArray(r.points)) continue
-      for (const p of r.points as Row[]) flat.push({ deviceId: r.deviceId, deviceName: r.deviceName, key: r.key, t: p.t, v: p.v })
+      for (const p of r.points as Row[])
+        flat.push({
+          deviceId: r.deviceId,
+          deviceName: r.deviceName,
+          key: r.key,
+          t: p.t,
+          v: p.v,
+        })
     }
     return flat
   }
@@ -153,6 +182,8 @@ export interface ColumnCtx {
   dateTime: (v: string) => string
   speed: (ms: number | undefined) => string
   distance: (m: number | undefined) => string
+  /** Odometer reading in the preferred unit (falls back to distance); 0/missing is always shown as "–". */
+  odometer?: (m: number | undefined) => string
   duration: (s: number | undefined) => string
   volume: (l: number | undefined) => string
   number: (v: number | undefined, d?: number) => string
@@ -160,19 +191,45 @@ export interface ColumnCtx {
   name: (kind: 'devices' | 'geofences' | 'drivers' | 'maintenance', id: string) => string
   /** Maintenance values in the item's unit (distance m, hours ms, date epoch s, raw attribute). */
   maintenanceValue?: (type: string, v: number | undefined) => string
+  /** Chart report values in the user's units (SI → speed/distance/volume preference). */
+  chartValue?: (key: string, v: number | undefined) => string
+  /** Display label of a chart key. */
+  chartKey?: (key: string) => string
 }
 
 type Col = Column<Row>
 
 function deviceCol(c: ColumnCtx): Col {
   const v = (r: Row) => str(r, 'deviceName') || c.name('devices', str(r, 'deviceId')) || str(r, 'deviceId') || '–'
-  return { key: 'deviceId', label: c.t('common.device'), sortable: true, format: v, sortValue: v }
+  return {
+    key: 'deviceId',
+    label: c.t('common.device'),
+    sortable: true,
+    nowrap: true,
+    format: v,
+    sortValue: v,
+  }
 }
 function timeCol(c: ColumnCtx, key: string, label: string, ...alt: string[]): Col {
-  return { key, label, sortable: true, sortValue: (r) => time(r, key, ...alt), format: (r) => (str(r, key, ...alt) ? c.dateTime(str(r, key, ...alt)) : '–') }
+  return {
+    key,
+    label,
+    sortable: true,
+    nowrap: true,
+    sortValue: (r) => time(r, key, ...alt),
+    format: (r) => (str(r, key, ...alt) ? c.dateTime(str(r, key, ...alt)) : '–'),
+  }
 }
 function numCol(key: string, label: string, f: (n: number | undefined) => string, alt: string[] = [], hide = false): Col {
-  return { key, label, sortable: true, align: 'right', sortValue: (r) => num(r, key, ...alt), format: (r) => f(num(r, key, ...alt)), hideOnMobile: hide }
+  return {
+    key,
+    label,
+    sortable: true,
+    align: 'right',
+    sortValue: (r) => num(r, key, ...alt),
+    format: (r) => f(num(r, key, ...alt)),
+    hideOnMobile: hide,
+  }
 }
 /**
  * Summary average speed is distance / engine hours (upstream); without an
@@ -183,6 +240,11 @@ export function summaryAverageSpeed(r: Row): number | undefined {
   if (v === undefined) return undefined
   if (v === 0 && (num(r, 'distance') ?? 0) > 0 && !(num(r, 'engineHours') ?? 0)) return undefined
   return v
+}
+
+/** Devices without an odometer report 0: shown as unknown, like the trips page. */
+function odometerFormat(c: ColumnCtx): (n: number | undefined) => string {
+  return (n) => (n ? (c.odometer ?? c.distance)(n) : '–')
 }
 
 function summaryAverageSpeedCol(c: ColumnCtx): Col {
@@ -198,7 +260,14 @@ function summaryAverageSpeedCol(c: ColumnCtx): Col {
 }
 
 function textCol(key: string, label: string, alt: string[] = [], hide = false): Col {
-  return { key, label, sortable: true, sortValue: (r) => str(r, key, ...alt), format: (r) => str(r, key, ...alt) || '–', hideOnMobile: hide }
+  return {
+    key,
+    label,
+    sortable: true,
+    sortValue: (r) => str(r, key, ...alt),
+    format: (r) => str(r, key, ...alt) || '–',
+    hideOnMobile: hide,
+  }
 }
 
 export function knownColumns(kind: ReportKind, c: ColumnCtx, _keys: string[] = []): Col[] {
@@ -223,19 +292,43 @@ export function knownColumns(kind: ReportKind, c: ColumnCtx, _keys: string[] = [
         numCol('altitude', t('common.altitude'), (n) => (n === undefined ? '–' : `${c.number(n, 0)} m`), [], true),
         textCol('address', t('common.address'), [], true),
       ]
-    case 'events':
     case 'combined':
+      return [
+        ...knownColumns('events', c),
+        {
+          key: 'latitude',
+          label: t('reports.coordinates'),
+          hideOnMobile: true,
+          format: (r) => {
+            const lat = num(r, 'latitude')
+            const lon = num(r, 'longitude')
+            return lat !== undefined && lon !== undefined ? c.coords(lat, lon) : '–'
+          },
+        },
+        textCol('address', t('common.address'), [], true),
+      ]
+    case 'events':
       return [
         timeCol(c, 'eventTime', t('common.time')),
         deviceCol(c),
-        { key: 'type', label: t('common.type'), sortable: true, format: (r) => eventTypeLabel(str(r, 'type'), c) },
+        {
+          key: 'type',
+          label: t('common.type'),
+          sortable: true,
+          format: (r) => eventTypeLabel(str(r, 'type'), c),
+        },
         {
           key: 'details',
           label: t('common.details'),
           hideOnMobile: true,
           format: (r) =>
             describeEvent(
-              { type: str(r, 'type'), geofenceId: str(r, 'geofenceId') || null, maintenanceId: str(r, 'maintenanceId') || null, attributes: (r.attributes as Row) ?? {} },
+              {
+                type: str(r, 'type'),
+                geofenceId: str(r, 'geofenceId') || null,
+                maintenanceId: str(r, 'maintenanceId') || null,
+                attributes: (r.attributes as Row) ?? {},
+              },
               {
                 t: c.t,
                 te: c.te,
@@ -280,8 +373,8 @@ export function knownColumns(kind: ReportKind, c: ColumnCtx, _keys: string[] = [
         numCol('maxSpeed', t('reports.maxSpeed'), c.speed),
         numCol('engineHours', t('reports.engineHours'), c.duration, [], true),
         numCol('spentFuel', t('reports.spentFuel'), c.volume, [], true),
-        numCol('startOdometer', t('reports.startOdometer'), c.distance, [], true),
-        numCol('endOdometer', t('reports.endOdometer'), c.distance, [], true),
+        numCol('startOdometer', t('reports.startOdometer'), odometerFormat(c), [], true),
+        numCol('endOdometer', t('reports.endOdometer'), odometerFormat(c), [], true),
       ]
     case 'geofences':
       return [
@@ -337,12 +430,38 @@ export function knownColumns(kind: ReportKind, c: ColumnCtx, _keys: string[] = [
       const mv = (r: Row, k: string) => (c.maintenanceValue ? c.maintenanceValue(str(r, 'type'), num(r, k)) : c.number(num(r, k), 2))
       return [
         deviceCol(c),
-        { key: 'maintenanceId', label: t('reports.maintenance'), sortable: true, format: (r) => str(r, 'name', 'maintenanceName') || c.name('maintenance', str(r, 'maintenanceId')) || '–' },
+        {
+          key: 'maintenanceId',
+          label: t('reports.maintenance'),
+          sortable: true,
+          format: (r) => str(r, 'name', 'maintenanceName') || c.name('maintenance', str(r, 'maintenanceId')) || '–',
+        },
         textCol('type', t('common.type'), [], true),
-        { key: 'current', label: t('reports.currentValue'), align: 'right', format: (r) => mv(r, 'current') },
-        { key: 'nextDue', label: t('reports.nextDue'), align: 'right', format: (r) => mv(r, 'nextDue') },
-        { key: 'remaining', label: t('reports.remaining'), align: 'right', sortable: true, sortValue: (r) => num(r, 'remaining'), format: (r) => mv(r, 'remaining') },
-        { key: 'dueSoon', label: t('common.status'), format: (r) => (r.dueSoon === true ? t('reports.dueSoon') : t('reports.notDue')) },
+        {
+          key: 'current',
+          label: t('reports.currentValue'),
+          align: 'right',
+          format: (r) => mv(r, 'current'),
+        },
+        {
+          key: 'nextDue',
+          label: t('reports.nextDue'),
+          align: 'right',
+          format: (r) => mv(r, 'nextDue'),
+        },
+        {
+          key: 'remaining',
+          label: t('reports.remaining'),
+          align: 'right',
+          sortable: true,
+          sortValue: (r) => num(r, 'remaining'),
+          format: (r) => mv(r, 'remaining'),
+        },
+        {
+          key: 'dueSoon',
+          label: t('common.status'),
+          format: (r) => (r.dueSoon === true ? t('reports.dueSoon') : t('reports.notDue')),
+        },
         numCol('events', t('reports.eventCount'), (n) => c.number(n, 0), [], true),
       ]
     }
@@ -350,8 +469,21 @@ export function knownColumns(kind: ReportKind, c: ColumnCtx, _keys: string[] = [
       return [
         timeCol(c, 't', t('common.time')),
         deviceCol(c),
-        textCol('key', t('reports.keys')),
-        numCol('v', t('common.value'), (n) => c.number(n, 3)),
+        {
+          key: 'key',
+          label: t('reports.keys'),
+          sortable: true,
+          sortValue: (r) => str(r, 'key'),
+          format: (r) => (c.chartKey ? c.chartKey(str(r, 'key')) : str(r, 'key')) || '–',
+        },
+        {
+          key: 'v',
+          label: t('common.value'),
+          sortable: true,
+          align: 'right',
+          sortValue: (r) => num(r, 'v'),
+          format: (r) => (c.chartValue ? c.chartValue(str(r, 'key'), num(r, 'v')) : c.number(num(r, 'v'), 3)),
+        },
       ]
   }
 }
@@ -360,7 +492,10 @@ export function knownColumns(kind: ReportKind, c: ColumnCtx, _keys: string[] = [
 export function genericColumns(rows: Row[]): Col[] {
   const keys: string[] = []
   for (const r of rows.slice(0, 20)) for (const k of Object.keys(r)) if (!keys.includes(k) && (typeof r[k] !== 'object' || r[k] === null)) keys.push(k)
-  return keys.filter((k) => k !== 'tenantId').slice(0, 10).map((k) => textCol(k, k))
+  return keys
+    .filter((k) => k !== 'tenantId')
+    .slice(0, 10)
+    .map((k) => textCol(k, k))
 }
 
 /** Known columns when the rows look like the documented shape, else generic. */
@@ -372,9 +507,19 @@ export function columnsFor(kind: ReportKind, rows: Row[], c: ColumnCtx, keys: st
   return hits >= Math.min(2, known.length) ? known : genericColumns(rows)
 }
 
+export interface ChartSeriesData {
+  /** Display name: "key" (single device) or "device · key". */
+  key: string
+  /** Telemetry key as requested. */
+  rawKey: string
+  /** Device name when several devices are charted, else ''. */
+  device: string
+  data: [number, number | null][]
+}
+
 export interface ChartData {
   times: number[]
-  series: { key: string; data: [number, number | null][] }[]
+  series: ChartSeriesData[]
 }
 
 /**
@@ -383,7 +528,7 @@ export interface ChartData {
  */
 export function chartSeries(rows: Row[], keys: string[] = []): ChartData {
   const devices = new Set(rows.map((r) => str(r, 'deviceId')))
-  const groups = new Map<string, { key: string; data: [number, number | null][] }>()
+  const groups = new Map<string, ChartSeriesData>()
   const times = new Set<number>()
   for (const r of rows) {
     const ts = time(r, 't')
@@ -391,11 +536,15 @@ export function chartSeries(rows: Row[], keys: string[] = []): ChartData {
     const k = str(r, 'key')
     if (keys.length && !keys.includes(k)) continue
     const id = `${str(r, 'deviceId')}|${k}`
-    const name = devices.size > 1 ? `${str(r, 'deviceName') || str(r, 'deviceId')} · ${k}` : k
-    if (!groups.has(id)) groups.set(id, { key: name, data: [] })
+    const device = devices.size > 1 ? str(r, 'deviceName') || str(r, 'deviceId') : ''
+    const name = device ? `${device} · ${k}` : k
+    if (!groups.has(id)) groups.set(id, { key: name, rawKey: k, device, data: [] })
     groups.get(id)!.data.push([ts, num(r, 'v') ?? null])
     times.add(ts)
   }
-  const series = [...groups.values()].map((s) => ({ ...s, data: s.data.sort((a, b) => a[0] - b[0]) }))
+  const series = [...groups.values()].map((s) => ({
+    ...s,
+    data: s.data.sort((a, b) => a[0] - b[0]),
+  }))
   return { times: [...times].sort((a, b) => a - b), series }
 }

@@ -35,7 +35,16 @@ export function normalizeSession(raw: unknown): SessionResponse | null {
     method: candidate.method as Principal['method'],
     tenantName: (candidate.tenantName ?? r.tenantName) as string | undefined,
   }
-  return { principal: p, csrfToken: csrf }
+  return { principal: p, csrfToken: csrf, totpSetupRequired: r.totpSetupRequired === true }
+}
+
+/** Fallback when `server/info` is unavailable: the server default (security.passwordMinLength). */
+export const DEFAULT_PASSWORD_MIN_LENGTH = 10
+
+/** Minimum password length announced by `GET /server/info`. */
+export function passwordMinLength(info: Pick<ServerInfo, 'passwordMinLength'> | null | undefined): number {
+  const n = info?.passwordMinLength
+  return typeof n === 'number' && n > 0 ? n : DEFAULT_PASSWORD_MIN_LENGTH
 }
 
 export type LoginResult = 'ok' | 'totp'
@@ -54,6 +63,9 @@ export const useSession = defineStore('session', () => {
   const account = ref<Account | null>(null)
   const status = ref<SessionStatus>('unknown')
   const expired = ref(false)
+  /** The session may only enrol TOTP (403 `totp_setup_required` everywhere else). */
+  const totpSetupRequired = ref(false)
+  const minPasswordLength = computed(() => passwordMinLength(serverInfo.value))
 
   const isAuthenticated = computed(() => status.value === 'authenticated' && !!principal.value)
   function can(cap: Capability | undefined): boolean {
@@ -65,6 +77,7 @@ export const useSession = defineStore('session', () => {
     csrfToken.value = s?.csrfToken || null
     setCsrfToken(csrfToken.value)
     status.value = s ? 'authenticated' : 'anonymous'
+    totpSetupRequired.value = !!s?.totpSetupRequired
     if (s) expired.value = false
   }
 
@@ -102,7 +115,7 @@ export const useSession = defineStore('session', () => {
       const raw = await api.get<unknown>('/session', undefined, { skipAuthRedirect: true })
       const s = normalizeSession(raw)
       setSession(s)
-      if (s) await loadAccount()
+      if (s && !s.totpSetupRequired) await loadAccount()
       return !!s
     } catch (e) {
       if (isApiError(e) && (e.status === 401 || e.status === 404)) {
@@ -123,7 +136,7 @@ export const useSession = defineStore('session', () => {
       if (!s) throw new Error('invalid session response')
       setSession(s)
       if (!s.csrfToken) await restore()
-      else await loadAccount()
+      else if (!s.totpSetupRequired) await loadAccount()
       return 'ok'
     } catch (e) {
       if (!totp && isTotpRequired(e)) return 'totp'
@@ -168,6 +181,8 @@ export const useSession = defineStore('session', () => {
     account,
     status,
     expired,
+    totpSetupRequired,
+    minPasswordLength,
     isAuthenticated,
     can,
     setSession,

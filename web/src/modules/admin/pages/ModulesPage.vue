@@ -18,10 +18,23 @@ import { applyModuleChange, dependencyProblem, normalizeModule, type DependencyP
  * `{id,enabled,restartRequired}`; 409 with `{enabledDependents}` / `{disabledDependencies}`
  * or a pinned/required message. Changes apply after a restart.
  */
-const { t } = useI18n()
+const { t, te } = useI18n()
+
+/** Localised module name/description (`admin.moduleInfo.<id>`); the server manifest text is the fallback. */
+function localizeModule(m: ModuleInfo): ModuleInfo {
+  const base = `admin.moduleInfo.${m.id}`
+  return {
+    ...m,
+    name: te(`${base}.name`) ? t(`${base}.name`) : m.name,
+    description: te(`${base}.description`) ? t(`${base}.description`) : m.description,
+  }
+}
 
 const q = useQuery(
-  (signal) => api.get<unknown>('/admin/modules', undefined, { signal }).then((r) => itemsOf(r as { items: Record<string, unknown>[] }).map(normalizeModule)),
+  (signal) =>
+    api
+      .get<unknown>('/admin/modules', undefined, { signal })
+      .then((r) => itemsOf(r as { items: Record<string, unknown>[] }).map((x) => localizeModule(normalizeModule(x)))),
   { initial: [] as ModuleInfo[] },
 )
 const busy = ref<Set<string>>(new Set())

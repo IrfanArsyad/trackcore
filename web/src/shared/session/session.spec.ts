@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { ApiError, api, getCsrfToken } from '@/shared/api/client'
-import { isTotpRequired, normalizeSession, useSession } from './session'
+import { DEFAULT_PASSWORD_MIN_LENGTH, isTotpRequired, normalizeSession, passwordMinLength, useSession } from './session'
 import { resolveTheme, usePreferences } from './preferences'
 import { useLookups } from './lookups'
 
@@ -104,5 +104,17 @@ describe('lookups', () => {
     l.invalidate('groups')
     await l.ensure('groups')
     expect(listAll).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('password policy and TOTP enrolment sessions', () => {
+  it('uses the server password minimum with the server default as fallback', () => {
+    expect(passwordMinLength({ passwordMinLength: 12 })).toBe(12)
+    expect(passwordMinLength(null)).toBe(DEFAULT_PASSWORD_MIN_LENGTH)
+    expect(passwordMinLength({ passwordMinLength: 0 })).toBe(10)
+  })
+  it('detects restricted sessions', () => {
+    expect(normalizeSession({ user: { id: 'u' }, csrfToken: 'c', totpSetupRequired: true })?.totpSetupRequired).toBe(true)
+    expect(normalizeSession({ user: { id: 'u' }, csrfToken: 'c' })?.totpSetupRequired).toBe(false)
   })
 })

@@ -1,5 +1,5 @@
 import { reactive } from 'vue'
-import { errorMessage, errorRequestId } from './errors'
+import { errorDetail, errorMessage, errorRequestId } from './errors'
 
 export type ToastTone = 'info' | 'success' | 'error' | 'warning'
 
@@ -36,6 +36,7 @@ export const toast = {
   /** Shows an API error with its request id for support correlation. */
   fromError: (e: unknown) => {
     const rid = errorRequestId(e)
-    return pushToast(errorMessage(e), 'error', rid ? `Request ID: ${rid}` : undefined)
+    const detail = [errorDetail(e), rid ? `Request ID: ${rid}` : ''].filter(Boolean).join(' · ')
+    return pushToast(errorMessage(e), 'error', detail || undefined)
   },
 }

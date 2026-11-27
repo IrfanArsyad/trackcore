@@ -82,7 +82,7 @@ export class MockApi {
   }
 
   snapshot() {
-    return { type: 'snapshot', seq: this.seq, devices: this.trackedDevices(), positions: data.positions(), serverTime: new Date().toISOString() }
+    return { type: 'snapshot', seq: this.seq, devices: this.trackedDevices(), positions: data.positions(), serverTime: new Date().toISOString(), staleAfter: 600 }
   }
 
   /** Current devices in TrackedDevice shape (snapshot / WebSocket). */
@@ -182,7 +182,7 @@ export class MockApi {
     // ---- specific
     if (path === '/account' && method === 'GET') return this.json(route, 200, data.sessionBody(this.principal, CSRF).user)
     if (path === '/account' && method === 'PUT') return this.json(route, 200, { ...data.sessionBody(this.principal, CSRF).user, ...(body as object) })
-    if (path === '/tracking/snapshot') return this.json(route, 200, { devices: this.trackedDevices(), positions: data.positions(), serverTime: new Date().toISOString() })
+    if (path === '/tracking/snapshot') return this.json(route, 200, { devices: this.trackedDevices(), positions: data.positions(), serverTime: new Date().toISOString(), staleAfter: 600 })
     if (path === '/tracking/favorites') return this.json(route, 200, method === 'GET' ? { deviceIds: [] } : body)
     if (path === '/tracking/map-config') return this.json(route, 200, data.mapConfig())
     if (path === '/map/layers') return this.json(route, 200, { layers: [] })
@@ -210,10 +210,16 @@ export class MockApi {
       return route.fulfill({ status: 204 })
     }
     if (path === '/media/limits') return this.json(route, 200, data.mediaLimits())
+    // quota defaults of new accounts (identity UserDefaults: limits.deviceLimit / limits.userLimit)
+    if (path === '/users/defaults' && method === 'GET') return this.json(route, 200, { deviceLimit: 5, userLimit: 2 })
+    // GET /positions/{id} (event detail): the first fixture position under the requested id
+    const posMatch = path.match(/^\/positions\/(\d+)$/)
+    if (posMatch && method === 'GET') return this.json(route, 200, { ...data.positions()[0], id: Number(posMatch[1]), address: 'Jl. Jend. Sudirman 1, Jakarta' })
     if (path === '/devices/import') {
-      return this.json(route, 200, { dryRun: url.searchParams.get('dryRun') === 'true', created: 1, updated: 0, errors: 1, rows: [
+      return this.json(route, 200, { dryRun: url.searchParams.get('dryRun') === 'true', created: 1, updated: 0, unchanged: 1, errors: 1, rows: [
         { row: 2, uniqueId: '123', status: 'created' },
-        { row: 3, uniqueId: '', status: 'error', message: 'uniqueId: required' },
+        { row: 4, uniqueId: '860000000000001', status: 'unchanged', deviceId: data.ids.dev1 },
+        { row: 3, uniqueId: '', status: 'error', message: 'uniqueId: required', code: 'validation_failed', fields: [{ field: 'uniqueId', message: 'required' }] },
       ] })
     }
     if (path === '/commands/types')

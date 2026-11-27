@@ -20,7 +20,10 @@ that is still visible to the actor. Setting a device on a pending order assigns 
 clearing it moves back to pending (forbidden while in progress); terminal orders are
 immutable. Deleting the device clears the assignment (FK `SET NULL`).
 
-Permissions: `ObjOrder` (`GrantOwner` on create, `RevokeObject` on delete), device
+Permissions: `ObjOrder` (`GrantOwner` on create, `RevokeObject` on delete; further user → order links through
+identity's generic permission graph — `POST/DELETE /permissions {ownerType:user, propertyType:order}`, legacy
+`/api/permissions {userId, orderId}`, UI: Users → Links → Orders — like upstream `tc_user_order`; upstream
+`tc_device_order`/`tc_group_order` map to the order's `deviceId` assignment instead), device
 assignment needs `auth.DeviceAccess.CanReadDevice`, writes need `RequireWrite`. Every
 change is audited and appended to `order_history` (create/update/assign/unassign/transition).
 

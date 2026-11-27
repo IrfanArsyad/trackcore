@@ -19,9 +19,41 @@ test.describe('fleet live view', () => {
     await expect(hilux.getByTestId('vehicle-speed')).toHaveText('64 km/h')
     const granmax = page.locator(`[data-device-id="${ids.dev3}"]`)
     await expect(granmax.getByTestId('connection-badge')).toHaveAttribute('data-status', 'offline')
-    await expect(granmax.getByTestId('motion-badge')).toContainText('Stationary')
+    // offline: the last fix is history, not a motion state
+    await expect(granmax.getByTestId('motion-badge')).toContainText('Outdated')
     await expect(page.locator(`[data-device-id="${ids.dev4}"]`).getByTestId('motion-badge')).toContainText('Idle')
+    const legend = page.getByTestId('map-legend')
+    await expect(legend).toContainText(/2\s*Moving/)
+    await expect(legend.locator('[data-status="stationary"]')).toContainText(/0\s*Stationary/)
+    await expect(legend.locator('[data-status="offline"]')).toContainText(/1\s*Offline/)
+  })
+
+  test('never shows an offline vehicle that last reported at speed as moving', async ({ page, mock }) => {
+    // Granmax lost power at 73 km/h half an hour ago (newer than its fixture fix, so it is applied)
+    const fix = new Date(Date.now() - 30 * 60_000).toISOString()
+    const p = { ...data.positions()[2], id: 77, speed: 20.3, fixTime: fix, serverTime: fix, attributes: { ignition: true, motion: true } }
+    const d = { ...data.devices().find((x) => x.id === ids.dev3)!, connection: 'offline', motion: 'unknown', stale: true, speed: 20.3, fixTime: fix, positionId: 77 }
+    mock.delta({ positions: [p], devices: [d] })
+    const granmax = page.locator(`[data-device-id="${ids.dev3}"]`)
+    await expect(granmax.getByTestId('motion-badge')).toContainText('Outdated')
+    await expect(granmax.getByTestId('vehicle-speed')).toHaveCount(0)
     await expect(page.getByTestId('map-legend')).toContainText(/2\s*Moving/)
+    await granmax.click()
+    const card = page.getByTestId('vehicle-detail')
+    await expect(card.getByTestId('detail-speed')).toHaveText('Last known speed: 73 km/h')
+    await expect(card.getByTestId('trip-state')).toHaveText('No recent data')
+    await expect(card.getByTestId('trip-progress')).not.toContainText('On the move')
+  })
+
+  test('shows the driver name instead of the driver card code', async ({ page, mock }) => {
+    const p = { ...data.positions()[0], id: 98, fixTime: new Date().toISOString(), attributes: { ...data.positions()[0].attributes, driverUniqueId: 'RFID-001' } }
+    const d = { ...data.devices().find((x) => x.id === ids.dev1)!, connection: 'online', motion: 'moving', fixTime: p.fixTime, positionId: 98 }
+    mock.delta({ positions: [p], devices: [d] })
+    const driver = page.locator(`[data-device-id="${ids.dev1}"]`).getByTestId('vehicle-driver')
+    await expect(driver).toContainText('Budi Santoso')
+    await expect(driver).toContainText('RFID-001')
+    await page.getByRole('searchbox', { name: 'Search vehicles' }).fill('budi santoso')
+    await expect(page.getByTestId('vehicle-row')).toHaveCount(1)
   })
 
   test('filters by search text and status', async ({ page, mock }) => {
@@ -66,8 +98,11 @@ test.describe('fleet live view', () => {
 
   test('uses the server motion/connection of tracked devices and removes `removedDevices`', async ({ page, mock }) => {
     const granmax = page.locator(`[data-device-id="${ids.dev3}"]`)
-    const d3 = { ...data.devices().find((x) => x.id === ids.dev3)!, status: 'online', connection: 'online', motion: 'idle' }
-    mock.delta({ devices: [d3] })
+    // back online with a current fix: the server's motion applies again
+    const fix = new Date().toISOString()
+    const p3 = { ...data.positions()[2], id: 33, fixTime: fix, serverTime: fix, attributes: { ignition: true } }
+    const d3 = { ...data.devices().find((x) => x.id === ids.dev3)!, status: 'online', connection: 'online', motion: 'idle', stale: false, fixTime: fix, positionId: 33 }
+    mock.delta({ positions: [p3], devices: [d3] })
     await expect(granmax.getByTestId('motion-badge')).toContainText('Idle')
     await expect(granmax.getByTestId('connection-badge')).toHaveAttribute('data-status', 'online')
     mock.delta({ removedDevices: [ids.dev3] })

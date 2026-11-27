@@ -87,8 +87,33 @@ const (
 	MotionMoving  = "moving"
 	MotionIdle    = "idle" // not moving, ignition on
 	MotionStopped = "stopped"
-	MotionUnknown = "unknown" // no position yet
+	MotionUnknown = "unknown" // no position yet, or the latest position is stale
 )
+
+// DefaultStaleAfter is the position age after which motion is no longer
+// reported when tracking.offlineTimeout is unset.
+const DefaultStaleAfter = 10 * time.Minute
+
+// StaleAfter is the age after which the latest fix no longer describes the
+// present (tracking.offlineTimeout, the same limit that turns a silent
+// device offline).
+func (s *Service) StaleAfter() time.Duration {
+	if d := s.d.Tracking.OfflineTimeout.Duration; d > 0 {
+		return d
+	}
+	return DefaultStaleAfter
+}
+
+// IsStale reports whether a fix taken at fix is historical: the device is
+// offline or the fix is older than staleAfter. A stale position is still
+// shown (last known location and speed) but never reported as moving or
+// idle.
+func IsStale(connection string, fix time.Time, now time.Time, staleAfter time.Duration) bool {
+	if fix.IsZero() {
+		return false
+	}
+	return connection == contracts.StatusOffline || now.Sub(fix) > staleAfter
+}
 
 // MotionStatus derives the motion status from the latest position: moving
 // when the speed exceeds the threshold or the device reports motion, idle
@@ -114,8 +139,15 @@ func MotionStatus(p *contracts.Position, threshold float64) string {
 // Motion (moving/idle/stopped/unknown) are reported separately.
 type TrackedDevice struct {
 	contracts.DeviceInfo
-	Connection string         `json:"connection"`
-	Motion     string         `json:"motion"`
+	Connection string `json:"connection"`
+	// Motion is unknown while Stale: an offline device or a fix older than
+	// tracking.offlineTimeout is not reported as moving or idle.
+	Motion string `json:"motion"`
+	// Stale marks the latest position as historical (see IsStale); speed and
+	// course are then the last known values only.
+	Stale bool `json:"stale"`
+	// lastMotion is the classification of the latest fix (before staleness).
+	lastMotion string
 	Favorite   bool           `json:"favorite"`
 	PositionID *int64         `json:"positionId,omitempty"`
 	FixTime    *time.Time     `json:"fixTime,omitempty"`
@@ -140,8 +172,23 @@ func (s *Service) tracked(info contracts.DeviceInfo, pos *contracts.Position, fa
 	return t
 }
 
+// refreshLive derives Stale and Motion from the latest fix, the connection
+// and the current time. Call it after any change to either.
+func (s *Service) refreshLive(t *TrackedDevice) {
+	if t.lastMotion == "" {
+		t.lastMotion = MotionUnknown
+	}
+	t.Stale = t.FixTime != nil && IsStale(t.Connection, *t.FixTime, s.d.Now(), s.StaleAfter())
+	if t.Stale {
+		t.Motion = MotionUnknown
+	} else {
+		t.Motion = t.lastMotion
+	}
+}
+
 func (s *Service) applyPosition(t *TrackedDevice, pos *contracts.Position) {
-	t.Motion = MotionStatus(pos, s.d.MotionSpeedThreshold)
+	t.lastMotion = MotionStatus(pos, s.d.MotionSpeedThreshold)
+	defer s.refreshLive(t)
 	if pos == nil {
 		return
 	}
@@ -165,6 +212,9 @@ type Snapshot struct {
 	Devices    []TrackedDevice      `json:"devices"`
 	Positions  []contracts.Position `json:"positions"`
 	ServerTime time.Time            `json:"serverTime"`
+	// StaleAfter (seconds) lets clients age positions between deltas the
+	// same way the server does (TrackedDevice.Stale).
+	StaleAfter int64 `json:"staleAfter"`
 }
 
 // visibility is the raw result of DeviceAccess.VisibleDevices.
@@ -196,7 +246,8 @@ func (s *Service) visibleSet(ctx context.Context, p *auth.Principal) ([]contract
 
 // buildSnapshot assembles visible devices with their latest positions.
 func (s *Service) buildSnapshot(ctx context.Context, p *auth.Principal) (Snapshot, visibility, error) {
-	snap := Snapshot{Devices: []TrackedDevice{}, Positions: []contracts.Position{}, ServerTime: s.d.Now()}
+	snap := Snapshot{Devices: []TrackedDevice{}, Positions: []contracts.Position{}, ServerTime: s.d.Now(),
+		StaleAfter: int64(s.StaleAfter() / time.Second)}
 	devices, vis, err := s.visibleSet(ctx, p)
 	if err != nil {
 		return snap, vis, err
@@ -477,6 +528,10 @@ type MapLayer struct {
 	Source      string   `json:"source,omitempty"` // xyz|wms for tenant overlays
 	Opacity     *float64 `json:"opacity,omitempty"`
 	Position    int      `json:"position,omitempty"`
+	// Basemap catalogue fields (config map.basemaps).
+	Basemap bool   `json:"basemap,omitempty"`
+	Dark    bool   `json:"dark,omitempty"`
+	Preview string `json:"preview,omitempty"`
 }
 
 // Overlay is a tenant overlay layer (managed by the poi module, /map/layers).
@@ -552,6 +607,37 @@ func validMapURL(s string) bool {
 	return err == nil && (u.Scheme == "https" || u.Scheme == "http") && u.Host != ""
 }
 
+// offerLayers applies the admin setting map.layers (basemap ids, in order,
+// first = default) to the base layers. Unknown ids are ignored; when none
+// match, every base layer stays available so a bad value cannot hide the map.
+func offerLayers(base []MapLayer, ids []string, log *slog.Logger) []MapLayer {
+	if len(ids) == 0 {
+		return base
+	}
+	byID := make(map[string]MapLayer, len(base))
+	for _, l := range base {
+		byID[l.ID] = l
+	}
+	out := make([]MapLayer, 0, len(ids))
+	seen := map[string]bool{}
+	for _, id := range ids {
+		l, ok := byID[id]
+		if !ok || seen[id] {
+			if !ok {
+				log.Warn("map.layers: unknown basemap id ignored", "id", id)
+			}
+			continue
+		}
+		seen[id] = true
+		l.Default = len(out) == 0
+		out = append(out, l)
+	}
+	if len(out) == 0 {
+		return base
+	}
+	return out
+}
+
 // GetMapConfig merges config.Map with server settings map.* (admin module).
 // Invalid settings are ignored (and logged) so a bad value cannot break the map.
 func (s *Service) GetMapConfig(ctx context.Context) (MapConfig, error) {
@@ -563,8 +649,8 @@ func (s *Service) GetMapConfig(ctx context.Context) (MapConfig, error) {
 	var out MapConfig
 	out.Defaults.Latitude, out.Defaults.Longitude, out.Defaults.Zoom = c.DefaultLatitude, c.DefaultLongitude, c.DefaultZoom
 	out.StyleURL, out.TileURL, out.Attribution = c.StyleURL, c.TileURL, c.Attribution
-	out.Clustering.Enabled, out.Clustering.MaxZoom, out.Clustering.Radius = true, 14, 50
-	var layers []MapLayer
+	out.Clustering.Enabled, out.Clustering.MaxZoom, out.Clustering.Radius = c.Clustering, 12, 48
+	var offered []string // map.layers: basemap ids to offer, in order
 	if st := s.d.Settings; st != nil {
 		get := func(key string, dst any) bool {
 			ok, err := st.Get(ctx, key, dst)
@@ -594,13 +680,11 @@ func (s *Service) GetMapConfig(ctx context.Context) (MapConfig, error) {
 		if get("map.attribution", &str) && len(str) <= 500 {
 			out.Attribution = str
 		}
-		var ls []MapLayer
-		if get("map.layers", &ls) {
-			for _, l := range ls {
-				if l.ID != "" && validMapURL(l.URL) && (l.Type == "raster" || l.Type == "vector") {
-					layers = append(layers, l)
-				} else {
-					s.d.Log.Warn("invalid map layer setting ignored", "id", l.ID)
+		var ids []string
+		if get("map.layers", &ids) {
+			for _, id := range ids {
+				if id = strings.TrimSpace(id); id != "" {
+					offered = append(offered, id)
 				}
 			}
 		}
@@ -613,11 +697,25 @@ func (s *Service) GetMapConfig(ctx context.Context) (MapConfig, error) {
 	if out.StyleURL != "" {
 		base = append(base, MapLayer{ID: "style", Name: "Default", Type: "vector", URL: out.StyleURL, Attribution: out.Attribution})
 	}
-	if out.TileURL != "" {
+	catalogue := map[string]bool{}
+	for _, b := range s.d.Map.Basemaps {
+		if !b.Disabled && b.URL != "" {
+			catalogue[b.URL] = true
+		}
+	}
+	if out.TileURL != "" && !catalogue[out.TileURL] {
 		base = append(base, MapLayer{ID: "tiles", Name: "Tiles", Type: "raster", URL: out.TileURL, Attribution: out.Attribution, MaxZoom: 19})
 	}
-	out.Layers = append(base, layers...)
-	out.Layers = append(out.Layers, s.overlayLayers(ctx, p.TenantID)...)
+	// selectable basemap catalogue (key-less providers by default)
+	for _, b := range s.d.Map.Basemaps {
+		if b.Disabled || b.URL == "" || b.ID == "" {
+			continue
+		}
+		base = append(base, MapLayer{ID: b.ID, Name: b.Name, Type: b.Type, URL: b.URL, Attribution: b.Attribution,
+			MaxZoom: b.MaxZoom, Basemap: true, Dark: b.Dark, Preview: b.Preview,
+			Default: s.d.Map.DefaultBasemap != "" && b.ID == s.d.Map.DefaultBasemap})
+	}
+	out.Layers = append(offerLayers(base, offered, s.d.Log), s.overlayLayers(ctx, p.TenantID)...)
 	hasDefault := false
 	for _, l := range out.Layers {
 		hasDefault = hasDefault || (l.Default && !l.Overlay)

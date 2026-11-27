@@ -16,6 +16,7 @@ import SelectField from '@/shared/ui/SelectField.vue'
 import type { Column } from '@/shared/ui/types'
 import JsonBlock from '../components/JsonBlock.vue'
 import StatusText from '../components/StatusText.vue'
+import { auditActorLabel } from '../helpers'
 
 /**
  * Audit log (TC-26-006): `GET /admin/audit?from=&to=&action=(exact or prefix*)&actorId=&outcome=`
@@ -32,6 +33,7 @@ interface AuditEntry {
   actorId?: string
   actorName?: string
   actorEmail?: string
+  actorOwnerEmail?: string
   action?: string
   objectType?: string
   objectId?: string
@@ -83,7 +85,7 @@ const list = useCursorList<AuditEntry>(
 
 const timeOf = (e: AuditEntry) => (e.occurredAt ?? e.time ?? e.createdAt) as string | undefined
 function actorOf(e: AuditEntry): string {
-  return e.actorName || lookups.name('users', e.actorId) || e.actorEmail || e.actorId || e.actorType || '–'
+  return auditActorLabel(e, t, (id) => lookups.name('users', id) || undefined)
 }
 function outcomeLabel(o?: string): string {
   return o && ['success', 'denied', 'failure'].includes(o) ? t(`admin.audit.outcomes.${o}`) : (o ?? '–')
@@ -123,6 +125,8 @@ function openDetail(e: AuditEntry) {
       </div>
     </div>
     <DataTable
+      density-toggle
+      density-key="audit"
       :columns="columns"
       :rows="list.items.value"
       :caption="t('table.caption', { title: t('adminNav.audit') })"

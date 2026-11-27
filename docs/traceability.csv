@@ -238,5 +238,5 @@ TC-31-005,tests/load/RESULTS.md;tests/load/soak.sh;TestOfflineBufferFlushOnRecon
 TC-31-006,TestCrashDuringIngestThenReplay;TestBackupRealRoundTrip;TestLeaseRecoveryAfterCrash
 TC-31-007,web/e2e/keyboard.spec.ts;web/e2e/mobile.spec.ts
 TC-31-008,internal/modules/compatibility/COVERAGE.csv;internal/modules/compatibility/upstream_keys.csv;TestCoverageComplete;TestConfigInventoryClassified;TestDifferentialReference
-TC-31-009,parity/protocol-candidates.csv;protocols/gt06/PARITY.md;protocols/jt808/PARITY.md;protocols/h02/PARITY.md;TestCandidatesCoverUpstream;TestNewRegistry
+TC-31-009,parity/protocol-candidates.csv;protocols/gt06/PARITY.md;protocols/jt808/PARITY.md;protocols/h02/PARITY.md;TestCandidatesCoverUpstream;TestNewRegistry;TestProtocolCandidatesMatchRegistry
 TC-31-010,docs/RELEASE-GATE.md;TestTraceabilityEvidenceExists

@@ -1,6 +1,7 @@
 package media
 
 import (
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -36,6 +37,26 @@ type Media struct {
 func (m *Media) Info() contracts.MediaInfo {
 	return contracts.MediaInfo{ID: m.ID, TenantID: m.TenantID, DeviceID: m.DeviceID, ContentType: m.ContentType,
 		Name: m.Name, Size: m.Size, SHA256: m.SHA256, PositionID: m.PositionID, CreatedAt: m.CapturedAt}
+}
+
+// EventTypeMedia is the upstream Event.TYPE_MEDIA ("Media received").
+const EventTypeMedia = contracts.EventMedia
+
+// MediaEvent is the event emitted for media a device sent (upstream
+// MediaEventHandler: one "media" event per image/video/audio with the
+// attributes media = kind and file = file name). TrackCore adds mediaId
+// and contentType so clients can open the stored item. The dedupe key is
+// per media item, so a replayed ingestion never emits twice.
+func MediaEvent(m *Media) contracts.NewEvent {
+	kind, _, _ := strings.Cut(m.ContentType, "/")
+	switch kind {
+	case "image", "video", "audio":
+	default:
+		kind = "file"
+	}
+	return contracts.NewEvent{TenantID: m.TenantID, DeviceID: m.DeviceID, Type: EventTypeMedia,
+		Key: "media:" + m.DeviceID.String() + ":" + m.ID.String(), EventTime: m.CapturedAt.UTC(), PositionID: m.PositionID,
+		Attributes: map[string]any{"media": kind, "file": m.Name, "mediaId": m.ID.String(), "contentType": m.ContentType}}
 }
 
 // Usage is the tenant storage usage report.

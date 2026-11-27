@@ -686,7 +686,33 @@ func (s *Service) Deliveries(ctx context.Context, f DeliveryFilter) ([]*Delivery
 	if err != nil {
 		return nil, "", err
 	}
-	return httpx.Trim(out, f.Page), f.Page.Next(len(out)), nil
+	out = httpx.Trim(out, f.Page)
+	s.describeRecipients(ctx, p.TenantID, out)
+	return out, f.Page.Next(len(out)), nil
+}
+
+// describeRecipients fills UserName/UserEmail from the caller's tenant user
+// directory (a web delivery's recipient is the user id), once per user.
+func (s *Service) describeRecipients(ctx context.Context, tenant uuid.UUID, ds []*Delivery) {
+	if s.d.Users == nil {
+		return
+	}
+	seen := map[uuid.UUID]*contracts.UserInfo{}
+	for _, d := range ds {
+		if d.UserID == nil {
+			continue
+		}
+		u, ok := seen[*d.UserID]
+		if !ok {
+			if info, err := s.d.Users.GetUser(ctx, tenant, *d.UserID); err == nil && info.TenantID == tenant {
+				u = &info
+			}
+			seen[*d.UserID] = u
+		}
+		if u != nil {
+			d.UserName, d.UserEmail = u.Name, u.Email
+		}
+	}
 }
 
 // Subscribe registers (or re-assigns) a Web Push subscription for the caller.

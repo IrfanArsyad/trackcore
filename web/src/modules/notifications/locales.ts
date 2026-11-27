@@ -1,5 +1,17 @@
 export default {
   en: {
+    inbox: {
+      label: 'Notifications',
+      labelUnread: 'Notifications, {count} unread',
+      title: 'Recent notifications',
+      clear: 'Clear',
+      dismiss: 'Remove notification',
+      unread: 'unread',
+      empty: 'No notifications yet',
+      emptyHint: 'Web notifications for your rules appear here while you are signed in.',
+      allActivity: 'All activity',
+      sessionHint: 'Kept in this browser tab.',
+    },
     rules: 'Rules',
     templates: 'Templates',
     deliveries: 'Deliveries',
@@ -67,6 +79,7 @@ export default {
     attempts: 'Attempts',
     error: 'Error',
     deliveriesEmpty: 'No deliveries yet',
+    testDeliveryType: 'Test notification',
     deliveryStatus: {
       queued: 'Queued',
       sent: 'Sent',
@@ -81,6 +94,18 @@ export default {
     pushDenied: 'Notifications are blocked for this site in your browser settings.',
   },
   id: {
+    inbox: {
+      label: 'Notifikasi',
+      labelUnread: 'Notifikasi, {count} belum dibaca',
+      title: 'Notifikasi terbaru',
+      clear: 'Hapus semua',
+      dismiss: 'Hapus notifikasi',
+      unread: 'belum dibaca',
+      empty: 'Belum ada notifikasi',
+      emptyHint: 'Notifikasi web dari aturan Anda muncul di sini selama Anda masuk.',
+      allActivity: 'Semua aktivitas',
+      sessionHint: 'Disimpan di tab peramban ini.',
+    },
     rules: 'Aturan',
     templates: 'Templat',
     deliveries: 'Pengiriman',
@@ -148,6 +173,7 @@ export default {
     attempts: 'Percobaan',
     error: 'Galat',
     deliveriesEmpty: 'Belum ada pengiriman',
+    testDeliveryType: 'Notifikasi uji',
     deliveryStatus: {
       queued: 'Dalam antrean',
       sent: 'Terkirim',

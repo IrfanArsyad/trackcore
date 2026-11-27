@@ -11,6 +11,8 @@ import SwitchField from '@/shared/ui/SwitchField.vue'
 import AttributesEditor from '@/shared/ui/AttributesEditor.vue'
 import EntitySelect from '@/shared/ui/EntitySelect.vue'
 import FormField from '@/shared/ui/FormField.vue'
+import DateTimeInput from '@/shared/ui/DateTimeInput.vue'
+import MultiSelect from '@/shared/ui/MultiSelect.vue'
 import { resolveOptions, type FieldDef, type FormModel } from './types'
 
 /** Renders a schema-driven form (two columns on wide screens). */
@@ -42,7 +44,7 @@ function toggleMulti(key: string, value: string | number, on: boolean) {
 <template>
   <div class="grid grid-cols-1 gap-4 md:grid-cols-2" data-testid="form-renderer">
     <template v-for="f in visible" :key="f.key">
-      <div :class="f.full || ['textarea', 'code', 'attributes', 'json', 'multiselect'].includes(f.type) ? 'md:col-span-2' : ''">
+      <div :class="f.full || ['textarea', 'code', 'attributes', 'json'].includes(f.type) || (f.type === 'multiselect' && !f.compact) ? 'md:col-span-2' : ''">
         <TextField
           v-if="['text', 'email', 'password', 'number'].includes(f.type)"
           :model-value="get(f.key)"
@@ -116,18 +118,30 @@ function toggleMulti(key: string, value: string | number, on: boolean) {
         />
         <FormField v-else-if="f.type === 'datetime'" :label="f.label" :hint="f.hint" :error="errors?.[f.key]" :required="f.required">
           <template #default="ff">
-            <input
+            <DateTimeInput
               :id="ff.id"
               type="datetime-local"
-              class="tc-input"
-              :value="isoToLocalInput(get(f.key), prefs.timeZone)"
+              :model-value="isoToLocalInput(get(f.key), prefs.timeZone)"
               :disabled="dis(f)"
-              :aria-describedby="ff.describedBy"
-              :aria-invalid="ff.invalid ? 'true' : undefined"
-              @input="set(f.key, ($event.target as HTMLInputElement).value ? localInputToIso(($event.target as HTMLInputElement).value, prefs.timeZone) : null)"
+              :required="f.required"
+              :describedby="ff.describedBy"
+              :invalid="ff.invalid"
+              @update:model-value="set(f.key, $event ? localInputToIso($event, prefs.timeZone) : null)"
             />
           </template>
         </FormField>
+        <MultiSelect
+          v-else-if="f.type === 'multiselect' && f.compact"
+          :model-value="((get(f.key) ?? []) as (string | number)[]).map(String)"
+          :label="f.label"
+          :options="resolveOptions(f).map((o) => ({ ...o, value: String(o.value) }))"
+          :placeholder="f.placeholder"
+          :hint="f.hint"
+          :error="errors?.[f.key]"
+          :disabled="dis(f)"
+          :testid="`field-${f.key}`"
+          @update:model-value="set(f.key, $event)"
+        />
         <fieldset v-else-if="f.type === 'multiselect'" class="min-w-0">
           <legend class="tc-label">{{ f.label }}</legend>
           <div class="flex flex-wrap gap-x-4 gap-y-2">

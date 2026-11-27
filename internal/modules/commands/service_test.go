@@ -436,6 +436,12 @@ func TestRiskyApprovalAndSafeState(t *testing.T) {
 	if !errors.As(err, &he) || he.Code != "unsafe_state" || out.State != StateFailed || e.router.count() != 0 {
 		t.Fatalf("no position: %+v %v", out, err)
 	}
+	if rc, _ := he.Details.(map[string]any)["reasonCodes"].([]SafeReason); len(rc) != 1 || rc[0].Code != ReasonNoPosition || rc[0].Message == "" {
+		t.Fatalf("no position reason codes: %#v", he.Details)
+	}
+	if msgs, _ := he.Details.(map[string]any)["reasons"].([]string); len(msgs) != 1 || !strings.Contains(msgs[0], "no position") {
+		t.Fatalf("legacy reasons: %#v", he.Details)
+	}
 	if _, err := e.s.Approve(approver, c.ID); !errors.Is(err, httpx.ErrConflict) {
 		t.Fatalf("approve twice: %v", err)
 	}
@@ -443,11 +449,12 @@ func TestRiskyApprovalAndSafeState(t *testing.T) {
 		name string
 		pos  contracts.Position
 		want string
+		code string
 	}{
-		{"moving", contracts.Position{FixTime: e.clock().Add(-5 * time.Second), Valid: true, Speed: 8}, "moving"},
-		{"stale", contracts.Position{FixTime: e.clock().Add(-10 * time.Minute), Valid: true}, "old"},
-		{"invalid", contracts.Position{FixTime: e.clock().Add(-5 * time.Second), Valid: false}, "valid"},
-		{"outdated", contracts.Position{FixTime: e.clock().Add(-5 * time.Second), Valid: true, Outdated: true}, "outdated"},
+		{"moving", contracts.Position{FixTime: e.clock().Add(-5 * time.Second), Valid: true, Speed: 8}, "moving", ReasonDeviceMoving},
+		{"stale", contracts.Position{FixTime: e.clock().Add(-10 * time.Minute), Valid: true}, "old", ReasonPositionStale},
+		{"invalid", contracts.Position{FixTime: e.clock().Add(-5 * time.Second), Valid: false}, "valid", ReasonPositionInvalid},
+		{"outdated", contracts.Position{FixTime: e.clock().Add(-5 * time.Second), Valid: true, Outdated: true}, "outdated", ReasonPositionOutdated},
 	}
 	for i, cs := range cases {
 		cs.pos.TenantID, cs.pos.DeviceID = e.ta, dev
@@ -456,6 +463,20 @@ func TestRiskyApprovalAndSafeState(t *testing.T) {
 		out, err := e.s.Approve(approver, c.ID)
 		if !errors.As(err, &he) || out.State != StateFailed || !strings.Contains(*out.Error, cs.want) {
 			t.Fatalf("case %d %s: %+v %v", i, cs.name, out, err)
+		}
+		rc, _ := he.Details.(map[string]any)["reasonCodes"].([]SafeReason)
+		if len(rc) != 1 || rc[0].Code != cs.code {
+			t.Fatalf("case %s reason codes: %#v", cs.name, rc)
+		}
+		switch cs.code {
+		case ReasonDeviceMoving:
+			if rc[0].Params["speed"] != 8.0 || rc[0].Params["maxSpeed"] == nil {
+				t.Fatalf("moving params: %#v", rc[0].Params)
+			}
+		case ReasonPositionStale:
+			if rc[0].Params["ageSeconds"] != int64(600) || rc[0].Params["maxAgeSeconds"] == nil {
+				t.Fatalf("stale params: %#v", rc[0].Params)
+			}
 		}
 	}
 	e.pos.err = errors.New("db down")

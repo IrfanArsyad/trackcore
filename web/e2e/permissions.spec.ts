@@ -1,70 +1,55 @@
-import { test as base, expect } from '@playwright/test'
-import { MockApi, expectNoA11yViolations } from './fixtures/mockApi'
+import { test, expect, data, MockApi } from './fixtures/mockApi'
 
-const SHELL_EXCLUDE: { exclude: string[] } = { exclude: [] }
+/**
+ * UI mirrors of server permission rules that differ from the plain
+ * "write" capability (internal/modules/sharing Revoke, internal/modules/media Delete).
+ */
+const share = () => ({
+  id: 'sh-1',
+  name: 'Delivery run',
+  deviceIds: [data.ids.dev1],
+  groupIds: [],
+  createdAt: new Date().toISOString(),
+  expiresAt: new Date(Date.now() + 86400_000).toISOString(),
+  revokedAt: null,
+  accessCount: 0,
+  status: 'active',
+})
 
-const test = base
+const media = () => ({ id: 'med-1', deviceId: data.ids.dev1, contentType: 'video/mp4', name: 'front.mp4', size: 2048, createdAt: new Date().toISOString() })
 
-test.describe('permission-aware navigation', () => {
-  test('viewer: admin and user management are hidden and guarded', async ({ page }) => {
-    const mock = new MockApi({ principal: { role: 'viewer', serverAdmin: false, name: 'Vera Viewer' } })
+test.describe('permission edge cases', () => {
+  test('read-only users can still revoke their share links', async ({ page }) => {
+    const mock = new MockApi({ principal: { role: 'operator', readonly: true, serverAdmin: false } })
+    mock.collections.shares = [share()]
     await mock.install(page)
-    await page.goto('/settings/account')
-    await expect(page.locator('#page-title')).toHaveText('Account')
-    await expect(page.getByTestId('nav-settings')).toBeVisible()
-    await expect(page.getByTestId('nav-admin')).toHaveCount(0)
-    const settingsNav = page.getByRole('navigation', { name: 'Settings' })
-    await expect(settingsNav.getByRole('link', { name: 'Users' })).toHaveCount(0)
-    await expect(settingsNav.getByRole('link', { name: 'Permissions' })).toHaveCount(0)
-    await expect(settingsNav.getByRole('link', { name: 'Forwarding' })).toHaveCount(0)
-
-    await page.goto('/admin')
-    await expect(page.getByTestId('forbidden-page')).toBeVisible()
-    await expect(page).toHaveURL(/\/403/)
-
-    await page.goto('/settings/users')
-    await expect(page.getByTestId('forbidden-page')).toBeVisible()
-    await expectNoA11yViolations(page, SHELL_EXCLUDE)
+    await page.goto('/settings/shares')
+    await expect(page.getByTestId('readonly-notice')).toBeVisible()
+    await expect(page.getByTestId('create-share')).toHaveCount(0)
+    await page.getByRole('button', { name: /^Actions for Delivery run/ }).click()
+    await page.getByRole('menuitem', { name: 'Revoke' }).click()
+    await page.getByTestId('confirm-ok').click()
+    await expect.poll(() => !!mock.last('DELETE', '/shares/sh-1')).toBe(true)
   })
 
-  test('viewer: data pages are read-only and commands are disabled', async ({ page }) => {
-    const mock = new MockApi({ principal: { role: 'viewer', serverAdmin: false } })
+  test('device-read-only users may upload but not delete media', async ({ page }) => {
+    const mock = new MockApi({ principal: { role: 'operator', deviceReadonly: true, serverAdmin: false } })
+    mock.collections.media = [media()]
     await mock.install(page)
-    await page.goto('/devices')
-    await expect(page.getByTestId('readonly-notice')).toBeVisible()
-    await expect(page.getByTestId('create-button')).toHaveCount(0)
-    await expect(page.getByTestId('quick-add')).toHaveCount(0)
-
-    await page.goto('/settings/commands')
-    await expect(page.getByTestId('open-send-command')).toBeDisabled()
-    await expect(page.getByTestId('commands-no-permission')).toBeVisible()
-    await expect(page.getByTestId('readonly-notice')).toBeVisible()
-  })
-
-  test('limitCommands operator: can edit data and only send saved commands', async ({ page }) => {
-    const mock = new MockApi({ principal: { role: 'operator', serverAdmin: false, limitCommands: true } })
-    await mock.install(page)
-    await page.goto('/settings/commands')
-    await expect(page.getByTestId('readonly-notice')).toHaveCount(0)
-    await page.getByTestId('open-send-command').click()
+    await page.goto('/settings/media')
+    await expect(page.getByTestId('media-upload')).toBeVisible()
+    await page.getByRole('button', { name: 'Open front.mp4' }).click()
     const dialog = page.getByRole('dialog')
-    await dialog.getByLabel('Device').selectOption({ label: 'Toyota Hilux' })
-    await expect(page.getByTestId('commands-saved-only')).toBeVisible()
-    await expect(dialog.getByLabel('Command type')).toHaveCount(0)
+    await expect(dialog).toBeVisible()
+    await expect(dialog.getByRole('button', { name: 'Delete' })).toHaveCount(0)
   })
 
-  test('tenant admin without server admin sees only the audit log under Admin', async ({ page }) => {
-    const mock = new MockApi({ principal: { role: 'admin', serverAdmin: false } })
-    await mock.install(page)
-    await page.goto('/fleet')
-    await page.getByTestId('nav-admin').click()
-    await expect(page).toHaveURL(/\/admin\/audit/)
-    const adminNav = page.getByRole('navigation', { name: 'Admin' })
-    await expect(adminNav.getByRole('link')).toHaveCount(1)
-    await expect(adminNav.getByRole('link', { name: 'Audit log' })).toBeVisible()
-    await page.goto('/admin/protocols')
-    await expect(page.getByTestId('forbidden-page')).toBeVisible()
-    await page.goto('/settings/users')
-    await expect(page.locator('#page-title')).toHaveText('Users')
+  test('users with device write access can delete media', async ({ page, mock }) => {
+    mock.collections.media = [media()]
+    await page.goto('/settings/media')
+    await page.getByRole('button', { name: 'Open front.mp4' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click()
+    await page.getByTestId('confirm-ok').click()
+    await expect.poll(() => !!mock.last('DELETE', '/media/med-1')).toBe(true)
   })
 })

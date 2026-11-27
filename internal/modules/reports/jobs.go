@@ -471,6 +471,13 @@ func (s *Service) runJob(ctx context.Context, l leasedJob) {
 func publicMessage(err error) string {
 	var he *httpx.Error
 	if errors.As(err, &he) {
+		// The row limit travels in the message so the UI can localize it
+		// ("report exceeds the row limit (limit N rows)", see web reports/errors.ts).
+		if d, ok := he.Details.(map[string]any); ok && he.Code == ErrRowLimit.Code {
+			if limit, ok := d["limit"].(int); ok {
+				return fmt.Sprintf("%s (limit %d rows)", he.Message, limit)
+			}
+		}
 		return he.Message
 	}
 	return "internal error while generating report"

@@ -108,11 +108,75 @@ export function classifySendError(e: unknown): SendErrorKind {
   return 'other'
 }
 
-/** `unsafe_state` rejection reasons (`details.reasons`). */
+/** `unsafe_state` rejection reasons (`details.reasons`, English server messages). */
 export function unsafeReasons(e: unknown): string[] {
   if (!isApiError(e) || e.code !== 'unsafe_state') return []
   const d = e.details as { reasons?: unknown } | null | undefined
   return Array.isArray(d?.reasons) ? d.reasons.map(String) : []
+}
+
+/**
+ * One structured safe-state reason (`details.reasonCodes[]`,
+ * `SafeReason` in internal/modules/commands/dispatch.go). Params carry SI
+ * values: `speed`/`maxSpeed` in m/s, `ageSeconds`/`maxAgeSeconds` in s.
+ */
+export interface UnsafeReason {
+  code: string
+  message: string
+  params?: Record<string, unknown>
+}
+
+/** Structured reasons; falls back to the plain messages of older servers (code ''). */
+export function unsafeReasonDetails(e: unknown): UnsafeReason[] {
+  if (!isApiError(e) || e.code !== 'unsafe_state') return []
+  const d = e.details as { reasonCodes?: unknown } | null | undefined
+  if (Array.isArray(d?.reasonCodes)) {
+    const out: UnsafeReason[] = []
+    for (const r of d.reasonCodes) {
+      if (!r || typeof r !== 'object') continue
+      const x = r as Partial<UnsafeReason>
+      out.push({
+        code: typeof x.code === 'string' ? x.code : '',
+        message: typeof x.message === 'string' ? x.message : '',
+        params: x.params && typeof x.params === 'object' ? x.params : undefined,
+      })
+    }
+    if (out.length) return out
+  }
+  return unsafeReasons(e).map((message) => ({ code: '', message }))
+}
+
+export interface ReasonDeps {
+  t: (key: string, named: Record<string, unknown>) => string
+  te: (key: string) => boolean
+  speed: (ms: number) => string
+  duration: (s: number) => string
+}
+
+/** Localised text of a safe-state reason (unknown codes show the server message). */
+export function describeUnsafeReason(r: UnsafeReason, d: ReasonDeps): string {
+  const p = r.params ?? {}
+  const num = (k: string) => (typeof p[k] === 'number' ? (p[k] as number) : undefined)
+  let code = r.code
+  if (code === 'position_stale' && num('ageSeconds') === undefined) code = 'position_stale_no_time'
+  const key = `commands.unsafeReasons.${code}`
+  if (!code || !d.te(key)) return r.message || r.code
+  const named: Record<string, string> = {}
+  const sp = num('speed')
+  const max = num('maxSpeed')
+  const age = num('ageSeconds')
+  const maxAge = num('maxAgeSeconds')
+  if (sp !== undefined) named.speed = d.speed(sp)
+  if (max !== undefined) named.maxSpeed = d.speed(max)
+  if (age !== undefined) named.age = d.duration(age)
+  if (maxAge !== undefined) named.maxAge = d.duration(maxAge)
+  return d.t(key, named)
+}
+
+/** The risky-command confirmation accepts the localised word, ignoring case and surrounding spaces. */
+export function confirmMatches(input: string, word: string): boolean {
+  const norm = (s: string) => s.trim().toLocaleUpperCase()
+  return !!word && norm(input) === norm(word)
 }
 
 /**

@@ -44,6 +44,12 @@ export class LiveApi {
     return (await res.json()) as T
   }
 
+  async put<T>(path: string, data: unknown): Promise<T> {
+    const res = await this.req.put(`/api/v1${path}`, { data, headers: { 'X-CSRF-Token': this.csrf } })
+    expect(res.ok(), `${path}: ${res.status()} ${await res.text()}`).toBe(true)
+    return (await res.json()) as T
+  }
+
   async delete(path: string): Promise<number> {
     const res = await this.req.delete(`/api/v1${path}`, { headers: { 'X-CSRF-Token': this.csrf } })
     return res.status()

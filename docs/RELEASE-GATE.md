@@ -18,7 +18,7 @@ without pinned evidence (README, PRD "Release acceptance").
 | Upstream REST/WebSocket compatibility | ✅ 105 of 117 pinned operations supported, 12 answered 501 with reason; differential run against a real Traccar 6.17.0: **0 open differences** (50 accepted, reasons listed) | `internal/modules/compatibility/COVERAGE.csv`, `tests/compat/report/diff-report.md` |
 | Migration from Traccar | ✅ import from real Traccar databases on PostgreSQL 18 and MySQL 8.4: 0 open differences (1 accepted each) | `tests/compat/report/import-diff-report*.md` |
 | Configuration keys | ✅ all pinned upstream keys classified (mapped / unsupported with reason); never silently dropped | `internal/modules/compatibility/upstream_keys.csv`, `TestConfigInventoryClassified` |
-| Protocols PR-001…PR-040 | ✅ 40/40 packages (+ naviset) pass **every** upstream test vector (fixture parity), fuzzed, bounded | `parity/protocol-candidates.csv`, `protocols/*/PARITY.md` |
+| Protocols PR-001…PR-040 | ✅ 40/40 packages delivered as 41 adapters — PR-007 "queclink" is upstream's `gl200`; PR-015 ships `navis` plus `naviset` (a separate upstream protocol, row `scope=additional`) — all pass **every** upstream test vector (fixture parity), fuzzed, bounded | `parity/protocol-candidates.csv` (one row per registered adapter, `TestProtocolCandidatesMatchRegistry`), `protocols/*/PARITY.md` |
 | Two-container deployment | ✅ image builds and runs non-root; compose bootstrap with owner/runtime roles tested | `TestComposeDatabaseBootstrap`, Docker smoke run |
 | 100/1k/5k/10k benchmark, P95 live latency < 1 s | ⚠️ **met for 100, 1k, 5k; not met for 10k** on the lab host | `tests/load/RESULTS.md` |
 | 72-hour soak | ❌ **not performed** (30-minute 1k soak only) | `tests/load/RESULTS.md` |

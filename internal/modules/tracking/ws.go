@@ -482,6 +482,7 @@ func (c *wsClient) handle(ctx context.Context, env eventbus.Envelope) error {
 		}
 		td := c.devices[v.DeviceID]
 		td.Status, td.Connection = v.Status, v.Status
+		c.s.refreshLive(td)
 		if !v.At.IsZero() && v.Status == contracts.StatusOnline {
 			at := v.At
 			if td.LastUpdate == nil || at.After(*td.LastUpdate) {
@@ -560,12 +561,13 @@ func (c *wsClient) deviceChanged(ctx context.Context, v contracts.DeviceChanged)
 		}
 		updated := c.s.tracked(info, nil, td.Favorite)
 		// keep live state from the cached entry
-		updated.Motion, updated.PositionID, updated.FixTime, updated.Latitude, updated.Longitude =
-			td.Motion, td.PositionID, td.FixTime, td.Latitude, td.Longitude
+		updated.lastMotion, updated.PositionID, updated.FixTime, updated.Latitude, updated.Longitude =
+			td.lastMotion, td.PositionID, td.FixTime, td.Latitude, td.Longitude
 		updated.Speed, updated.Course, updated.Valid, updated.Address, updated.Sensors = td.Speed, td.Course, td.Valid, td.Address, td.Sensors
 		if td.LastUpdate != nil && (updated.LastUpdate == nil || td.LastUpdate.After(*updated.LastUpdate)) {
 			updated.LastUpdate = td.LastUpdate
 		}
+		c.s.refreshLive(&updated)
 		c.devices[v.DeviceID] = &updated
 		q.devices[v.DeviceID] = updated
 	}

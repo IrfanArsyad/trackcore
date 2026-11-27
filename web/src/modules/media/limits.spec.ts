@@ -24,4 +24,12 @@ describe('media upload limits', () => {
     expect(checkFile({ name: 'clip.exe', size: 10, type: '' }, limits)?.kind).toBe('type')
     expect(checkFile({ name: 'x.bin', size: 1e9, type: '' }, null)).toBeNull()
   })
+
+  it('accepts every extension the server allowlist lists (e.g. .jpeg next to .jpg)', () => {
+    // GET /media/limits lists all accepted extensions per type (internal/modules/media/sniff.go).
+    const server = normalizeLimits({ maxFileBytes: 1000, contentTypes: ['image/jpeg'], extensions: ['jpe', 'jpeg', 'jpg'] })
+    expect(checkFile({ name: 'photo.jpeg', size: 10, type: 'image/jpeg' }, server)).toBeNull()
+    expect(checkFile({ name: 'PHOTO.JPEG', size: 10, type: '' }, server)).toBeNull()
+    expect(acceptAttr(server)).toContain('.jpeg')
+  })
 })

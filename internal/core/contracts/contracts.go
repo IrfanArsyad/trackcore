@@ -32,6 +32,7 @@ const (
 	TopicNotificationWeb    = "notification.web"    // live, WebNotification
 	TopicMediaCreated       = "media.created"       // durable, MediaInfo
 	TopicTripsUpdated       = "trips.updated"       // live, TripsUpdated
+	TopicCalendarDeleted    = "calendar.deleted"    // durable, CalendarDeleted
 )
 
 // ---------------------------------------------------------------- devices
@@ -365,6 +366,14 @@ type TripReader interface {
 // calendarID is always active.
 type CalendarEvaluator interface {
 	Active(ctx context.Context, tenant uuid.UUID, calendarID *uuid.UUID, at time.Time) (bool, error)
+}
+
+// CalendarDeleted is the calendar.deleted payload. Modules that store a
+// calendar_id (devices, geofences, notifications, report schedules) clear
+// it so the object no longer points at a calendar that is gone (upstream
+// ON DELETE SET NULL). The envelope carries the tenant.
+type CalendarDeleted struct {
+	CalendarID uuid.UUID `json:"calendarId"`
 }
 
 // ---------------------------------------------------------------- geofences

@@ -45,19 +45,26 @@ func serverAudit(ctx context.Context, db *database.DB, action, objectType, objec
 
 // AuditEntry is one audit_log row.
 type AuditEntry struct {
-	ID         int64          `json:"id"`
-	TenantID   *uuid.UUID     `json:"tenantId"`
-	OccurredAt time.Time      `json:"occurredAt"`
-	ActorType  string         `json:"actorType"`
-	ActorID    *uuid.UUID     `json:"actorId,omitempty"`
-	ActorEmail string         `json:"actorEmail,omitempty"`
-	Action     string         `json:"action"`
-	ObjectType string         `json:"objectType"`
-	ObjectID   string         `json:"objectId"`
-	Outcome    string         `json:"outcome"`
-	IP         *string        `json:"ip,omitempty"`
-	RequestID  *string        `json:"requestId,omitempty"`
-	Details    map[string]any `json:"details"`
+	ID         int64      `json:"id"`
+	TenantID   *uuid.UUID `json:"tenantId"`
+	OccurredAt time.Time  `json:"occurredAt"`
+	ActorType  string     `json:"actorType"`
+	ActorID    *uuid.UUID `json:"actorId,omitempty"`
+	ActorEmail string     `json:"actorEmail,omitempty"`
+	// ActorName is a display name for non-user actors: the share name for
+	// actorType "share" when its share.create entry recorded one.
+	ActorName string `json:"actorName,omitempty"`
+	// ActorOwnerID/ActorOwnerEmail identify the user who created a share
+	// link (actorType "share"), resolved from its share.create entry.
+	ActorOwnerID    *uuid.UUID     `json:"actorOwnerId,omitempty"`
+	ActorOwnerEmail string         `json:"actorOwnerEmail,omitempty"`
+	Action          string         `json:"action"`
+	ObjectType      string         `json:"objectType"`
+	ObjectID        string         `json:"objectId"`
+	Outcome         string         `json:"outcome"`
+	IP              *string        `json:"ip,omitempty"`
+	RequestID       *string        `json:"requestId,omitempty"`
+	Details         map[string]any `json:"details"`
 }
 
 // AuditQuery filters the audit log.
@@ -220,6 +227,9 @@ func (s *AuditService) Query(ctx context.Context, q AuditQuery) ([]AuditEntry, s
 		out = out[:q.Limit]
 		next = EncodeAuditCursor(out[len(out)-1].ID)
 	}
+	if err := s.enrichShares(ctx, scope, out); err != nil {
+		return nil, "", err
+	}
 	s.enrich(ctx, out)
 	if out == nil {
 		out = []AuditEntry{}
@@ -248,6 +258,90 @@ func (s *AuditService) enrich(ctx context.Context, items []AuditEntry) {
 		}
 		e.ActorEmail = email
 	}
+}
+
+// enrichShares labels share-link actors (actorType "share", e.g.
+// share.access) from the share's own share.create audit entry: its creator
+// (actorOwnerId/actorOwnerEmail) and, when recorded, its name. Only the
+// audit log is read; the shares table belongs to the sharing module.
+func (s *AuditService) enrichShares(ctx context.Context, scope database.Scope, items []AuditEntry) error {
+	var tenants []uuid.UUID
+	var ids []string
+	seen := map[[2]string]bool{}
+	for _, e := range items {
+		if e.ActorType != "share" || e.ActorID == nil || e.TenantID == nil {
+			continue
+		}
+		k := [2]string{e.TenantID.String(), e.ActorID.String()}
+		if seen[k] {
+			continue
+		}
+		seen[k] = true
+		tenants = append(tenants, *e.TenantID)
+		ids = append(ids, e.ActorID.String())
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	type origin struct {
+		owner *uuid.UUID
+		name  string
+	}
+	found := map[[2]string]origin{}
+	err := s.db.ReadTx(ctx, scope, func(tx pgx.Tx) error {
+		rows, err := tx.Query(ctx, `SELECT DISTINCT ON (a.tenant_id, a.object_id) a.tenant_id, a.object_id, a.actor_id,
+				COALESCE(a.details->>'name', '')
+			FROM audit_log a JOIN unnest($1::uuid[], $2::text[]) AS k(tenant_id, object_id)
+				ON a.tenant_id = k.tenant_id AND a.object_id = k.object_id
+			WHERE a.object_type = 'share' AND a.action = 'share.create'
+			ORDER BY a.tenant_id, a.object_id, a.id`, tenants, ids)
+		if err != nil {
+			return err
+		}
+		defer rows.Close()
+		for rows.Next() {
+			var tenant uuid.UUID
+			var id, name string
+			var owner *uuid.UUID
+			if err := rows.Scan(&tenant, &id, &owner, &name); err != nil {
+				return err
+			}
+			found[[2]string{tenant.String(), id}] = origin{owner: owner, name: name}
+		}
+		return rows.Err()
+	})
+	if err != nil {
+		return err
+	}
+	emails := map[[2]uuid.UUID]string{}
+	for i := range items {
+		e := &items[i]
+		if e.ActorType != "share" || e.ActorID == nil || e.TenantID == nil {
+			continue
+		}
+		o, ok := found[[2]string{e.TenantID.String(), e.ActorID.String()}]
+		if !ok {
+			continue
+		}
+		e.ActorName = o.name
+		if o.owner == nil || *o.owner == uuid.Nil {
+			continue
+		}
+		e.ActorOwnerID = o.owner
+		if s.users == nil {
+			continue
+		}
+		k := [2]uuid.UUID{*e.TenantID, *o.owner}
+		email, cached := emails[k]
+		if !cached {
+			if u, err := s.users.GetUser(ctx, *e.TenantID, *o.owner); err == nil {
+				email = u.Email
+			}
+			emails[k] = email
+		}
+		e.ActorOwnerEmail = email
+	}
+	return nil
 }
 
 func likeEscape(s string) string {

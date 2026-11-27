@@ -30,6 +30,14 @@ GET/PUT/DELETE `/commands/saved/{id}`, POST `/commands/send` (header `Idempotenc
 different body, 409 `unsafe_state` with `details.reasons`), GET `/commands?deviceId=&state=`,
 GET `/commands/{id}` (with transitions), POST `/commands/{id}/approve`, POST `/commands/{id}/cancel`.
 
+Safe-state refusals (`409 unsafe_state`, send and approve): `details.reasons[]` keeps the English
+messages; `details.reasonCodes[]` = `{code, message, params?}` with codes
+`position_source_unavailable | position_unavailable | no_position | position_stale {ageSeconds?, maxAgeSeconds} |
+position_future | position_invalid | position_outdated | device_moving {speed, maxSpeed}` (SI: s, m/s).
+The web UI localises the codes (`commands.unsafeReasons`) and formats params in the user's units.
+`weblabels_test.go` guards that every catalog type, attribute key and reason code has an en/id label in
+`web/src/modules/commands/locales.ts`. The stored command `error` stays the English audit text.
+
 Lifecycle: `queued → (pending_approval) → authorized → dispatched → acknowledged | result | timeout`,
 open → `expired | failed | cancelled`. Offline devices: command stays `authorized`
 (`queuedOffline=true`), flushed on connect, `queuedCommandSent` event emitted. `noQueue`

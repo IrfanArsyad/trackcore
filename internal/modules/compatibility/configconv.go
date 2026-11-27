@@ -32,7 +32,7 @@ import (
 //	secret          mapped to a secret reference {env: NAME}; the value is never written
 //	admin-setting   runtime server setting (PUT /api/v1/admin/settings), listed in the report
 //	device-attribute supported as device/group attribute only (set it there)
-//	import-source   describes the Traccar database; use it for `trackcore import`
+//	import-source   describes the Traccar database; use it for `trackcore import-traccar`
 //	unsupported     no TrackCore equivalent (reason given)
 //	unknown         not a Traccar 6.17.0 key (Keys.java) — typo or newer/older version
 //	invalid         value cannot be converted
@@ -227,7 +227,7 @@ var keyRules = map[string]keyRule{
 	"users.defaultDeviceLimit":    adminSetting("limits.deviceLimit", ""),
 	"users.defaultExpirationDays": unsupported("default account expiration is not implemented"),
 	// database (source of the importer, not the TrackCore database)
-	"database.url":                             importSource("JDBC URL of the Traccar database: pass the equivalent DSN to `trackcore import --source-dsn`"),
+	"database.url":                             importSource("JDBC URL of the Traccar database: pass the equivalent DSN to `trackcore import-traccar … --source-dsn`"),
 	"database.user":                            importSource("Traccar database user (importer source)"),
 	"database.password":                        importSource("Traccar database password (importer source; never copied)"),
 	"database.driver":                          importSource("selects the importer dialect (postgres|mysql)"),
@@ -744,7 +744,7 @@ func (r *ConfigReport) Markdown() string {
 		}
 	}
 	if len(r.ImportSource) > 0 {
-		b.WriteString("\n## Importer source (trackcore import)\n\n")
+		b.WriteString("\n## Importer source (trackcore import-traccar)\n\n")
 		ks := make([]string, 0, len(r.ImportSource))
 		for k := range r.ImportSource {
 			ks = append(ks, k)

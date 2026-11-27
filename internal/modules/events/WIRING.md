@@ -11,9 +11,9 @@ evm := events.New(events.Deps{
     Outbox:    ob,                                // *outbox.Outbox (event.created durable fan-out)
     Bus:       bus,                               // *eventbus.Bus (live)
     Events:    cfg.Events, Trips: cfg.Trips, Tracking: cfg.Tracking,
-    // LegacyMotionLogic: false (default) = upstream report.trip.newLogic=true
-    // (NewMotionProcessor); true = old MotionProcessor. Wire from a future
-    // trips.newLogic config key (see requested core changes).
+    // LegacyMotionLogic: !cfg.Trips.NewLogic — false (default trips.newLogic: true) =
+    // upstream report.trip.newLogic=true (NewMotionProcessor); true = old MotionProcessor.
+    LegacyMotionLogic: !cfg.Trips.NewLogic,
     Log:       log,
 })
 emitter := evm.Emitter() // contracts.EventEmitter → geofences, maintenance, commands, media...
@@ -43,6 +43,8 @@ keys return `created=false`. Helpers with stable keys (TC-13-007):
 * `events.CommandResultEvent(tenant, device, commandID, result, positionID, at)` — key `commandResult:<device>:<commandId>`
 * `events.QueuedCommandSentEvent(tenant, device, commandID, at)`
 Geofence enter/exit/dwell are emitted by the geofences module through Emit; this module does not detect them.
+`media` (upstream `MediaEventHandler`) is emitted by the media module when a device's media is ingested
+(key `media:<device>:<mediaId>`, see `internal/modules/media/WIRING.md`).
 
 ## Dedupe keys
 `<type>:<device>:<positionId>[:<subtype>]` for position-derived events (alarm subtype, custom key),
@@ -148,6 +150,7 @@ boolean attribute keys), `deviceInactivityStart` (ms). Geofence attribute `speed
 
 ## Requested core changes (optional)
 * A device->device link contract would allow upstream-exact proximity linking.
-* `config.TripsConfig.NewLogic` (default true), `MinDistance` (200 m), `MinDuration` (180 s),
-  `StopGap` (3600 s) for upstream `report.trip.newLogic|minDistance|minDuration|stopGap`
-  server defaults (today: upstream defaults + device attributes; `Deps.LegacyMotionLogic` for newLogic=false).
+* (done) `config.TripsConfig.NewLogic` (default true), `MinDistance` (200 m), `MinDuration` (180 s),
+  `StopGap` (1 h) are the server defaults for upstream `report.trip.newLogic|minDistance|minDuration|stopGap`;
+  device/group attributes override, zero config values fall back to the upstream defaults
+  (`TestNewMotionSettingsFollowTripsConfig`); `Deps.LegacyMotionLogic = !trips.newLogic`.

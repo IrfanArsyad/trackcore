@@ -420,15 +420,15 @@ func (s *Service) provisionOIDCUser(ctx context.Context, issuer, subject, email 
 		return nil, err
 	}
 	role := auth.RoleOperator
-	userLimit := 0
 	if isAdmin != nil && *isAdmin {
-		role, userLimit = auth.RoleAdmin, -1
+		role = auth.RoleAdmin
 	}
+	deviceLimit, userLimit := s.quotasFor(ctx, role)
 	var created *User
 	err := s.d.DB.Tx(ctx, database.Tenant(tenant), func(tx pgx.Tx) error {
 		var err error
 		created, err = s.repo.insertUser(ctx, tx, &User{TenantID: tenant, Email: email, Name: c.displayName(), Role: role,
-			DeviceLimit: -1, UserLimit: userLimit, Attributes: map[string]any{}})
+			DeviceLimit: deviceLimit, UserLimit: userLimit, Attributes: map[string]any{}})
 		if database.IsUniqueViolation(err, "users_email_key") {
 			return oidcFail("oidc_account", "email already registered to an unlinked account")
 		}

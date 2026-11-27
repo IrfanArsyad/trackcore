@@ -33,6 +33,9 @@ type Deps struct {
 	Devices contracts.DeviceDirectory
 	// Outbox is optional; media.created is enqueued in the metadata tx.
 	Outbox *outbox.Outbox
+	// Events is optional; device-ingested media emits the upstream "media"
+	// event (Event.TYPE_MEDIA, MediaEventHandler) in the metadata tx.
+	Events contracts.EventEmitter
 	Config config.MediaConfig
 	// Storage overrides the backend built from Config (tests, custom backends).
 	Storage Storage
@@ -158,6 +161,11 @@ func (s *Service) commit(ctx context.Context, scope database.Scope, m *Media, ae
 				return err
 			}
 			if _, err := s.d.Outbox.Enqueue(ctx, tx, env, created.DeviceID.String()); err != nil {
+				return err
+			}
+		}
+		if created.Source == SourceDevice && s.d.Events != nil {
+			if _, err := s.d.Events.Emit(ctx, tx, MediaEvent(created)); err != nil {
 				return err
 			}
 		}
@@ -383,12 +391,11 @@ func (s *Service) Limits(ctx context.Context) (Limits, error) {
 	}
 	l := Limits{MaxFileBytes: s.d.Config.MaxFileBytes, RetentionDays: s.d.Config.RetentionDays,
 		QuotaLimited: s.d.Config.TenantQuotaBytes > 0}
-	for ct, ext := range AllowedTypes {
+	for ct := range AllowedTypes {
 		l.ContentTypes = append(l.ContentTypes, ct)
-		l.Extensions = append(l.Extensions, ext)
 	}
 	sort.Strings(l.ContentTypes)
-	sort.Strings(l.Extensions)
+	l.Extensions = AcceptedExtensions()
 	return l, nil
 }
 

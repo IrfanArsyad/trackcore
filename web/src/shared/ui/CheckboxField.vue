@@ -11,7 +11,7 @@ const id = props.id ?? uid('chk')
     <input
       :id="id"
       type="checkbox"
-      class="mt-0.5 size-4 shrink-0 accent-[var(--tc-primary)]"
+      class="mt-0.5 size-4 shrink-0 accent-[var(--tc-primary-strong)]"
       :checked="!!model"
       :disabled="disabled"
       :aria-describedby="hint ? `${id}-hint` : undefined"

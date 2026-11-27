@@ -17,11 +17,11 @@ import SelectField from '@/shared/ui/SelectField.vue'
 import Badge from '@/shared/ui/Badge.vue'
 import ActionMenu from '@/shared/ui/ActionMenu.vue'
 import type { Column, MenuAction } from '@/shared/ui/types'
-import { CANCELLABLE_STATES, COMMAND_STATES, isAwaitingApproval, stateTone, unsafeReasons } from '../sendCommand'
+import { CANCELLABLE_STATES, COMMAND_STATES, describeUnsafeReason, isAwaitingApproval, stateTone, unsafeReasonDetails } from '../sendCommand'
 import { commandStateLabel, commandTypeLabel } from '../labels'
 
 /** Command history `GET /commands?deviceId=&state=` with approve/cancel and live state updates. */
-const { t } = useI18n()
+const { t, te } = useI18n()
 const fmt = useFormat()
 const session = useSession()
 const lookups = useLookups()
@@ -68,7 +68,7 @@ async function approve(c: CommandRecord) {
     toast.success(t('commands.approved'))
   } catch (e) {
     // 409 unsafe_state: approved but rejected at dispatch (fail closed).
-    const reasons = unsafeReasons(e)
+    const reasons = unsafeReasonDetails(e).map((r) => describeUnsafeReason(r, { t: (k, n) => t(k, n), te: (k) => te(k), speed: (v) => fmt.speed(v), duration: (v) => fmt.duration(v) }))
     if (reasons.length) {
       toast.error(t('commands.unsafeTitle'), reasons.join('; '))
       void list.reload()

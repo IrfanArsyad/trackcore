@@ -115,4 +115,18 @@ lease returns it to the queue.
 - Maintenance report: next due threshold `start + k·period` above the value at the end of the range
   (`totalDistance` field or the attribute named by `type`); `dueSoon` when ≤ 10 % of the period remains.
 - Scheduled reports send the report as an attachment (upstream mails a link); attachments over 20 MiB fail
-  with a hint to use background jobs.
+  with a hint to use background jobs. Like upstream scheduled reports (devices and groups linked to the
+  report), `filters.deviceIds`/`groupIds` take any number of ids; every kind can be scheduled (chart with
+  `keys`, events with `types`, summary with `daily`), format `xlsx` (default) or `csv`. Differences kept:
+  the period comes from `every` (upstream: the calendar's finished periods), the calendar only gates
+  sending, and deleting a calendar leaves its schedules unrestricted (upstream deletes the report with it;
+  the calendar delete dialog lists the schedules that use it).
+- Failed job/schedule messages are stored as text; the row limit travels in it
+  (`report exceeds the row limit (limit N rows)`) so the UI can localize it (`web/src/modules/reports/errors.ts`).
+  Sync errors use the envelope: `413 report_too_large` with `details.limit` (+ `hint`), range errors are
+  `validation_failed` on `to` ("range exceeds maximum of <duration>").
+- Web UI: exports and job downloads are fetched (`shared/api/download.ts#fetchDownload`), so error
+  responses are shown as localized messages instead of being saved as files; the chart report converts the
+  SI values to the user's speed/distance/volume units using the telemetry registry units (`chartScale.ts`);
+  the combined report shows the routes and event markers per device on a map (`CombinedReportMap.vue`,
+  upstream CombinedReportPage) above the event table.

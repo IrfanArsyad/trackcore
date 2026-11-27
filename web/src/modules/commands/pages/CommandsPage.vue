@@ -88,6 +88,7 @@ function onSent(c: CommandRecord) {
     <p v-if="!canSend" class="text-[13px] text-muted" role="note" data-testid="commands-no-permission">{{ t('commands.noPermission') }}</p>
     <Tabs v-model="tab" :tabs="tabs" :label="t('settingsNav.commands')">
       <template #saved>
+        <p class="mb-3 text-[13px] text-muted" role="note" data-testid="commands-saved-link-note">{{ t('commands.savedLinkHint') }}</p>
         <ResourcePage
           :extra-actions="(x: SavedCommand) => [assignAction(x.id, x.description || commandTypeLabel(x.type))]"
           path="/commands/saved"

@@ -11,6 +11,26 @@ export type MarkerState = Motion | 'alarm' | 'offline'
 /** Below this speed (m/s ≈ 1.8 km/h) a vehicle is not considered moving. */
 export const MOVING_SPEED_MS = 0.5
 
+/**
+ * Age after which the latest fix no longer describes the present. Mirrors the
+ * server default of `tracking.offlineTimeout` (10 min); the live snapshot
+ * sends the configured value (`staleAfter`, seconds).
+ */
+export const STALE_AFTER_MS = 10 * 60 * 1000
+
+/**
+ * A position is stale (historical) when the device is offline or the fix is
+ * older than `staleAfterMs`. Stale positions keep their place on the map and
+ * their last known speed, but are never shown as moving or idle — otherwise a
+ * vehicle that lost power at 73 km/h would look like it is still driving.
+ */
+export function isStale(connection: ConnectionStatus | string | null | undefined, fixTime: string | number | null | undefined, now: number, staleAfterMs: number = STALE_AFTER_MS): boolean {
+  if (fixTime === null || fixTime === undefined || fixTime === '') return false
+  if (connection === 'offline') return true
+  const t = typeof fixTime === 'number' ? fixTime : Date.parse(fixTime)
+  return Number.isFinite(t) && now - t > staleAfterMs
+}
+
 export function connectionOf(d: Pick<Device, 'status'> | null | undefined): ConnectionStatus {
   const s = d?.status
   return s === 'online' || s === 'offline' ? s : 'unknown'
@@ -30,9 +50,10 @@ export function alarmOf(p: Pick<Position, 'attributes'> | null | undefined): str
   return typeof v === 'string' ? v : 'general'
 }
 
-export function markerStateOf(d: Pick<Device, 'status'> | null | undefined, p: Pick<Position, 'speed' | 'attributes'> | null | undefined): MarkerState {
+export function markerStateOf(d: Pick<Device, 'status'> | null | undefined, p: Pick<Position, 'speed' | 'attributes'> | null | undefined, stale = false): MarkerState {
   if (alarmOf(p)) return 'alarm'
   if (connectionOf(d) === 'offline') return 'offline'
+  if (stale) return 'stationary'
   return motionOf(p) ?? 'stationary'
 }
 

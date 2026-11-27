@@ -28,8 +28,26 @@ function realSettingsApi(mock: MockApi) {
 test.describe('settings', () => {
   test.beforeEach(({ mock }) => realSettingsApi(mock))
 
-  test('account: changing the language saves preferences and switches the UI', async ({ page, mock }) => {
+  test('account: sections are tabs and the open tab is kept in the URL', async ({ page }) => {
     await page.goto('/settings/account')
+    const tabs = page.getByRole('tablist', { name: 'Account sections' })
+    await expect(tabs.getByRole('tab', { name: 'Profile' })).toHaveAttribute('aria-selected', 'true')
+    await expect(page.getByTestId('preferences-form')).toHaveCount(0)
+    await tabs.getByRole('tab', { name: 'Security' }).click()
+    await expect(page).toHaveURL(/[?&]tab=security/)
+    await expect(page.getByLabel('Current password')).toBeVisible()
+    await expect(page.getByTestId('token-create')).toHaveCount(0)
+    await page.reload()
+    await expect(page.getByRole('tab', { name: 'Security' })).toHaveAttribute('aria-selected', 'true')
+    await page.getByRole('tab', { name: 'Security' }).focus()
+    await page.keyboard.press('ArrowRight')
+    await expect(page.getByRole('tab', { name: 'API tokens' })).toHaveAttribute('aria-selected', 'true')
+    await expect(page.getByTestId('token-create')).toBeVisible()
+    await expectNoA11yViolations(page)
+  })
+
+  test('account: changing the language saves preferences and switches the UI', async ({ page, mock }) => {
+    await page.goto('/settings/account?tab=preferences')
     await expect(page.locator('#page-title')).toHaveText('Account')
     const form = page.getByTestId('preferences-form')
     await form.getByLabel('Language').selectOption('id')
@@ -52,7 +70,7 @@ test.describe('settings', () => {
         ? { status: 201, body: { id: 'tok-2', name: 'after', prefix: 'tct_abc', createdAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 365 * 86400_000).toISOString(), lastUsedAt: null, token: 'tct_after' } }
         : { status: 403, body: { error: { code: 'csrf_failed', message: 'missing or invalid CSRF token', requestId: 'r-csrf' } } },
     )
-    await page.goto('/settings/account')
+    await page.goto('/settings/account?tab=security')
     await page.getByLabel('Current password').fill('Old-Pass-12345')
     await page.getByLabel(/^New password/).fill('short')
     await page.getByLabel('Confirm new password').fill('short')
@@ -63,6 +81,7 @@ test.describe('settings', () => {
     await page.getByRole('button', { name: 'Change password' }).click()
     await expect(page.getByTestId('toast').filter({ hasText: 'Password changed' })).toBeVisible()
     expect(mock.last('PUT', '/account/password')?.body).toEqual({ currentPassword: 'Old-Pass-12345', newPassword: 'New-Pass-67890' })
+    await page.getByRole('tab', { name: 'API tokens' }).click()
     await page.getByTestId('token-create').click()
     await page.getByRole('dialog').getByLabel('Token name').fill('after')
     await page.getByTestId('token-submit').click()
@@ -74,7 +93,7 @@ test.describe('settings', () => {
       status: 201,
       body: { id: 'tok-1', name: (body as { name: string }).name, prefix: 'tct_n5DJnZ', createdAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 365 * 86400_000).toISOString(), lastUsedAt: null, token: 'tct_n5DJnZsecret' },
     }))
-    await page.goto('/settings/account')
+    await page.goto('/settings/account?tab=tokens')
     await page.getByTestId('token-create').click()
     const dialog = page.getByRole('dialog')
     await dialog.getByLabel('Token name').fill('CI exporter')
@@ -95,7 +114,7 @@ test.describe('settings', () => {
         ? { status: 204 }
         : { status: 422, body: { error: { code: 'validation_failed', message: 'validation failed', requestId: 'r', details: [{ field: 'code', message: 'invalid one-time code' }] } } },
     )
-    await page.goto('/settings/account')
+    await page.goto('/settings/account?tab=security')
     await page.getByTestId('totp-disable').click()
     await page.getByLabel('Verification code').fill('000000')
     await page.getByRole('button', { name: 'Disable two-factor authentication' }).last().click()
@@ -162,13 +181,34 @@ test.describe('settings', () => {
     await dialog.getByLabel('Email').fill('rina@example.test')
     await dialog.getByLabel('Password').fill('short')
     await dialog.getByLabel('Role').selectOption('manager')
+    // quotas are prefilled from the server defaults (GET /users/defaults)
+    await expect(dialog.getByLabel('Device limit')).toHaveValue('5')
+    await expect(dialog.getByLabel('User limit')).toHaveValue('2')
     await page.getByTestId('form-submit').click()
     await expect(dialog.getByText('Must be at least 10 characters.')).toBeVisible()
     await dialog.getByLabel('Password').fill('long-enough-1')
     await page.getByTestId('form-submit').click()
     await expect(dialog).toBeHidden()
-    expect(mock.last('POST', '/users')?.body).toMatchObject({ name: 'Rina Operator', email: 'rina@example.test', role: 'manager', password: 'long-enough-1', deviceLimit: -1, serverAdmin: false })
+    const body = mock.last('POST', '/users')?.body as Record<string, unknown>
+    expect(body).toMatchObject({ name: 'Rina Operator', email: 'rina@example.test', role: 'manager', password: 'long-enough-1', serverAdmin: false })
+    // unchanged defaults are omitted so the server applies limits.deviceLimit / limits.userLimit
+    expect(body).not.toHaveProperty('deviceLimit')
+    expect(body).not.toHaveProperty('userLimit')
     await expect(page.getByRole('row', { name: /Rina Operator/ })).toHaveCount(1)
+  })
+
+  test('users: a changed quota is sent (-1 = unlimited)', async ({ page, mock }) => {
+    await page.goto('/settings/users')
+    await page.getByTestId('create-button').click()
+    const dialog = page.getByRole('dialog')
+    await dialog.getByLabel('Name').fill('Uli Unlimited')
+    await dialog.getByLabel('Email').fill('uli@example.test')
+    await dialog.getByLabel('Password').fill('long-enough-1')
+    await expect(dialog.getByLabel('Device limit')).toHaveValue('5')
+    await dialog.getByLabel('Device limit').fill('-1')
+    await page.getByTestId('form-submit').click()
+    await expect(dialog).toBeHidden()
+    expect(mock.last('POST', '/users')?.body).toMatchObject({ email: 'uli@example.test', role: 'operator', deviceLimit: -1 })
   })
 
   test('sharing: creating a share shows the one-time public link', async ({ page, mock }) => {
@@ -213,6 +253,23 @@ test.describe('settings', () => {
     await page.getByTestId('form-submit').click()
     await expect(dialog).toBeHidden()
     expect((mock.last('POST', '/calendars')?.body as { data: string }).data).toContain('BEGIN:VCALENDAR')
+  })
+
+  test('calendars: delete warns which objects still use the calendar', async ({ page, mock }) => {
+    const ics = 'BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nDTSTART:20260101T080000Z\r\nDTEND:20260101T170000Z\r\nEND:VEVENT\r\nEND:VCALENDAR'
+    mock.collections.calendars = [{ id: 'cal-1', legacyId: 1, name: 'Office hours', data: ics, attributes: {} }]
+    mock.collections.geofences = mock.collections.geofences.map((g, i) => (i === 0 ? { ...g, calendarId: 'cal-1' } : g))
+    mock.collections['reports/schedules'] = [{ id: 'rs-1', name: 'Daily summary', kind: 'summary', every: 'daily', format: 'xlsx', calendarId: 'cal-1', filters: {} }]
+    await page.goto('/settings/calendars')
+    await page.getByRole('button', { name: 'Actions for Office hours' }).click()
+    await page.getByRole('menuitem', { name: 'Delete' }).click()
+    const msg = page.getByTestId('confirm-message')
+    await expect(msg).toContainText('This calendar is still used by:')
+    await expect(msg).toContainText('Geofences (1): Depot')
+    await expect(msg).toContainText('Scheduled reports (1): Daily summary')
+    await expect(msg).toContainText('apply at all times')
+    await page.getByTestId('confirm-ok').click()
+    await expect.poll(() => !!mock.last('DELETE', '/calendars/cal-1')).toBe(true)
   })
 
   const pages: [string, string][] = [

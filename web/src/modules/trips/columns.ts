@@ -8,6 +8,11 @@ function addr(a: string | null | undefined, lat: number, lon: number, fmt: Forma
   return a || (Number.isFinite(lat) && Number.isFinite(lon) ? fmt.coords(lat, lon) : '–')
 }
 
+/** Odometer readings: 0 means the device reports none (upstream BaseReportItem default). */
+function odometer(m: number | null | undefined, fmt: Formatter): string {
+  return fmt.odometer(m)
+}
+
 export function tripColumns(t: T, fmt: Formatter): Column<Trip>[] {
   return [
     { key: 'startTime', label: t('trips.start'), sortable: true, format: (r) => fmt.dateTime(r.startTime), sortValue: (r) => Date.parse(r.startTime) },
@@ -20,7 +25,8 @@ export function tripColumns(t: T, fmt: Formatter): Column<Trip>[] {
     { key: 'maxSpeed', label: t('trips.maxSpeed'), sortable: true, align: 'right', format: (r) => fmt.speed(r.maxSpeed) },
     { key: 'spentFuel', label: t('trips.spentFuel'), align: 'right', format: (r) => fmt.volume(r.spentFuel), hideOnMobile: true },
     { key: 'engineHours', label: t('trips.engineHours'), align: 'right', format: (r) => fmt.duration(r.engineHours), hideOnMobile: true },
-    { key: 'startOdometer', label: t('trips.odometer'), align: 'right', format: (r) => fmt.distance(r.endOdometer), hideOnMobile: true },
+    { key: 'startOdometer', label: t('trips.startOdometer'), align: 'right', format: (r) => odometer(r.startOdometer, fmt), hideOnMobile: true },
+    { key: 'endOdometer', label: t('trips.endOdometer'), align: 'right', format: (r) => (isOpen(r) ? '–' : odometer(r.endOdometer, fmt)), hideOnMobile: true },
     { key: 'driverName', label: t('trips.driver'), format: (r) => r.driverName || r.driverUniqueId || '–', hideOnMobile: true },
   ]
 }

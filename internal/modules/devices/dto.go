@@ -116,20 +116,27 @@ type ListFilter struct {
 	Page     httpx.Page
 }
 
-// ImportRow is one bulk import diagnostic.
+// ImportRow is one bulk import diagnostic. Failed rows carry the English
+// message plus the stable error code, field errors (validation) or details
+// (e.g. quota) of the underlying API error so clients can localise them.
 type ImportRow struct {
-	Row      int        `json:"row"`
-	UniqueID string     `json:"uniqueId"`
-	Status   string     `json:"status"` // created|updated|unchanged|error
-	Message  string     `json:"message,omitempty"`
-	DeviceID *uuid.UUID `json:"deviceId,omitempty"`
+	Row      int                `json:"row"`
+	UniqueID string             `json:"uniqueId"`
+	Status   string             `json:"status"` // created|updated|unchanged|error
+	Message  string             `json:"message,omitempty"`
+	Code     string             `json:"code,omitempty"`
+	Fields   []httpx.FieldError `json:"fields,omitempty"`
+	Details  any                `json:"details,omitempty"`
+	DeviceID *uuid.UUID         `json:"deviceId,omitempty"`
 }
 
 // ImportReport summarises a bulk import.
 type ImportReport struct {
-	DryRun  bool        `json:"dryRun"`
-	Created int         `json:"created"`
-	Updated int         `json:"updated"`
-	Errors  int         `json:"errors"`
-	Rows    []ImportRow `json:"rows"`
+	DryRun  bool `json:"dryRun"`
+	Created int  `json:"created"`
+	Updated int  `json:"updated"`
+	// Unchanged counts rows matching an existing device exactly (not written).
+	Unchanged int         `json:"unchanged"`
+	Errors    int         `json:"errors"`
+	Rows      []ImportRow `json:"rows"`
 }

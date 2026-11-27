@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { api, isApiError } from '@/shared/api/client'
+import { useSession } from '@/shared/session/session'
 import AuthLayout from '../AuthLayout.vue'
 import ErrorAlert from '../ErrorAlert.vue'
 import TextField from '@/shared/ui/TextField.vue'
@@ -11,6 +12,8 @@ import Button from '@/shared/ui/Button.vue'
 /** `POST /password/reset {email}` (always 202) and `POST /password/update {token,password}`. */
 const { t } = useI18n()
 const route = useRoute()
+const session = useSession()
+void session.loadServerInfo()
 const token = computed(() => (typeof route.query.token === 'string' ? route.query.token : ''))
 
 const email = ref('')
@@ -25,7 +28,7 @@ async function submit() {
   error.value = null
   errors.value = {}
   if (token.value) {
-    if (password.value.length < 8) errors.value.password = t('validation.minLength', { min: 8 })
+    if (password.value.length < session.minPasswordLength) errors.value.password = t('validation.minLength', { min: session.minPasswordLength })
     if (password.value !== confirm.value) errors.value.confirm = t('validation.passwordsMismatch')
   } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)) {
     errors.value.email = t('validation.email')
@@ -53,7 +56,7 @@ async function submit() {
     <form v-else class="space-y-4" novalidate @submit.prevent="submit">
       <ErrorAlert :error="error" />
       <template v-if="token">
-        <TextField v-model="password" :label="t('auth.newPassword')" type="password" autocomplete="new-password" required :hint="t('auth.passwordHint')" :error="errors.password" />
+        <TextField v-model="password" :label="t('auth.newPassword')" type="password" autocomplete="new-password" required :hint="t('auth.passwordHint', { min: session.minPasswordLength })" :error="errors.password" />
         <TextField v-model="confirm" :label="t('auth.confirmPassword')" type="password" autocomplete="new-password" required :error="errors.confirm" />
       </template>
       <TextField v-else v-model="email" :label="t('auth.email')" type="email" autocomplete="email" required :error="errors.email" />

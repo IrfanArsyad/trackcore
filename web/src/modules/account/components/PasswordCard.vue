@@ -16,10 +16,7 @@ import SettingsSection from './SettingsSection.vue'
  */
 const { t } = useI18n()
 const session = useSession()
-const minLength = computed(() => {
-  const n = (session.serverInfo as { passwordMinLength?: number } | null)?.passwordMinLength
-  return typeof n === 'number' && n > 0 ? n : 8
-})
+const minLength = computed(() => session.minPasswordLength)
 const form = reactive({ currentPassword: '', password: '', confirm: '' })
 const errors = ref<Record<string, string>>({})
 const saving = ref(false)

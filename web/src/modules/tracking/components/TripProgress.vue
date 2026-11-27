@@ -10,7 +10,7 @@ import { currentTrip, type LiveTrip } from '../trip'
 import { useTracking } from '../store'
 
 /** Fleety-style trip progress: start → now with elapsed time and distance. */
-const props = defineProps<{ deviceId: string; motion: Motion | null; position?: Position; now: number }>()
+const props = defineProps<{ deviceId: string; motion: Motion | null; position?: Position; now: number; stale?: boolean }>()
 const { t } = useI18n()
 const fmt = useFormat()
 
@@ -62,7 +62,7 @@ onBeforeUnmount(() => {
   if (timer) clearInterval(timer)
 })
 
-const state = computed(() => currentTrip(trips.value, props.motion, props.now))
+const state = computed(() => currentTrip(trips.value, props.motion, props.now, props.stale, props.position?.fixTime))
 const elapsed = computed(() => (state.value.kind === 'ongoing' && state.value.start ? (props.now - Date.parse(state.value.start)) / 1000 : null))
 </script>
 
@@ -73,8 +73,9 @@ const elapsed = computed(() => (state.value.kind === 'ongoing' && state.value.st
       <span
         v-if="state.kind !== 'none'"
         class="rounded-md px-1.5 py-0.5 text-[11px] font-semibold"
-        :class="state.kind === 'ongoing' ? 'bg-moving-soft text-moving-text' : 'bg-stationary-soft text-stationary-text'"
-        >{{ state.kind === 'ongoing' ? t('tracking.trip.ongoing') : t('tracking.trip.parked') }}</span
+        :class="state.kind === 'ongoing' ? 'bg-moving-soft text-moving-text' : state.kind === 'stale' ? 'bg-neutral-soft text-muted' : 'bg-stationary-soft text-stationary-text'"
+        data-testid="trip-state"
+        >{{ state.kind === 'ongoing' ? t('tracking.trip.ongoing') : state.kind === 'stale' ? t('tracking.trip.stale') : t('tracking.trip.parked') }}</span
       >
     </div>
     <p v-if="loading" class="text-xs text-muted" role="status">{{ t('tracking.trip.loading') }}</p>
@@ -121,6 +122,15 @@ const elapsed = computed(() => (state.value.kind === 'ongoing' && state.value.st
       <p class="mt-1 text-xs text-muted">
         {{ fmt.time(state.trip.startTime) }} {{ state.trip.startAddress || '' }} → {{ fmt.time(state.trip.endTime) }} {{ state.trip.endAddress || '' }} ·
         {{ fmt.distance(state.trip.distance) }}
+      </p>
+    </template>
+    <template v-else-if="state.kind === 'stale'">
+      <p v-if="state.since" class="text-[13px] font-medium">
+        {{ t('tracking.trip.staleSince', { time: fmt.dateTime(state.since) }) }} · {{ fmt.duration((now - Date.parse(state.since)) / 1000) }}
+      </p>
+      <p v-if="state.trip" class="mt-1 text-xs text-muted">
+        {{ t('tracking.trip.lastTrip') }}: {{ fmt.time(state.trip.startTime) }} {{ state.trip.startAddress || '' }} → {{ fmt.time(state.trip.endTime) }}
+        {{ state.trip.endAddress || '' }} · {{ fmt.distance(state.trip.distance) }}
       </p>
     </template>
     <p v-else class="text-xs text-muted">{{ t('tracking.trip.noTrip') }}</p>

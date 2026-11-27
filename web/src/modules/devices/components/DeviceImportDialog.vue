@@ -12,8 +12,9 @@ import Badge from '@/shared/ui/Badge.vue'
 import TextareaField from '@/shared/ui/TextareaField.vue'
 import CheckboxField from '@/shared/ui/CheckboxField.vue'
 import DataTable from '@/shared/ui/DataTable.vue'
+import FileInput from '@/shared/ui/FileInput.vue'
 import type { Column } from '@/shared/ui/types'
-import { checkCsvHeader, csvTemplate, sortImportRows, summarizeImport } from '../importReport'
+import { checkCsvHeader, csvTemplate, importRowMessage, sortImportRows, summarizeImport } from '../importReport'
 
 /**
  * Bulk CSV import (TC-05): validate with `?dryRun=true` first, show per-row
@@ -109,8 +110,7 @@ function template() {
       <div v-if="!finished" class="grid gap-4 md:grid-cols-2">
         <div>
           <label for="dev-import-file" class="tc-label">{{ t('devices.importFile') }}</label>
-          <input id="dev-import-file" type="file" accept=".csv,text/csv" class="tc-input file:mr-3 file:rounded file:border-0 file:bg-bg-active file:px-2 file:py-1" @change="onFile" />
-          <p v-if="fileName" class="mt-1 truncate text-xs text-muted">{{ fileName }}</p>
+          <FileInput id="dev-import-file" accept=".csv,text/csv" @change="onFile" />
           <Button class="mt-2" size="sm" variant="ghost" :icon="Download" @click="template">{{ t('devices.importTemplate') }}</Button>
         </div>
         <TextareaField v-model="text" :label="t('devices.importPaste')" :rows="6" mono placeholder="uniqueId,name,groupId,…" />
@@ -128,7 +128,7 @@ function template() {
           <div class="rounded-lg border border-border p-2"><dt class="text-xs text-muted">{{ t('devices.importTotal') }}</dt><dd class="font-semibold tabular-nums">{{ summary.total }}</dd></div>
           <div class="rounded-lg border border-border p-2"><dt class="text-xs text-muted">{{ t('devices.importCreated') }}</dt><dd class="font-semibold tabular-nums text-success" data-testid="import-created">{{ summary.created }}</dd></div>
           <div class="rounded-lg border border-border p-2"><dt class="text-xs text-muted">{{ t('devices.importUpdated') }}</dt><dd class="font-semibold tabular-nums">{{ summary.updated }}</dd></div>
-          <div class="rounded-lg border border-border p-2"><dt class="text-xs text-muted">{{ t('devices.importUnchanged') }}</dt><dd class="font-semibold tabular-nums">{{ summary.unchanged }}</dd></div>
+          <div class="rounded-lg border border-border p-2"><dt class="text-xs text-muted">{{ t('devices.importUnchanged') }}</dt><dd class="font-semibold tabular-nums" data-testid="import-unchanged">{{ summary.unchanged }}</dd></div>
           <div class="rounded-lg border border-border p-2"><dt class="text-xs text-muted">{{ t('devices.importErrors') }}</dt><dd class="font-semibold tabular-nums text-danger" data-testid="import-errors">{{ summary.errors }}</dd></div>
         </dl>
         <CheckboxField v-if="summary.errors" v-model="errorsOnly" class="mb-2" :label="t('devices.importErrorsOnly')" />
@@ -137,7 +137,7 @@ function template() {
             <Badge :tone="tone((row as ImportRow).status)">{{ t(`devices.importStatus.${(row as ImportRow).status}`) }}</Badge>
           </template>
           <template #cell-message="{ row }">
-            <span :class="(row as ImportRow).status === 'error' ? 'text-danger' : 'text-muted'">{{ (row as ImportRow).message || '–' }}</span>
+            <span :class="(row as ImportRow).status === 'error' ? 'text-danger' : 'text-muted'">{{ importRowMessage(row as ImportRow) || '–' }}</span>
           </template>
         </DataTable>
       </section>

@@ -26,9 +26,7 @@ describe('JobsPanel', () => {
     await flushPromises()
     expect(w.text()).toContain('Summary')
     expect(w.text()).toContain('In progress')
-    const links = w.findAll('a[download]')
-    expect(links).toHaveLength(1)
-    expect(links[0].attributes('href')).toBe('/api/v1/reports/jobs/j2/download')
+    expect(w.findAll('[data-testid="job-download"]')).toHaveLength(1)
 
     await vi.advanceTimersByTimeAsync(3100)
     await flushPromises()
@@ -37,6 +35,26 @@ describe('JobsPanel', () => {
     // nothing pending anymore → polling stops
     await vi.advanceTimersByTimeAsync(10000)
     expect(get).toHaveBeenCalledTimes(2)
+    w.unmount()
+  })
+
+  it('downloads through fetch and shows a localised toast instead of saving an error document', async () => {
+    const { ApiError } = await import('@/shared/api/client')
+    const { toasts } = await import('@/shared/composables/toast')
+    vi.spyOn(api, 'get').mockResolvedValue({
+      items: [
+        { id: 'j2', kind: 'trips', format: 'csv', status: 'done', createdAt: '2026-01-01T09:00:00Z' },
+        { id: 'j3', kind: 'summary', format: 'xlsx', status: 'failed', error: 'report exceeds the row limit (limit 100000 rows)', createdAt: '2026-01-01T08:00:00Z' },
+      ],
+    })
+    const req = vi.spyOn(api, 'request').mockRejectedValue(new ApiError(404, 'not_found', 'report job not found'))
+    const w = mount(JobsPanel, { global: { plugins: [createPinia()] } })
+    await flushPromises()
+    expect(w.find('[data-testid="job-error"]').text()).toBe('The report exceeds the limit of 100,000 rows. Narrow the period or the selection.')
+    await w.find('[data-testid="job-download"]').trigger('click')
+    await flushPromises()
+    expect(req).toHaveBeenCalledWith('GET', '/reports/jobs/j2/download', expect.objectContaining({ raw: true }))
+    expect(toasts.some((x) => x.tone === 'error')).toBe(true)
     w.unmount()
   })
 

@@ -5,6 +5,10 @@ import type { CoordinateFormat, DistanceUnit, Preferences, SpeedUnit, ThemePref,
 import { usePreferences } from '@/shared/session/preferences'
 import { useSession } from '@/shared/session/session'
 import { useMapConfig } from '@/shared/map/mapConfig'
+import { activeBaseLayerId, isVector, pickLayer } from '@/shared/map/style'
+import { useMapPrefs } from '@/shared/map/useMapPrefs'
+import BasemapPicker from '@/shared/map/BasemapPicker.vue'
+import SwitchField from '@/shared/ui/SwitchField.vue'
 import { SUPPORTED_LOCALES } from '@/shared/i18n'
 import { isValidTimeZone, supportedTimeZones } from '@/shared/format/time'
 import { DISTANCE_UNITS, SPEED_UNITS, VOLUME_UNITS } from '@/shared/format/units'
@@ -27,7 +31,6 @@ const form = reactive({
   volumeUnit: prefs.volumeUnit as VolumeUnit,
   coordinateFormat: prefs.coordinateFormat as CoordinateFormat,
   theme: prefs.themePref as ThemePref,
-  mapLayer: (prefs.mapLayer ?? '') as string,
 })
 const saving = ref(false)
 const zones = supportedTimeZones()
@@ -45,13 +48,20 @@ const themeOptions = computed(() => [
   { value: 'light', label: t('user.themeLight') },
   { value: 'dark', label: t('user.themeDark') },
 ])
-const layerOptions = computed(() => mapCfg.baseLayers.map((l) => ({ value: l.id, label: l.name })))
+// Map display preferences apply immediately (optimistic, rolled back on error).
+const mapPrefs = useMapPrefs()
+const basemap = computed({
+  get: () => activeBaseLayerId(mapCfg.config, prefs.mapLayer),
+  set: (id: string) => void mapPrefs.setBasemap(id),
+})
+const grayscale = computed({ get: () => prefs.mapGrayscale, set: (v: boolean) => void mapPrefs.setGrayscale(v) })
+const rasterBasemap = computed(() => !isVector(pickLayer(mapCfg.config, basemap.value)))
 
 async function save() {
   if (tzError.value) return
   saving.value = true
   try {
-    const p: Preferences = { ...form, mapLayer: form.mapLayer || undefined }
+    const p: Preferences = { ...form }
     await session.updatePreferences(p)
     toast.success(t('common.saved'))
   } catch (e) {
@@ -85,7 +95,27 @@ async function save() {
       <SelectField v-model="form.volumeUnit" :label="t('units.volume')" :options="volumeOptions" />
       <SelectField v-model="form.coordinateFormat" :label="t('units.coordinates')" :options="coordOptions" />
       <SelectField v-model="form.theme" :label="t('account.theme')" :options="themeOptions" />
-      <SelectField v-model="form.mapLayer" :label="t('account.mapLayer')" :options="layerOptions" :placeholder="t('common.none')" />
+      <fieldset class="md:col-span-2" data-testid="map-preferences">
+        <legend class="tc-label">{{ t('map.basemap') }}</legend>
+        <BasemapPicker v-model="basemap" :layers="mapCfg.baseLayers" :label="t('map.basemap')" />
+        <div class="mt-3 grid gap-3 md:grid-cols-2">
+          <SwitchField v-if="rasterBasemap" v-model="grayscale" :label="t('map.grayscale')" :hint="t('map.grayscaleHint')" />
+          <div role="radiogroup" :aria-label="t('map.markerStyle')">
+            <p class="tc-label" aria-hidden="true">{{ t('map.markerStyle') }}</p>
+            <div class="flex gap-2">
+              <label
+                v-for="s in ['arrow', 'icon'] as const"
+                :key="s"
+                class="flex cursor-pointer items-center gap-2 rounded-md border px-2.5 py-1.5 text-[13px]"
+                :class="prefs.markerStyle === s ? 'border-primary bg-primary-soft' : 'border-border hover:bg-bg-hover'"
+              >
+                <input type="radio" name="acc-marker-style" class="accent-[var(--tc-primary)]" :checked="prefs.markerStyle === s" @change="mapPrefs.setMarkerStyle(s)" />
+                {{ s === 'arrow' ? t('map.markerArrow') : t('map.markerIcon') }}
+              </label>
+            </div>
+          </div>
+        </div>
+      </fieldset>
       <div class="md:col-span-2">
         <Button type="submit" variant="primary" :loading="saving" data-testid="preferences-save">{{ t('account.savePreferences') }}</Button>
       </div>

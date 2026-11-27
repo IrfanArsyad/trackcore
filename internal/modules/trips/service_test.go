@@ -888,3 +888,77 @@ func TestModuleManifestAndConsumers(t *testing.T) {
 		t.Fatal("outbox-driven materialization mismatch")
 	}
 }
+
+// TC-09-006: recalculation honours the requested range end. Trips after
+// `to` are kept as materialized once the replay rejoins the stored output
+// (new logic), while everything inside the range is recomputed exactly.
+func TestRecalculateHonoursRangeEnd(t *testing.T) {
+	h := newHarness(t)
+	dev := h.device(t, h.ta)
+	fb := fixtureDay(dev)
+	ps := withDevice(fb.ps, dev)
+	h.deliver(t, h.ta, ps...)
+	v := h.version(t, h.ta, dev)
+	admin := asPrincipal(pgtest.Admin(h.ta))
+
+	// storage corrected without events: inside the range (minute 20, first
+	// trip) and after it (minute 50, second trip)
+	inRange := make([]contracts.Position, 0, len(ps))
+	both := make([]contracts.Position, 0, len(ps))
+	for _, p := range ps {
+		switch mins(p.FixTime) {
+		case 20:
+			p.Speed = 15
+			inRange = append(inRange, p)
+		case 50:
+			inRange = append(inRange, p)
+			p.Speed = 33
+		default:
+			inRange = append(inRange, p)
+		}
+		both = append(both, p)
+	}
+	h.reader.put(h.ta, both...)
+
+	in := RecalculateInput{DeviceID: dev, From: t0, To: t0.Add(35 * time.Minute)}
+	res, err := h.svc.Recalculate(admin, in)
+	if err != nil || !res.Changed || res.Version != v+1 {
+		t.Fatalf("range recalculation: %+v %v", res, err)
+	}
+	if !res.To.After(in.To) || !res.To.Before(t0.Add(50*time.Minute)) {
+		t.Fatalf("replay should end right after the range (rejoin before minute 50), ended at %s", res.To)
+	}
+	ts, err := h.svc.ListTrips(admin, []uuid.UUID{dev}, t0, t0.Add(2*time.Hour))
+	if err != nil || len(ts) != 2 {
+		t.Fatalf("trips: %+v %v", ts, err)
+	}
+	if ts[0].MaxSpeed != 15 || ts[1].MaxSpeed != 25 {
+		t.Fatalf("in-range trip must be recomputed (15), later trip kept (25): %v / %v", ts[0].MaxSpeed, ts[1].MaxSpeed)
+	}
+	// exact: identical to a full segmentation of the data with only the in-range correction
+	if got, want := h.materialized(t, h.ta, dev), expected(t, inRange, defaultCfg()); got != want {
+		t.Fatal("range recalculation differs from the exact in-range recomputation")
+	}
+	if nv := h.version(t, h.ta, dev); nv != v+1 {
+		t.Fatalf("version: %d", nv)
+	}
+	// repeating it is a no-op
+	if res, err = h.svc.Recalculate(admin, in); err != nil || res.Changed {
+		t.Fatalf("repeated range recalculation: %+v %v", res, err)
+	}
+	// a range through the newest position applies the later correction too
+	res, err = h.svc.Recalculate(admin, RecalculateInput{DeviceID: dev, From: t0, To: t0.Add(3 * time.Hour)})
+	if err != nil || !res.Changed {
+		t.Fatalf("full recalculation: %+v %v", res, err)
+	}
+	if got, want := h.materialized(t, h.ta, dev), expected(t, both, defaultCfg()); got != want {
+		t.Fatal("full recalculation differs from pure segmentation")
+	}
+	// the incremental consumer continues from the kept state
+	fb.ps = nil
+	next := withDevice(fb.span(91, 100, 9, 400, nil).ps, dev)
+	h.deliver(t, h.ta, next...)
+	if got, want := h.materialized(t, h.ta, dev), expected(t, append(append([]contracts.Position{}, both...), next...), defaultCfg()); got != want {
+		t.Fatal("consumer after range recalculation diverged")
+	}
+}

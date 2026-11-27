@@ -61,7 +61,7 @@ func (m *Module) Consumers() []outbox.Consumer {
 		Topics:      []string{contracts.TopicPositionCreated},
 		Handler:     m.Service.HandlePositionCreated,
 		Concurrency: 4,
-	}}
+	}, m.Service.CalendarConsumer()}
 }
 
 // Links implements module.LinkProvider.

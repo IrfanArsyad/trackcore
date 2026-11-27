@@ -6,10 +6,10 @@ import { dismissToast, toasts } from '@/shared/composables/toast'
 const { t } = useI18n()
 const icons = { info: Info, success: CircleCheck, error: CircleAlert, warning: TriangleAlert }
 const tones = {
-  info: 'text-info',
-  success: 'text-success',
-  error: 'text-danger',
-  warning: 'text-warning',
+  info: 'bg-info-soft text-info border-info-border',
+  success: 'bg-success-soft text-success border-success-border',
+  error: 'bg-danger-soft text-danger border-danger-border',
+  warning: 'bg-warning-soft text-warning border-warning-border',
 }
 </script>
 
@@ -28,18 +28,20 @@ const tones = {
       <div
         v-for="toast in toasts"
         :key="toast.id"
-        class="pointer-events-auto flex items-start gap-2.5 rounded-lg border border-border bg-surface-raised p-3 text-[13px] shadow-pop"
+        class="pointer-events-auto flex items-start gap-3 rounded-lg border border-border bg-surface-raised p-3 text-[13px] shadow-pop"
         :data-tone="toast.tone"
         data-testid="toast"
       >
-        <component :is="icons[toast.tone]" class="mt-0.5 size-4 shrink-0" :class="tones[toast.tone]" aria-hidden="true" />
-        <div class="min-w-0 flex-1">
-          <p class="break-words">{{ toast.message }}</p>
+        <span class="inline-flex size-7 shrink-0 items-center justify-center rounded-md border" :class="tones[toast.tone]" aria-hidden="true">
+          <component :is="icons[toast.tone]" class="size-4" />
+        </span>
+        <div class="min-w-0 flex-1 self-center">
+          <p class="font-medium break-words">{{ toast.message }}</p>
           <p v-if="toast.detail" class="mt-0.5 font-mono text-[11px] text-muted select-all">{{ toast.detail }}</p>
         </div>
         <button
           type="button"
-          class="-m-1 rounded p-1 text-muted hover:bg-bg-hover"
+          class="-m-1 rounded-md p-1 text-muted hover:bg-bg-hover hover:text-fg"
           :aria-label="t('toast.dismiss')"
           @click="dismissToast(toast.id)"
         >

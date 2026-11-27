@@ -192,7 +192,12 @@ async function save() {
           </div>
           <p v-if="errors.transports" class="mt-1 text-xs text-danger" role="alert">{{ errors.transports }}</p>
         </fieldset>
-        <p v-if="current?.notes" class="text-xs text-muted">{{ current.notes }}</p>
+        <!-- developer notes from the protocol manifest are English-only: collapsed, labelled and marked lang="en";
+             candidates only carry the inventory note already shown (localised) as candidateNote -->
+        <details v-if="current?.notes && !candidate" class="text-xs text-muted" data-testid="protocol-notes">
+          <summary class="cursor-pointer select-none">{{ t('admin.protocols.technicalNotes') }}</summary>
+          <p lang="en" class="mt-1">{{ current.notes }}</p>
+        </details>
       </form>
       <template #footer>
         <Button @click="open = false">{{ t('common.cancel') }}</Button>

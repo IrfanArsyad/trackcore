@@ -6,7 +6,7 @@
 |---|---|---|
 | `GET /healthz` | liveness | process up; use for container restarts |
 | `GET /readyz` | readiness | DB ping, migrations, listeners; 503 while starting/stopping |
-| `GET /metrics` | Prometheus text format | expose only to the monitoring network; optional bearer token (platform `MetricsToken`) |
+| `GET /metrics` | Prometheus text format | expose only to the monitoring network; optional bearer token and address allowlist (`metrics.token`, `metrics.allowedCidrs`, see below) |
 | `GET /api/v1/admin/health` | detailed health (server admin) | DB latency, outbox, jobs, modules, disk |
 
 ## Metrics
@@ -123,6 +123,37 @@ Ship logs with the Docker logging driver (e.g. `json-file` with rotation,
 or `journald`/Loki). Example rotation in `/etc/docker/daemon.json`:
 `{"log-driver":"json-file","log-opts":{"max-size":"50m","max-file":"5"}}`.
 
+## Protecting /metrics
+
+The endpoint is open by default (backwards compatible). Configure either or
+both of:
+
+```yaml
+metrics:
+  token:
+    env: TRACKCORE_METRICS_TOKEN   # or file: /run/secrets/metrics_token
+  allowedCidrs: ["10.0.0.0/8", "127.0.0.1"]
+```
+
+* `token` — scrapers must send `Authorization: Bearer <token>`; otherwise
+  `401` with `WWW-Authenticate: Bearer`. Compared in constant time; never logged.
+* `allowedCidrs` — CIDRs or single addresses; other clients get `403`. The
+  client address honours `server.trustedProxies` (X-Forwarded-For is only
+  believed from trusted proxies), so behind a reverse proxy list the proxy
+  in `trustedProxies` and the scraper here.
+* Both set → a scrape must satisfy both.
+
+With compose, put `TRACKCORE_METRICS_TOKEN=<random>` into `.env`
+(`openssl rand -base64 32`) and run `docker compose up -d`; `compose.yaml`
+passes it to the container and `metrics.token` defaults to
+`{env: TRACKCORE_METRICS_TOKEN}`, so no `config.yaml` change is needed for
+the token (every built-in secret defaults to its standard `TRACKCORE_*`
+variable, see `config/config.example.yaml`). A `token:` block written in
+`config.yaml` replaces that default (e.g. `file: /run/secrets/metrics`;
+`{}` disables it). Add a `metrics:` block only for `allowedCidrs` or
+another token source.
+The reverse-proxy examples additionally block `/metrics` from the internet.
+
 ## Prometheus scrape example
 
 ```yaml
@@ -130,5 +161,6 @@ scrape_configs:
 - job_name: trackcore
   metrics_path: /metrics
   static_configs: [{targets: ["trackcore:8082"]}]
-  # authorization: {credentials_file: /etc/prometheus/trackcore-metrics-token}
+  # with metrics.token set:
+  authorization: {type: Bearer, credentials_file: /etc/prometheus/trackcore-metrics-token}
 ```

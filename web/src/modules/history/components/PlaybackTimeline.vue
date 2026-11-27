@@ -11,15 +11,26 @@ import { BASE_SPEED, RATES, type Rate } from '../playback'
  * Keyboard (focus anywhere in the group): Space play/pause, ←/→ step,
  * Home/End jump; the slider itself also supports native arrow keys.
  */
-const props = defineProps<{ start: number; end: number; time: number; playing: boolean; disabled?: boolean }>()
+const props = defineProps<{
+  start: number
+  end: number
+  time: number
+  playing: boolean
+  disabled?: boolean
+}>()
 const rate = defineModel<Rate>('rate', { required: true })
-const emit = defineEmits<{ toggle: []; seek: [t: number]; step: [dir: 1 | -1] }>()
+const emit = defineEmits<{
+  toggle: []
+  seek: [t: number]
+  step: [dir: 1 | -1]
+}>()
 const { t } = useI18n()
 const fmt = useFormat()
 const id = uid('timeline')
 
 const total = computed(() => Math.max(0, Math.round((props.end - props.start) / 1000)))
 const pos = computed(() => Math.max(0, Math.round((props.time - props.start) / 1000)))
+const pct = computed(() => (total.value ? (pos.value / total.value) * 100 : 0))
 const label = computed(() => (props.disabled ? '–' : fmt.dateTime(props.time)))
 
 function onKey(e: KeyboardEvent) {
@@ -64,7 +75,7 @@ function onKey(e: KeyboardEvent) {
       </button>
       <button
         type="button"
-        class="inline-flex size-9 items-center justify-center rounded-full bg-primary text-on-primary hover:bg-primary-hover disabled:opacity-50"
+        class="inline-flex size-8 items-center justify-center rounded-full bg-primary text-on-primary hover:bg-primary-hover disabled:opacity-50"
         :aria-label="playing ? t('history.pause') : t('history.play')"
         :title="playing ? t('history.pause') : t('history.play')"
         :disabled="disabled"
@@ -92,7 +103,8 @@ function onKey(e: KeyboardEvent) {
       <input
         :id="`${id}-seek`"
         type="range"
-        class="w-full accent-[var(--tc-primary)]"
+        class="tc-range w-full"
+        :style="{ '--tc-range-pct': `${pct}%` }"
         min="0"
         :max="total"
         step="1"

@@ -604,3 +604,24 @@ func TestAttributeHelpers(t *testing.T) {
 		t.Fatalf("round trip: %v %+v", err, back)
 	}
 }
+
+// New-logic motion settings use the same server defaults as the trips module
+// (trips.minDistance / minDuration / stopGap), device attributes override,
+// and zero config values fall back to the upstream defaults 200 m / 180 s / 1 h.
+func TestNewMotionSettingsFollowTripsConfig(t *testing.T) {
+	s := &Service{d: Deps{Trips: config.TripsConfig{MinDistance: 350, MinDuration: config.Duration{Duration: 4 * time.Minute},
+		StopGap: config.Duration{Duration: 2 * time.Hour}}}}
+	c := s.settingsFor(map[string]any{}).newMotion
+	if c.MinDistance != 350 || c.MinDuration != 4*time.Minute || c.StopGap != 2*time.Hour {
+		t.Fatalf("trips config not applied: %+v", c)
+	}
+	c = s.settingsFor(map[string]any{"report.trip.minDistance": 120.0, "report.trip.minDuration": 60.0, "report.trip.stopGap": 600.0}).newMotion
+	if c.MinDistance != 120 || c.MinDuration != time.Minute || c.StopGap != 10*time.Minute {
+		t.Fatalf("device attributes must override config: %+v", c)
+	}
+	s = &Service{}
+	c = s.settingsFor(nil).newMotion
+	if c.MinDistance != 200 || c.MinDuration != 180*time.Second || c.StopGap != time.Hour {
+		t.Fatalf("zero config must use upstream defaults: %+v", c)
+	}
+}

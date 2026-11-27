@@ -31,7 +31,7 @@ interface Statistics {
   runtime: Record<string, unknown>
 }
 
-const { t } = useI18n()
+const { t, te } = useI18n()
 const fmt = useFormat()
 
 async function readiness(signal: AbortSignal): Promise<{ ok: boolean; detail: string; checks: HealthComponent[] }> {
@@ -86,8 +86,20 @@ useAutoRefresh(refresh, 15_000, auto)
 
 const data = computed(() => q.data.value)
 
+function moduleName(id: unknown): string {
+  const k = `admin.moduleInfo.${String(id)}.name`
+  return te(k) ? t(k) : String(id)
+}
+
 function componentLabel(c: HealthComponent): string {
+  if (c.label?.key === 'admin.health.module') return t(c.label.key, { ...(c.label.params ?? {}), id: moduleName(c.label.params?.id) })
   return c.label ? t(c.label.key, c.label.params ?? {}) : humanize(c.name)
+}
+
+/** Readiness check names of `/readyz` (database, migrations, listeners, startup). */
+function checkLabel(name: string): string {
+  const k = `admin.readinessChecks.${name}`
+  return te(k) ? t(k) : humanize(name)
 }
 
 const totals = computed(() => {
@@ -149,7 +161,7 @@ const runtime = computed(() => {
             <p class="mt-1 text-base"><StatusText :status="data.ready.ok ? 'ready' : 'notReady'" :tone="data.ready.ok ? 'ok' : 'bad'" /></p>
             <ul v-if="data.ready.checks.length" class="mt-2 flex flex-wrap gap-x-4 gap-y-1" :aria-label="t('admin.health.checks')">
               <li v-for="c in data.ready.checks" :key="c.name" class="text-xs">
-                <span class="text-muted">{{ humanize(c.name) }}:</span> <StatusText :status="c.status" />
+                <span class="text-muted">{{ checkLabel(c.name) }}:</span> <StatusText :status="c.status" />
               </li>
             </ul>
             <p v-else-if="data.ready.detail && !data.ready.ok" class="mt-1 font-mono text-xs break-all text-muted">{{ data.ready.detail }}</p>

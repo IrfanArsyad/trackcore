@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { CalendarPlus, Upload } from '@lucide/vue'
 import { usePreferences } from '@/shared/session/preferences'
@@ -7,7 +7,8 @@ import { toast } from '@/shared/composables/toast'
 import { uid } from '@/shared/composables/dom'
 import TextField from '@/shared/ui/TextField.vue'
 import Button from '@/shared/ui/Button.vue'
-import { buildWeeklySchedule, isTime, validateICalendar, WEEKDAYS, type Weekday } from '../ical'
+import { useFormat } from '@/shared/composables/useFormat'
+import { buildWeeklySchedule, isTime, MAX_ICS_BYTES, validateICalendar, WEEKDAYS, type Weekday } from '../ical'
 
 /** .ics import and weekly schedule builder; emits generated iCalendar text. */
 const props = defineProps<{ name: string; disabled?: boolean }>()
@@ -15,6 +16,8 @@ const emit = defineEmits<{ data: [text: string] }>()
 const { t } = useI18n()
 const prefs = usePreferences()
 const fileId = uid('ics')
+const fmt = useFormat()
+const maxSize = computed(() => fmt.bytes(MAX_ICS_BYTES))
 
 const days = ref<Weekday[]>(['MO', 'TU', 'WE', 'TH', 'FR'])
 const start = ref('08:00')
@@ -46,8 +49,8 @@ function onFile(e: Event) {
   const input = e.target as HTMLInputElement
   const file = input.files?.[0]
   if (!file) return
-  if (file.size > 1024 * 1024) {
-    importError.value = t('calendars.importTooLarge')
+  if (file.size > MAX_ICS_BYTES) {
+    importError.value = t('calendars.importTooLarge', { max: maxSize.value })
     input.value = ''
     return
   }
@@ -55,7 +58,7 @@ function onFile(e: Event) {
   reader.onload = () => {
     const text = String(reader.result ?? '')
     const err = validateICalendar(text)
-    if (err) importError.value = t(`calendars.errors.${err}`)
+    if (err) importError.value = t(`calendars.errors.${err}`, { max: maxSize.value })
     else {
       emit('data', text)
       toast.success(t('calendars.imported'))
@@ -75,6 +78,7 @@ function onFile(e: Event) {
       </label>
       <input :id="fileId" type="file" accept=".ics,text/calendar" class="sr-only" :disabled="disabled" data-testid="ics-input" @change="onFile" />
       <p v-if="importError" class="mt-1 text-xs text-danger" role="alert">{{ importError }}</p>
+      <p v-else class="mt-1 text-xs text-muted">{{ t('calendars.importHint', { max: maxSize }) }}</p>
     </div>
     <fieldset class="rounded-lg border border-border bg-surface-muted p-3" :disabled="disabled">
       <legend class="px-1 text-[13px] font-semibold">{{ t('calendars.builder') }}</legend>

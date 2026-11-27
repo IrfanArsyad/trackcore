@@ -3,7 +3,7 @@
 Status: accepted (TC-29-006/008)
 
 ## Context
-`trackcore import` migrates a pinned Traccar 6.17.0 database (docs/08). Configuration
+`trackcore import-traccar` migrates a pinned Traccar 6.17.0 database (docs/08). Configuration
 objects (users, groups, devices, geofences, calendars, notifications, computed
 attributes, saved commands, drivers, maintenance, orders, permission links) are created
 through the native API in-process, so every module validates, authorizes, audits and

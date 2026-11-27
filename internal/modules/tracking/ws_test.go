@@ -383,7 +383,8 @@ func TestWSSnapshotThenFilteredDeltas(t *testing.T) {
 		t.Fatalf("filtering: %+v", got)
 	}
 	last := got.Devices[len(got.Devices)-1]
-	if last.ID != d1 || last.Motion != MotionMoving || last.Connection != contracts.StatusOffline {
+	// going offline keeps the last position but no longer reports it as moving
+	if last.ID != d1 || last.Motion != MotionUnknown || !last.Stale || last.Speed == nil || *last.Speed == 0 || last.Connection != contracts.StatusOffline {
 		t.Fatalf("connection vs motion: %+v", last)
 	}
 	// no further frames for unrelated traffic

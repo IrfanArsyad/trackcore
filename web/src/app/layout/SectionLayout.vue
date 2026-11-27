@@ -33,8 +33,8 @@ const label = computed(() => t(props.section === 'settings' ? 'nav.settings' : '
         <li v-for="l in links" :key="l.name">
           <RouterLink
             :to="{ name: l.name }"
-            class="block rounded-md px-2.5 py-1.5 text-[13px] font-medium hover:bg-bg-hover"
-            :class="route.name === l.name ? 'bg-bg-active text-fg' : 'text-muted'"
+            class="block rounded-md px-2.5 py-1.5 text-[13px] font-medium transition-colors"
+            :class="route.name === l.name ? 'bg-primary-soft font-semibold text-primary-text' : 'text-muted hover:bg-bg-hover hover:text-fg'"
             :aria-current="route.name === l.name ? 'page' : undefined"
             >{{ t(l.labelKey) }}</RouterLink
           >

@@ -9,6 +9,7 @@ import (
 	"github.com/go-chi/chi/v5"
 
 	"trackcore/internal/core/module"
+	"trackcore/internal/core/outbox"
 )
 
 // Module wires the devices service into the module registry.
@@ -55,3 +56,10 @@ func (m *Module) Routes(r chi.Router) {
 		r.Delete("/{id}", h.deleteGroup)
 	})
 }
+
+// Consumers implements module.ConsumerProvider.
+func (m *Module) Consumers() []outbox.Consumer {
+	return []outbox.Consumer{m.Service.CalendarConsumer()}
+}
+
+var _ module.ConsumerProvider = (*Module)(nil)

@@ -12,3 +12,9 @@ export function commandStateLabel(state: string | undefined): string {
   const k = `commands.states.${state}`
   return te(k) ? t(k) : state
 }
+
+/** Localised command parameter label (`AttrSpec.key`; falls back to the key). */
+export function commandParamLabel(key: string): string {
+  const k = `commands.params.${key}`
+  return te(k) ? t(k) : key
+}

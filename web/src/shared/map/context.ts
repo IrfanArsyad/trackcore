@@ -4,6 +4,8 @@ import type { GeoJSONSource, Map as MlMap } from 'maplibre-gl'
 export interface MapContext {
   map: ShallowRef<MlMap | null>
   ready: Ref<boolean>
+  /** The current basemap is dark (dark/satellite or inverted): use light outlines/labels. */
+  dark?: Readonly<Ref<boolean>>
 }
 
 export const MAP_KEY: InjectionKey<MapContext> = Symbol('tc-map')

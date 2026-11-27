@@ -90,11 +90,24 @@ export function unfold(text: string): string[] {
     .filter((l) => l.length > 0)
 }
 
-export type ICalError = 'empty' | 'noCalendar' | 'unbalanced' | 'noEvent' | 'noStart'
+export type ICalError = 'empty' | 'tooLarge' | 'noCalendar' | 'unbalanced' | 'noEvent' | 'noStart'
+
+/**
+ * Maximum iCalendar data size in UTF-8 bytes. Mirrors the server's
+ * authoritative `calendars.MaxDataBytes` (internal/modules/calendars/ical.go);
+ * a Go guard test (`TestWebCalendarLimitMatchesServer`) keeps them equal.
+ */
+export const MAX_ICS_BYTES = 256 * 1024
+
+/** UTF-8 byte length (what the server measures). */
+export function byteLength(text: string): number {
+  return new TextEncoder().encode(text).length
+}
 
 /** Structural validation; returns null when the text looks like a usable calendar. */
 export function validateICalendar(text: string | null | undefined): ICalError | null {
   if (!text || !text.trim()) return 'empty'
+  if (byteLength(text) > MAX_ICS_BYTES) return 'tooLarge'
   const lines = unfold(text).map((l) => l.toUpperCase())
   if (lines[0] !== 'BEGIN:VCALENDAR' || lines[lines.length - 1] !== 'END:VCALENDAR') return 'noCalendar'
   const stack: string[] = []

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"sort"
 	"testing"
 
@@ -32,7 +33,8 @@ func TestLimitsForEveryAuthenticatedUser(t *testing.T) {
 			t.Fatal(err)
 		}
 		if l.MaxFileBytes != 3<<20 || l.RetentionDays != 30 || !l.QuotaLimited || len(l.ContentTypes) != len(AllowedTypes) ||
-			!sort.StringsAreSorted(l.ContentTypes) || len(l.Extensions) != len(AllowedTypes) {
+			!sort.StringsAreSorted(l.ContentTypes) || !sort.StringsAreSorted(l.Extensions) ||
+			!slices.Contains(l.Extensions, "jpg") || !slices.Contains(l.Extensions, "jpeg") || len(l.Extensions) <= len(AllowedTypes) {
 			t.Fatalf("%s: limits %+v", as, l)
 		}
 		if containsKey(w.Body.Bytes(), "quotaBytes") || containsKey(w.Body.Bytes(), "bytes") {

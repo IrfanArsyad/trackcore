@@ -9,14 +9,19 @@ export interface GuardState {
   authenticated: boolean
   principal: Principal | null
   serverInfo: ServerInfo | null
+  /** Restricted session that must enrol TOTP first (security.totpEnforce). */
+  totpSetupRequired?: boolean
 }
 
 /**
- * Pure navigation decision (unit tested): setup wizard first, then login,
- * then capability checks → 403 page.
+ * Pure navigation decision (unit tested): TOTP enrolment for restricted
+ * sessions, setup wizard, then login, then capability checks → 403 page.
  */
 export function resolveNavigation(to: Pick<RouteLocationNormalized, 'name' | 'fullPath' | 'meta' | 'matched'>, s: GuardState): true | RouteLocationRaw {
   const setupRequired = !!s.serverInfo?.setupRequired
+  const restricted = s.authenticated && !!s.totpSetupRequired
+  if (to.name === 'totp-enroll') return restricted ? true : s.authenticated ? { name: 'fleet' } : { name: 'login' }
+  if (restricted && to.name !== 'public-share') return { name: 'totp-enroll' }
   if (to.meta.public) {
     if (setupRequired && to.meta.layout === 'auth' && to.name !== 'setup') return { name: 'setup' }
     if (!setupRequired && to.name === 'setup' && s.authenticated) return { name: 'fleet' }
@@ -53,6 +58,7 @@ export function installGuards(router: Router): void {
       authenticated: session.isAuthenticated,
       principal: session.principal,
       serverInfo: session.serverInfo,
+      totpSetupRequired: session.totpSetupRequired,
     })
   })
 

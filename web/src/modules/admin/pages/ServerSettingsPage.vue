@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { onBeforeRouteLeave } from 'vue-router'
+import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 import { RotateCcw, Save, Undo2 } from '@lucide/vue'
 import { api, isApiError } from '@/shared/api/client'
 import { useQuery } from '@/shared/composables/useQuery'
@@ -51,15 +51,27 @@ const saving = ref(false)
 const search = ref('')
 
 const query = useQuery(async (signal) => {
-  const [schema, values] = await Promise.all([
-    api.get<unknown>('/admin/settings/schema', undefined, { signal }),
-    api.get<unknown>('/admin/settings', undefined, { signal }),
-  ])
-  const fs = normalizeSchema(schema)
+  const [schema, values] = await Promise.all([api.get<unknown>('/admin/settings/schema', undefined, { signal }), api.get<unknown>('/admin/settings', undefined, { signal })])
+  const fs = normalizeSchema(schema).map(localizeField)
   fields.value = fs
   applyValues(values)
   return fs.length
 })
+
+/** `admin.settingFields.<key, dots → _>` path of a setting. */
+function settingPath(key: string): string {
+  return `admin.settingFields.${key.replace(/[.-]/g, '_')}`
+}
+
+/** Localised label and description; the server schema text is the fallback. */
+function localizeField(f: SettingField): SettingField {
+  const base = settingPath(f.key)
+  return {
+    ...f,
+    title: te(`${base}.label`) ? t(`${base}.label`) : f.title,
+    description: te(`${base}.hint`) ? t(`${base}.hint`) : f.description,
+  }
+}
 
 /** Loads `{values, overrides}` (GET or PUT response) into the form. */
 function applyValues(raw: unknown) {
@@ -83,6 +95,69 @@ function applyValues(raw: unknown) {
 const changes = computed(() => diffSettings(fields.value, original.value, form.value, touchedSecrets.value, resetKeys.value))
 const dirtyCount = computed(() => Object.keys(changes.value).length)
 const visibleGroups = computed(() => groupFields(filterFields(fields.value, search.value)))
+
+// ---- one group per tab; a search shows the matches of every group at once
+const route = useRoute()
+const router = useRouter()
+const allGroups = computed(() => groupFields(fields.value))
+const searching = computed(() => search.value.trim() !== '')
+const activeGroup = computed<string>({
+  get: () => {
+    const q = route.query.group
+    const ids = allGroups.value.map((g) => g.id)
+    return typeof q === 'string' && ids.includes(q) ? q : (ids[0] ?? '')
+  },
+  set: (v) => void openGroup(v),
+})
+function openGroup(id: string) {
+  return router.replace({ query: { ...route.query, group: id === allGroups.value[0]?.id ? undefined : id } })
+}
+const shownGroups = computed(() => (searching.value ? visibleGroups.value : visibleGroups.value.filter((g) => g.id === activeGroup.value)))
+const groupOf = computed(() => {
+  const m: Record<string, string> = {}
+  for (const g of allGroups.value) for (const f of g.fields) m[f.key] = g.id
+  return m
+})
+/** Changed fields per group (count chip on the tab). */
+const dirtyByGroup = computed(() => {
+  const m: Record<string, number> = {}
+  for (const k of Object.keys(changes.value)) {
+    const g = groupOf.value[k]
+    if (g) m[g] = (m[g] ?? 0) + 1
+  }
+  return m
+})
+const errorGroups = computed(() => new Set(Object.keys(errors.value).map((k) => groupOf.value[k]).filter(Boolean)))
+
+/** Opens the tab holding the first invalid field and focuses that field. */
+async function revealFirstError() {
+  const first = fields.value.find((f) => errors.value[f.key])
+  if (!first) return
+  search.value = ''
+  await openGroup(groupOf.value[first.key] ?? activeGroup.value)
+  await nextTick()
+  document.getElementById(fid(first.key))?.focus()
+}
+watch(errors, (e) => {
+  if (Object.keys(e).length && !searching.value && !Object.keys(e).some((k) => groupOf.value[k] === activeGroup.value)) void revealFirstError()
+})
+
+function tabId(id: string) {
+  return `settings-tab-${id}`
+}
+
+function onTabKey(e: KeyboardEvent, index: number) {
+  const ids = allGroups.value.map((g) => g.id)
+  let next = -1
+  if (e.key === 'ArrowRight') next = (index + 1) % ids.length
+  else if (e.key === 'ArrowLeft') next = (index - 1 + ids.length) % ids.length
+  else if (e.key === 'Home') next = 0
+  else if (e.key === 'End') next = ids.length - 1
+  if (next < 0) return
+  e.preventDefault()
+  activeGroup.value = ids[next]!
+  void nextTick(() => document.getElementById(tabId(ids[next]!))?.focus())
+}
 
 function groupLabel(id: string): string {
   if (id === 'general') return t('admin.settings.general')
@@ -131,7 +206,11 @@ function hint(f: SettingField): string {
   if (resetKeys.value.has(f.key)) parts.push(t('admin.settings.resetPending'))
   if (f.description) parts.push(f.description)
   if (!f.secret && f.default !== undefined && f.default !== null && f.default !== '')
-    parts.push(t('admin.settings.defaultValue', { value: typeof f.default === 'object' ? JSON.stringify(f.default) : String(f.default) }))
+    parts.push(
+      t('admin.settings.defaultValue', {
+        value: typeof f.default === 'boolean' ? t(f.default ? 'common.on' : 'common.off') : typeof f.default === 'object' ? JSON.stringify(f.default) : String(f.default),
+      }),
+    )
   parts.push(f.key)
   return parts.join(' · ')
 }
@@ -142,7 +221,11 @@ function textValue(key: string): string | number | null {
 }
 
 function enumOptions(f: SettingField) {
-  return (f.enum ?? []).map((v) => ({ value: String(v), label: String(v) }))
+  const base = `admin.settingOptions.${f.key.replace(/[.-]/g, '_')}`
+  return (f.enum ?? []).map((v) => ({
+    value: String(v),
+    label: v !== '' && te(`${base}.${v}`) ? t(`${base}.${v}`) : String(v),
+  }))
 }
 
 function validationMessage(f: SettingField): string | undefined {
@@ -183,7 +266,7 @@ async function save() {
   }
   errors.value = errs
   if (Object.keys(errs).length) {
-    search.value = ''
+    void revealFirstError()
     toast.error(t('admin.settings.invalid'))
     return
   }
@@ -242,39 +325,64 @@ onBeforeRouteLeave(async () => {
       </div>
       <div v-if="saveError" class="rounded-lg border border-danger/40 bg-danger-soft px-3 py-2 text-[13px] text-danger" role="alert" data-testid="settings-error">
         <p>{{ errorMessage(saveError) }}</p>
-        <p v-if="errorRequestId(saveError)" class="mt-0.5 font-mono text-[11px] opacity-80">{{ t('states.requestId', { id: errorRequestId(saveError) }) }}</p>
+        <p v-if="errorRequestId(saveError)" class="mt-0.5 font-mono text-[11px] opacity-80">
+          {{ t('states.requestId', { id: errorRequestId(saveError) }) }}
+        </p>
       </div>
-      <nav v-if="visibleGroups.length > 1" :aria-label="t('admin.settings.sections')">
-        <ul class="flex flex-wrap gap-1.5">
-          <li v-for="g in visibleGroups" :key="g.id">
-            <a :href="`#settings-group-${g.id}`" class="inline-flex rounded-md border border-border px-2.5 py-1 text-xs font-medium hover:bg-bg-hover">{{ groupLabel(g.id) }}</a>
-          </li>
-        </ul>
-      </nav>
-      <p v-if="!visibleGroups.length" class="py-8 text-center text-[13px] text-muted" role="status">{{ t('admin.settings.noMatch', { query: search }) }}</p>
+      <div
+        v-if="!searching && allGroups.length > 1"
+        role="tablist"
+        :aria-label="t('admin.settings.sections')"
+        class="tc-scroll flex shrink-0 gap-5 overflow-x-auto border-b border-border"
+        data-testid="settings-tabs"
+      >
+        <button
+          v-for="(g, i) in allGroups"
+          :id="tabId(g.id)"
+          :key="g.id"
+          type="button"
+          role="tab"
+          :aria-selected="g.id === activeGroup"
+          :aria-controls="`settings-group-${g.id}`"
+          :tabindex="g.id === activeGroup ? 0 : -1"
+          class="-mb-px inline-flex items-center gap-1.5 border-b-2 px-0.5 py-2.5 text-[13px] font-medium whitespace-nowrap transition-colors"
+          :class="g.id === activeGroup ? 'border-primary text-fg' : 'border-transparent text-muted hover:border-border-strong hover:text-fg'"
+          @click="activeGroup = g.id"
+          @keydown="onTabKey($event, i)"
+        >
+          {{ groupLabel(g.id) }}
+          <span v-if="errorGroups.has(g.id)" class="size-1.5 rounded-full bg-danger" aria-hidden="true" />
+          <span
+            v-else-if="dirtyByGroup[g.id]"
+            class="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-warning-soft px-1.5 text-[11px] font-semibold text-warning tabular-nums"
+            :title="t('admin.settings.dirty', { count: dirtyByGroup[g.id] })"
+            >{{ dirtyByGroup[g.id] }}</span
+          >
+        </button>
+      </div>
+      <p v-if="!visibleGroups.length" class="py-8 text-center text-[13px] text-muted" role="status">
+        {{ t('admin.settings.noMatch', { query: search }) }}
+      </p>
       <form class="flex flex-col gap-4" novalidate data-testid="settings-form" @submit.prevent="save">
         <section
-          v-for="g in visibleGroups"
+          v-for="g in shownGroups"
           :id="`settings-group-${g.id}`"
           :key="g.id"
           class="tc-card scroll-mt-4 p-4 md:p-5"
-          :aria-labelledby="`settings-group-${g.id}-title`"
+          :role="searching ? undefined : 'tabpanel'"
+          :aria-labelledby="searching ? `settings-group-${g.id}-title` : tabId(g.id)"
         >
-          <h2 :id="`settings-group-${g.id}-title`" class="mb-4">{{ groupLabel(g.id) }}</h2>
+          <!-- the tab already names the group; the heading only appears when a search lists several groups -->
+          <h2 v-if="searching" :id="`settings-group-${g.id}-title`" class="mb-4 text-base font-semibold">
+            {{ groupLabel(g.id) }}
+          </h2>
           <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <div v-for="f in g.fields" :key="f.key" :class="isWide(f) ? 'lg:col-span-2' : ''" :data-setting="f.key">
               <div v-if="overrides[f.key] && !resetKeys.has(f.key)" class="mb-1 flex items-center justify-end gap-2">
                 <Badge tone="info" :title="overrideTitle(f.key)">{{ t('admin.settings.customised') }}</Badge>
                 <Button size="sm" variant="ghost" :icon="Undo2" :aria-label="`${t('admin.settings.useDefault')}: ${f.title}`" @click="useDefault(f)">{{ t('admin.settings.useDefault') }}</Button>
               </div>
-              <SwitchField
-                v-if="f.type === 'boolean'"
-                :id="fid(f.key)"
-                :model-value="!!form[f.key]"
-                :label="f.title"
-                :hint="hint(f)"
-                @update:model-value="setValue(f, $event)"
-              />
+              <SwitchField v-if="f.type === 'boolean'" :id="fid(f.key)" :model-value="!!form[f.key]" :label="f.title" :hint="hint(f)" @update:model-value="setValue(f, $event)" />
               <SelectField
                 v-else-if="f.enum?.length"
                 :id="fid(f.key)"

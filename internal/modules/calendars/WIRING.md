@@ -5,6 +5,7 @@
 cal := calendars.New(calendars.Deps{
     DB:     db,             // *database.DB
     Access: identityAccess, // auth.Access (ObjCalendar links)
+    Outbox: ob,             // optional: calendar.deleted
     Log:    log,            // optional
     // Now, CacheSize (default 1024), CacheTTL (default 60s) optional
 })
@@ -13,7 +14,10 @@ registry.MustRegister(cal)
 var evaluator contracts.CalendarEvaluator = cal.Service
 ```
 Manifest: id `calendars`, version 1.0.0, optional, depends on `identity`.
-No consumers, jobs, links or enrichers. Assignment links (user→calendar) are
+No consumers, jobs, links or enrichers. Publishes the durable
+`calendar.deleted` (`contracts.CalendarDeleted`, keyed per calendar) in the
+delete transaction; devices, geofences, notifications and reports consume it
+(`<module>.calendar-deleted`) and set their `calendar_id` to NULL. Assignment links (user→calendar) are
 managed by identity's permission graph via `auth.Access`; the permissions API
 needs no calendars-owned link handler.
 
@@ -25,7 +29,7 @@ needs no calendars-owned link handler.
 | POST | /calendars/import?name= | write | raw body `text/calendar` (also text/plain, application/ics, application/octet-stream), ≤ 256 KiB; name defaults to X-WR-CALNAME, then first SUMMARY |
 | GET | /calendars/{id} | read | 404 when not visible / other tenant |
 | PUT | /calendars/{id} | write | partial update of present fields |
-| DELETE | /calendars/{id} | write | `Access.RevokeObject`; consumers holding the id then see "no calendar" |
+| DELETE | /calendars/{id} | write | `Access.RevokeObject` + `calendar.deleted`: devices, geofences, notifications and report schedules clear `calendar_id` (upstream `ON DELETE SET NULL`); until the consumers ran, the evaluator already treats the missing id as "no calendar" (always active). Upstream **deletes** scheduled reports with their calendar (`fk_reports_calendarid ON DELETE CASCADE`); TrackCore keeps them and drops only the calendar filter. The UI delete dialog lists the visible devices, geofences, notifications and report schedules that still reference the calendar |
 | POST | /calendars/{id}/check | read | `{time?}` (default now) → `{calendarId, time, active, periods:[{start,end,summary}]}` |
 
 Writes require `auth.RequireWrite` (viewer / readonly → 403) plus
@@ -68,7 +72,7 @@ updates/deletes invalidate immediately, other instances within `CacheTTL`.
   (W/D nominal, H/M/S exact).
 
 ## Validation limits
-≤ 256 KiB data, ≤ 8192 bytes per line, ≤ 1000 VEVENTs, ≤ 10 RRULE/EXRULE and ≤ 5000
+≤ 256 KiB data (`MaxDataBytes`; mirrored by the web pre-check `MAX_ICS_BYTES` in `web/src/modules/calendars/ical.ts`, guarded by `TestWebCalendarLimitMatchesServer`), ≤ 8192 bytes per line, ≤ 1000 VEVENTs, ≤ 10 RRULE/EXRULE and ≤ 5000
 EXDATE/RDATE values per event, COUNT ≤ 20000, event length ≤ 366 days. All
 problems are reported as `validation_failed` details on field `data`.
 

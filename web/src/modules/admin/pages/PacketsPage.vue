@@ -164,6 +164,8 @@ const resultEmpty = computed(() => {
     </form>
 
     <DataTable
+      density-toggle
+      density-key="packets"
       :columns="columns"
       :rows="q.data.value ?? []"
       :caption="t('table.caption', { title: t('adminNav.packets') })"

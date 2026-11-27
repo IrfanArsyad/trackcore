@@ -49,6 +49,10 @@ const props = withDefaults(
     pageSize?: number
     /** Show the form dialog for row clicks even without write permission (read-only view). */
     viewOnClick?: boolean
+    /** Extra warning appended to the delete confirmation (e.g. objects that reference the item). */
+    deleteNotice?: (item: T) => Promise<string | null | undefined>
+    /** Replaces the generic delete confirmation (title, message, label, type-to-confirm text). */
+    deleteConfirm?: (item: T) => { title?: string; message?: string; confirmLabel?: string; typeToConfirm?: string }
   }>(),
   { canCreate: undefined, canDelete: undefined, updateMethod: 'put', viewOnClick: true, pageSize: 200 },
 )
@@ -107,10 +111,19 @@ function onSaved(res: unknown) {
 }
 
 async function remove(item: T) {
+  let notice: string | null | undefined
+  try {
+    notice = await props.deleteNotice?.(item)
+  } catch {
+    notice = null
+  }
+  const custom = props.deleteConfirm?.(item) ?? {}
+  const message = custom.message ?? t('confirm.deleteMessage', { name: props.itemName(item) })
   const ok = await confirm({
-    title: t('confirm.deleteTitle'),
-    message: t('confirm.deleteMessage', { name: props.itemName(item) }),
-    confirmLabel: t('common.delete'),
+    title: custom.title ?? t('confirm.deleteTitle'),
+    message: notice ? `${notice}\n\n${message}` : message,
+    confirmLabel: custom.confirmLabel ?? t('common.delete'),
+    typeToConfirm: custom.typeToConfirm,
     danger: true,
   })
   if (!ok) return

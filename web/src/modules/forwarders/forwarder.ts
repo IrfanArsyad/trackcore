@@ -1,5 +1,6 @@
 import type { Attributes } from '@/shared/api/types'
 import type { FormModel } from '@/shared/crud/types'
+import type { BadgeTone } from '@/shared/ui/tones'
 
 /**
  * Forwarder (TC-23) as exchanged with `/forwarders` (internal/modules/forwarding):
@@ -8,7 +9,9 @@ import type { FormModel } from '@/shared/crud/types'
  * authUsername, authSecret (write-only), signingSecret (write-only, ≥16), timeoutMs,
  * maxQueue, attributes}`. Reads add counters, `lastError`, `authSecretSet`,
  * `signingSecretSet`. Valid combinations: json+positions|events, url+positions,
- * tcp|udp+raw. Updates are partial: an absent secret keeps the stored one.
+ * tcp|udp+raw. Updates are partial: an absent secret keeps the stored one,
+ * `""` clears it (the form's explicit "remove signing secret" switch; audited
+ * server-side as `signingSecretCleared`).
  */
 export type ForwarderType = 'json' | 'url' | 'tcp' | 'udp'
 export type ForwarderData = 'positions' | 'events' | 'raw'
@@ -80,6 +83,7 @@ export function forwarderToForm(f: Forwarder): FormModel {
     authUsername: f.authUsername ?? '',
     authSecret: '',
     signingSecret: '',
+    clearSigningSecret: false,
     timeoutMs: f.timeoutMs ?? 10000,
     maxQueue: f.maxQueue ?? 10000,
     attributes: { ...(f.attributes ?? {}) },
@@ -88,7 +92,8 @@ export function forwarderToForm(f: Forwarder): FormModel {
 
 /**
  * Builds the create/update body. Secrets are only sent when typed (write-only);
- * on create with authType none they are omitted entirely.
+ * on create with authType none they are omitted entirely. `clearSigningSecret`
+ * sends `signingSecret: ""`, which removes the stored secret.
  */
 export function formToForwarder(f: FormModel): Record<string, unknown> {
   const raw = isRaw(f.type)
@@ -111,7 +116,7 @@ export function formToForwarder(f: FormModel): Record<string, unknown> {
   }
   if (authType === 'none') out.authSecret = ''
   else if (typeof f.authSecret === 'string' && f.authSecret) out.authSecret = f.authSecret
-  if (raw) out.signingSecret = ''
+  if (raw || f.clearSigningSecret === true) out.signingSecret = ''
   else if (typeof f.signingSecret === 'string' && f.signingSecret) out.signingSecret = f.signingSecret
   return out
 }
@@ -137,4 +142,40 @@ export function validHeaderLines(v: unknown): boolean {
     .map((l) => l.trim())
     .filter(Boolean)
   return lines.length > 0 && lines.every((l) => /^[A-Za-z0-9-]+:\s*\S/.test(l))
+}
+
+/** Delivery-log statuses (internal/modules/forwarding/entity.go Status*). */
+export const DELIVERY_STATUSES = ['success', 'failure', 'dead'] as const
+/** Queue item kinds (entity.go Kind*). */
+export const DELIVERY_KINDS = ['position', 'event', 'raw'] as const
+
+type Translate = (key: string) => string
+
+function known(list: readonly string[], v: string | undefined): v is string {
+  return !!v && list.includes(v)
+}
+
+/** Localised delivery status; unknown values fall back to the raw string. */
+export function deliveryStatusLabel(t: Translate, status: string | undefined): string {
+  if (!status) return '–'
+  return known(DELIVERY_STATUSES, status) ? t(`forwarders.deliveryStatuses.${status}`) : status
+}
+
+export function deliveryKindLabel(t: Translate, kind: string | undefined): string {
+  if (!kind) return '–'
+  return known(DELIVERY_KINDS, kind) ? t(`forwarders.deliveryKinds.${kind}`) : kind
+}
+
+/** success = teal, failure (will be retried) = amber, dead (discarded) = red. */
+export function deliveryStatusTone(status: string | undefined): BadgeTone {
+  switch (status) {
+    case 'success':
+      return 'success'
+    case 'failure':
+      return 'warning'
+    case 'dead':
+      return 'danger'
+    default:
+      return 'neutral'
+  }
 }

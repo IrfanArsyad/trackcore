@@ -4,6 +4,9 @@ import type { MapLayerMouseEvent, Map as MlMap } from 'maplibre-gl'
 import { emptyFC, onMapReady, removeLayers, upsertGeoJSON, useMap } from '@/shared/map/context'
 import { bboxOf, type LngLat } from '@/shared/map/geo'
 import { usePrefersReducedMotion } from '@/shared/composables/dom'
+import { markerImageExpression } from '@/shared/map/markers'
+import { usePreferences } from '@/shared/session/preferences'
+import { vehicleCategory } from '@/modules/vehicles/icons'
 import { routeSegments, type Sample } from '../playback'
 import type { ServerRoute } from '../route'
 
@@ -11,10 +14,11 @@ import type { ServerRoute } from '../route'
  * History route layers (TC-28-008): speed-band coloured route, stop and
  * event markers (click to seek) and the rotated playback cursor.
  */
-const props = defineProps<{ route: ServerRoute | null; sample: Sample | null; follow: boolean }>()
+const props = defineProps<{ route: ServerRoute | null; sample: Sample | null; follow: boolean; category?: string | null }>()
 const emit = defineEmits<{ seek: [t: number] }>()
 const { map } = useMap()
 const reduced = usePrefersReducedMotion()
+const prefs = usePreferences()
 
 const S = { route: 'history-route', stops: 'history-stops', events: 'history-events', cursor: 'history-cursor' }
 const L = { casing: 'history-route-casing', line: 'history-route-line', stops: 'history-stops-points', events: 'history-events-points', cursor: 'history-cursor-symbol' }
@@ -65,7 +69,7 @@ function eventsFC(): GeoJSON.FeatureCollection {
 function cursorFC(): GeoJSON.FeatureCollection {
   const s = props.sample
   if (!s) return emptyFC()
-  return { type: 'FeatureCollection', features: [{ type: 'Feature', properties: { course: s.course }, geometry: { type: 'Point', coordinates: [s.lon, s.lat] } }] }
+  return { type: 'FeatureCollection', features: [{ type: 'Feature', properties: { course: s.course, state: 'moving', selected: true, category: vehicleCategory(props.category) }, geometry: { type: 'Point', coordinates: [s.lon, s.lat] } }] }
 }
 
 function fit() {
@@ -95,6 +99,21 @@ function pointer(on: boolean) {
 }
 const enter = () => pointer(true)
 const leave = () => pointer(false)
+
+watch(
+  () => prefs.markerStyle,
+  (style) => {
+    const m = map.value
+    if (m?.getLayer(L.cursor)) m.setLayoutProperty(L.cursor, 'icon-image', markerImageExpression(style))
+  },
+)
+watch(
+  () => props.category,
+  () => {
+    const m = map.value
+    if (m?.getSource(S.cursor)) upsertGeoJSON(m, S.cursor, cursorFC())
+  },
+)
 
 onMapReady(
   (m: MlMap) => {
@@ -127,7 +146,7 @@ onMapReady(
       id: L.cursor,
       type: 'symbol',
       source: S.cursor,
-      layout: { 'icon-image': 'marker-moving-selected', 'icon-rotate': ['get', 'course'], 'icon-rotation-alignment': 'map', 'icon-allow-overlap': true, 'icon-ignore-placement': true },
+      layout: { 'icon-image': markerImageExpression(prefs.markerStyle), 'icon-rotate': ['get', 'course'], 'icon-rotation-alignment': 'map', 'icon-allow-overlap': true, 'icon-ignore-placement': true },
     })
     for (const l of [L.stops, L.events]) {
       m.on('click', l, onPointClick)

@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
-import type { CoordinateFormat, DistanceUnit, Preferences, SpeedUnit, ThemePref, VolumeUnit } from '@/shared/api/types'
+import type { CoordinateFormat, DistanceUnit, MarkerStylePref, Preferences, SpeedUnit, ThemePref, VolumeUnit } from '@/shared/api/types'
 import { browserTimeZone, isValidTimeZone } from '@/shared/format/time'
 import { detectLocale, setLocale, type AppLocale } from '@/shared/i18n'
 
@@ -50,6 +50,9 @@ export const usePreferences = defineStore('preferences', () => {
   const themePref = computed<ThemePref>(() => prefs.value.theme ?? 'system')
   const theme = computed(() => resolveTheme(themePref.value, systemDark.value))
   const mapLayer = computed(() => prefs.value.mapLayer)
+  const markerStyle = computed<MarkerStylePref>(() => (prefs.value.markerStyle === 'icon' ? 'icon' : 'arrow'))
+  /** Grayscale raster basemaps unless the user turned it off (approved design direction). */
+  const mapGrayscale = computed(() => prefs.value.mapGrayscale !== false)
 
   function apply(p: Partial<Preferences>): void {
     prefs.value = { ...prefs.value, ...p }
@@ -89,6 +92,8 @@ export const usePreferences = defineStore('preferences', () => {
     themePref,
     theme,
     mapLayer,
+    markerStyle,
+    mapGrayscale,
     apply,
     replace,
   }

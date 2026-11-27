@@ -103,7 +103,17 @@ watch(
 const track = computed(() => buildTrack(data.value?.points))
 const pb = usePlayback(track)
 const stats = computed(() => (data.value ? routeStats(data.value) : null))
+/** Device category for the playback vehicle icon. */
+const deviceCategory = computed(() => (deviceId.value ? (tracking.device(deviceId.value)?.category ?? lookups.devices().find((d) => d.id === deviceId.value)?.category ?? null) : null))
 const empty = computed(() => !!data.value && !track.value)
+// `?at=<ISO>` (event detail link): place the playback cursor at that moment once the route has loaded
+let pendingAt: number | null = q('at') && !Number.isNaN(Date.parse(q('at'))) ? Date.parse(q('at')) : null
+watch(track, (tr) => {
+  if (tr && pendingAt !== null) {
+    pb.seek(pendingAt)
+    pendingAt = null
+  }
+})
 
 function seekTo(t: number) {
   pb.pause()
@@ -137,7 +147,7 @@ const eventLabel = (type: string) => (te(`eventTypes.${type}`) ? t(`eventTypes.$
   <Teleport defer to="#page-actions">
     <DropdownMenuRoot>
       <DropdownMenuTrigger
-        class="inline-flex h-9 items-center gap-1.5 rounded-md border border-border bg-surface px-3 text-[13px] font-medium hover:bg-bg-hover disabled:opacity-50"
+        class="inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-surface px-3 text-[13px] font-medium hover:bg-bg-hover disabled:opacity-50"
         :disabled="!deviceId || !rangeValid"
         data-testid="history-export"
       >
@@ -227,8 +237,8 @@ const eventLabel = (type: string) => (te(`eventTypes.${type}`) ? t(`eventTypes.$
 
     <section class="flex min-h-[60vh] min-w-0 flex-1 flex-col gap-2 p-3 md:min-h-0">
       <div class="relative min-h-[45vh] flex-1 overflow-hidden rounded-xl border border-border md:min-h-0">
-        <MapView>
-          <HistoryMap :route="data" :sample="pb.sample.value" :follow="follow" @seek="seekTo" />
+        <MapView marker-style-control>
+          <HistoryMap :route="data" :sample="pb.sample.value" :follow="follow" :category="deviceCategory" @seek="seekTo" />
           <template #overlay>
             <div
               v-if="loading || error || !deviceId || empty"

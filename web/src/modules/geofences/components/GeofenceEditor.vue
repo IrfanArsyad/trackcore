@@ -5,8 +5,6 @@ import { Check, Circle, Maximize2, Pencil, Spline, Hexagon, Route, Undo2 } from 
 import type { GeofenceType } from '@/shared/api/types'
 import { errorMessage, errorRequestId } from '@/shared/composables/errors'
 import { useFormat } from '@/shared/composables/useFormat'
-import { usePreferences } from '@/shared/session/preferences'
-import { SPEED_LABEL } from '@/shared/format/units'
 import type { LngLat } from '@/shared/map/geo'
 import Button from '@/shared/ui/Button.vue'
 import TextField from '@/shared/ui/TextField.vue'
@@ -32,7 +30,6 @@ defineProps<{
 const emit = defineEmits<{ save: []; cancel: []; setType: [type: GeofenceType]; finish: []; fit: [] }>()
 const { t } = useI18n()
 const fmt = useFormat()
-const prefs = usePreferences()
 
 const types: { value: GeofenceType; icon: typeof Circle }[] = [
   { value: 'circle', icon: Circle },
@@ -111,7 +108,7 @@ function onSpeed(v: string | number | null | undefined) {
         type="number"
         min="0"
         step="any"
-        :label="t('geofences.speedLimit', { unit: SPEED_LABEL[prefs.speedUnit] })"
+        :label="t('geofences.speedLimit', { unit: fmt.speedLabel() })"
         :disabled="readonly"
         @update:model-value="onSpeed"
       />

@@ -2,11 +2,23 @@ import type { Map as MlMap, RasterSourceSpecification, StyleSpecification } from
 import type { MapConfig, MapLayerConfig } from '@/shared/api/types'
 
 /**
- * MapLibre style with one raster base layer. Grayscale is applied in WebGL
- * with `raster-saturation: -1` (the equivalent of a CSS grayscale filter on
- * the tiles only), so status-coloured markers keep their colours. Dark theme
- * inverts tile brightness by swapping brightness min/max.
+ * Basemap styles.
+ *
+ * Raster basemaps get a minimal style (`background` + `base`). Grayscale (the
+ * approved design default, user-switchable) is applied in WebGL with
+ * `raster-saturation: -1` so status-coloured markers keep their colours; with
+ * the dark UI theme a grayscale light basemap is inverted by swapping
+ * brightness min/max. Vector basemaps use their own style URL unchanged.
  */
+export interface PaintOptions {
+  /** Invert brightness (dark UI theme on a light, grayscale raster basemap). */
+  invert: boolean
+  /** User preference `mapGrayscale` (default on). */
+  grayscale: boolean
+}
+
+export const BASE_LAYER_IDS = ['background', 'base']
+
 export function rasterSource(l: MapLayerConfig): RasterSourceSpecification {
   const src: RasterSourceSpecification = {
     type: 'raster',
@@ -20,48 +32,80 @@ export function rasterSource(l: MapLayerConfig): RasterSourceSpecification {
   return src
 }
 
-export function basePaint(l: MapLayerConfig, dark: boolean): Record<string, number> {
-  const gray = l.grayscale !== false
-  if (dark) return { 'raster-saturation': gray ? -1 : -0.3, 'raster-brightness-min': 0.92, 'raster-brightness-max': 0.12, 'raster-contrast': 0 }
-  return gray
+export function isVector(l: MapLayerConfig | null | undefined): boolean {
+  return l?.type === 'vector'
+}
+
+/** Inversion only makes sense for a grayscale, light raster basemap under the dark theme. */
+export function paintOptions(l: MapLayerConfig, themeDark: boolean, grayscale: boolean): PaintOptions {
+  const gray = grayscale && l.grayscale !== false
+  return { grayscale: gray, invert: themeDark && gray && !l.dark }
+}
+
+export function basePaint(_l: MapLayerConfig, invert: boolean, grayscale = true): Record<string, number> {
+  if (invert) return { 'raster-saturation': -1, 'raster-brightness-min': 0.92, 'raster-brightness-max': 0.12, 'raster-contrast': 0 }
+  return grayscale
     ? { 'raster-saturation': -1, 'raster-contrast': -0.08, 'raster-brightness-min': 0.12, 'raster-brightness-max': 1 }
     : { 'raster-saturation': 0, 'raster-contrast': 0, 'raster-brightness-min': 0, 'raster-brightness-max': 1 }
 }
 
 export function pickLayer(cfg: MapConfig, layerId?: string): MapLayerConfig {
-  return cfg.layers.find((l) => l.id === layerId) ?? cfg.layers.find((l) => l.id === cfg.defaultLayer) ?? cfg.layers[0]
+  const base = cfg.layers.filter((l) => !l.overlay)
+  return base.find((l) => l.id === layerId) ?? base.find((l) => l.id === cfg.defaultLayer) ?? base[0] ?? cfg.layers[0]
 }
 
-export function buildStyle(cfg: MapConfig, layerId?: string, dark = false): StyleSpecification {
-  const base = pickLayer(cfg, layerId)
+function background(invert: boolean): string {
+  return invert ? '#1b1b1d' : '#efefed'
+}
+
+/** Raster style for a raster basemap. */
+export function rasterStyle(base: MapLayerConfig, opts: PaintOptions = { invert: false, grayscale: true }, glyphs?: string): StyleSpecification {
   const style: StyleSpecification = {
     version: 8,
     sources: { base: rasterSource(base) },
     layers: [
-      { id: 'background', type: 'background', paint: { 'background-color': dark ? '#1b1b1d' : '#efefed' } },
-      { id: 'base', type: 'raster', source: 'base', paint: basePaint(base, dark) },
+      { id: 'background', type: 'background', paint: { 'background-color': background(opts.invert) } },
+      { id: 'base', type: 'raster', source: 'base', paint: basePaint(base, opts.invert, opts.grayscale) },
     ],
   }
-  if (cfg.glyphs) style.glyphs = cfg.glyphs
+  if (glyphs) style.glyphs = glyphs
   return style
 }
 
-/** Swaps the base raster source in place, keeping every overlay layer. */
-export function setBaseLayer(map: MlMap, layer: MapLayerConfig, dark: boolean): void {
+/** Absolute style URL (MapLibre resolves same-origin files such as `/map-styles/vivid.json`). */
+export function styleUrl(url: string, origin = typeof location !== 'undefined' ? location.origin : 'http://localhost'): string {
+  try {
+    return new URL(url, origin).href
+  } catch {
+    return url
+  }
+}
+
+/** Initial style for the selected basemap (style URL for vector basemaps). */
+export function buildStyle(cfg: MapConfig, layerId?: string, invert = false, grayscale = true): StyleSpecification | string {
+  const base = pickLayer(cfg, layerId)
+  if (isVector(base) && base.url) return styleUrl(base.url)
+  return rasterStyle(base, { invert, grayscale: grayscale && base.grayscale !== false }, cfg.glyphs)
+}
+
+/** Swaps the raster base source in place, keeping every overlay layer. */
+export function setBaseLayer(map: MlMap, layer: MapLayerConfig, opts: PaintOptions): void {
   if (map.getLayer('base')) map.removeLayer('base')
   if (map.getSource('base')) map.removeSource('base')
   map.addSource('base', rasterSource(layer))
   const before = map.getStyle().layers.find((l) => l.id !== 'background')?.id
-  map.addLayer({ id: 'base', type: 'raster', source: 'base', paint: basePaint(layer, dark) }, before)
+  map.addLayer({ id: 'base', type: 'raster', source: 'base', paint: basePaint(layer, opts.invert, opts.grayscale) }, before)
+  applyTheme(map, layer, opts)
 }
 
-export function applyTheme(map: MlMap, layer: MapLayerConfig, dark: boolean): void {
+export function applyTheme(map: MlMap, layer: MapLayerConfig, opts: PaintOptions): void {
   if (!map.getLayer('base')) return
-  for (const [k, v] of Object.entries(basePaint(layer, dark))) map.setPaintProperty('base', k, v)
-  if (map.getLayer('background')) map.setPaintProperty('background', 'background-color', dark ? '#1b1b1d' : '#efefed')
+  for (const [k, v] of Object.entries(basePaint(layer, opts.invert, opts.grayscale))) map.setPaintProperty('base', k, v)
+  if (map.getLayer('background')) map.setPaintProperty('background', 'background-color', background(opts.invert))
 }
 
 export function activeBaseLayerId(cfg: MapConfig, pref?: string): string {
-  if (pref && cfg.layers.some((l) => l.id === pref)) return pref
-  return cfg.defaultLayer && cfg.layers.some((l) => l.id === cfg.defaultLayer) ? cfg.defaultLayer : cfg.layers[0].id
+  const base = cfg.layers.filter((l) => !l.overlay)
+  if (pref && base.some((l) => l.id === pref)) return pref
+  return cfg.defaultLayer && base.some((l) => l.id === cfg.defaultLayer) ? cfg.defaultLayer : (base[0]?.id ?? cfg.layers[0].id)
 }

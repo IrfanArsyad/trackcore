@@ -60,6 +60,8 @@ export const routes: RouteRecordRaw[] = [
   { path: '/setup', name: 'setup', ...auth(() => import('@/modules/auth/pages/SetupPage.vue'), 'auth.setupTitle', { guestOnly: false }) },
   { path: '/reset-password', name: 'reset-password', ...auth(() => import('@/modules/auth/pages/ResetPasswordPage.vue'), 'auth.resetTitle', { guestOnly: false }) },
   { path: '/register', name: 'register', ...auth(() => import('@/modules/auth/pages/RegisterPage.vue'), 'auth.registerTitle') },
+  // Restricted sessions (security.totpEnforce) are routed here by the guard.
+  { path: '/setup-2fa', name: 'totp-enroll', ...auth(() => import('@/modules/auth/pages/TotpEnrollPage.vue'), 'auth.totpSetupTitle', { guestOnly: false }) },
   {
     path: '/share/:token',
     name: 'public-share',

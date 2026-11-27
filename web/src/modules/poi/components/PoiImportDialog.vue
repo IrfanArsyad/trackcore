@@ -8,6 +8,7 @@ import Dialog from '@/shared/ui/Dialog.vue'
 import Button from '@/shared/ui/Button.vue'
 import DataTable from '@/shared/ui/DataTable.vue'
 import Badge from '@/shared/ui/Badge.vue'
+import FileInput from '@/shared/ui/FileInput.vue'
 import type { Column } from '@/shared/ui/types'
 import { inspectGeoJson, normalizeImportReport, type ImportReport, type ImportRow } from '../poi'
 
@@ -78,8 +79,7 @@ async function run(dryRun: boolean) {
     <div class="space-y-3" data-testid="poi-import">
       <div v-if="!done">
         <label for="poi-import-file" class="tc-label">{{ t('poi.importFile') }}</label>
-        <input id="poi-import-file" type="file" accept=".geojson,.json,application/geo+json,application/json" class="tc-input" @change="onFile" />
-        <p v-if="fileName" class="mt-1 truncate text-xs text-muted">{{ fileName }}</p>
+        <FileInput id="poi-import-file" accept=".geojson,.json,application/geo+json,application/json" @change="onFile" />
       </div>
       <p v-if="check && !check.ok" class="text-[13px] text-danger" role="alert">{{ t('poi.importInvalid') }}</p>
       <p v-else-if="check && !report" class="text-[13px]" role="status">{{ t('poi.importPreview', { points: check.points, skipped: check.skipped }) }}</p>

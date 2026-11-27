@@ -100,7 +100,9 @@ function actions(s: ShareRecord): MenuAction[] {
         logOpen.value = true
       },
     },
-    { label: t('common.revoke'), icon: Ban, danger: true, hidden: !canWrite.value || shareStatus(s, now.value) !== 'active', onSelect: () => void revoke(s) },
+    // Revoking only reduces exposure, so read-only accounts may revoke the shares
+    // they can see (server: sharing.Service.Revoke uses auth.Require, not RequireWrite).
+    { label: t('common.revoke'), icon: Ban, danger: true, hidden: shareStatus(s, now.value) !== 'active', onSelect: () => void revoke(s) },
   ]
 }
 

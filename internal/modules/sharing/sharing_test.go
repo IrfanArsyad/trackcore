@@ -172,6 +172,14 @@ func TestCreateShareAuthorizationAndToken(t *testing.T) {
 	if string(stored) == sh.Token || len(stored) != 32 || string(stored) != string(hashToken(sh.Token)) || auditHits != 0 {
 		t.Fatal("token stored or audited in clear")
 	}
+	// the share name is audited (admin audit view labels share.access actors with it)
+	var auditedName string
+	_ = e.db.ReadTx(context.Background(), database.System(), func(tx pgx.Tx) error {
+		return tx.QueryRow(context.Background(), `SELECT details->>'name' FROM audit_log WHERE action='share.create' AND object_id=$1`, sh.ID.String()).Scan(&auditedName)
+	})
+	if auditedName != "Trip to Paris" {
+		t.Fatalf("share.create audit name: %q", auditedName)
+	}
 	other, _ := e.s.Create(ctx, CreateInput{DeviceIDs: []uuid.UUID{e.d1}})
 	if other.Token == sh.Token {
 		t.Fatal("tokens not random")
@@ -302,8 +310,12 @@ func TestExpiryRevocationAndManagement(t *testing.T) {
 	if items, _, _ := e.s.List(ctxOf(pgtest.Admin(e.tb)), httpx.Page{Limit: 10}); len(items) != 0 {
 		t.Fatal("cross-tenant list")
 	}
-	if err := e.s.Revoke(ctx, shRev.ID); err != nil {
-		t.Fatal(err)
+	// the creator may revoke even after becoming read-only (revocation only
+	// reduces exposure); the UI offers Revoke to read-only users as well
+	roCreator := *e.op
+	roCreator.Readonly = true
+	if err := e.s.Revoke(ctxOf(&roCreator), shRev.ID); err != nil {
+		t.Fatalf("read-only creator revoke: %v", err)
 	}
 	if err := e.s.Revoke(ctx, shRev.ID); err != nil {
 		t.Fatalf("idempotent revoke: %v", err)

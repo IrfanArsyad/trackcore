@@ -17,7 +17,8 @@ export function useMaintenanceFormat() {
     if (v === null || v === undefined || !Number.isFinite(v)) return '–'
     switch (kindOf(type)) {
       case 'totalDistance':
-        return fmt.distance(v)
+        // start, interval and odometer readings side by side: always the preferred unit (never "0 m" next to "5,000 km")
+        return fmt.distanceInUnit(v)
       case 'hours':
         return t('maintenance.hoursValue', { value: fmt.number(v / 3_600_000, 1) })
       case 'date':

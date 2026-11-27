@@ -8,7 +8,7 @@ import type { SharePublicDevice } from '@/shared/api/types'
 import { useFormat } from '@/shared/composables/useFormat'
 import { useNow } from '@/shared/composables/dom'
 import { errorRequestId } from '@/shared/composables/errors'
-import { markerStateOf, motionOf } from '@/shared/status/status'
+import { isStale, markerStateOf, motionOf } from '@/shared/status/status'
 import MapView from '@/shared/map/MapView.vue'
 import MotionBadge from '@/shared/ui/MotionBadge.vue'
 import ConnectionBadge from '@/shared/ui/ConnectionBadge.vue'
@@ -87,6 +87,8 @@ onBeforeUnmount(() => {
 })
 
 const connection = (s: string) => (s === 'online' || s === 'offline' ? s : 'unknown')
+/** Offline device or outdated fix: show the last position, but not as "moving". */
+const stale = (d: SharePublicDevice) => isStale(d.status, d.fixTime, now.value)
 </script>
 
 <template>
@@ -121,12 +123,15 @@ const connection = (s: string) => (s === 'online' || s === 'offline' ? s : 'unkn
           <p v-if="!items.length" class="p-6 text-center text-[13px] text-muted" data-testid="share-empty">{{ t('tracking.publicShare.empty') }}</p>
           <ul v-else class="divide-y divide-border" data-testid="share-list">
             <li v-for="(d, i) in items" :key="`${d.name}-${i}`" class="flex gap-3 px-4 py-3">
-              <DirectionIcon :state="markerStateOf({ status: d.status }, { speed: d.speed, attributes: {} })" :course="d.course" />
+              <DirectionIcon :state="markerStateOf({ status: d.status }, { speed: d.speed, attributes: {} }, stale(d))" :course="d.course" />
               <div class="min-w-0 flex-1">
                 <p class="truncate text-[13px] font-semibold">{{ d.name }}</p>
                 <p class="mt-0.5 flex flex-wrap items-center gap-2 text-xs">
-                  <MotionBadge :motion="motionOf({ speed: d.speed, attributes: {} })" />
-                  <span class="font-medium tabular-nums">{{ fmt.speed(d.speed) }}</span>
+                  <MotionBadge :motion="stale(d) ? null : motionOf({ speed: d.speed, attributes: {} })" :stale="stale(d)" />
+                  <span v-if="stale(d)" class="text-muted tabular-nums" data-testid="share-speed"
+                    >{{ t('tracking.lastKnownSpeed') }}: <span class="font-medium">{{ fmt.speed(d.speed) }}</span></span
+                  >
+                  <span v-else class="font-medium tabular-nums" data-testid="share-speed">{{ fmt.speed(d.speed) }}</span>
                   <ConnectionBadge :status="connection(d.status)" />
                 </p>
                 <p class="mt-0.5 text-xs text-muted">{{ t('tracking.updated', { time: fmt.relative(d.fixTime, now) }) }}</p>
@@ -136,7 +141,7 @@ const connection = (s: string) => (s === 'online' || s === 'offline' ? s : 'unkn
           <p class="px-4 py-3 text-[11px] text-muted">{{ t('tracking.publicShare.autoRefresh') }} · {{ t('tracking.publicShare.poweredBy') }}</p>
         </section>
         <div class="relative min-h-[50vh] flex-1 max-md:order-1">
-          <MapView :controls="true">
+          <MapView :controls="true" marker-style-control>
             <PublicShareMap :items="items" />
           </MapView>
         </div>

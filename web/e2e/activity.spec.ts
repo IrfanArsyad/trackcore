@@ -39,7 +39,14 @@ test.describe('activity', () => {
     await page.getByRole('row', { name: /SOS/ }).click()
     const dialog = page.getByRole('dialog')
     await expect(dialog).toContainText('Toyota Hilux')
-    await expect(dialog.getByRole('link', { name: 'Show on playback' })).toHaveAttribute('href', new RegExp(`/history\\?deviceId=${data.ids.dev1}`))
+    // the linked position is shown as fix time, address, coordinates and speed (not the raw id)
+    const position = dialog.getByTestId('event-position')
+    await expect(position).toContainText('Jl. Jend. Sudirman 1, Jakarta')
+    await expect(position).toContainText('Speed')
+    await expect(position).not.toContainText('4930')
+    const link = dialog.getByRole('link', { name: 'Show on playback' })
+    await expect(link).toHaveAttribute('href', new RegExp(`/history\\?deviceId=${data.ids.dev1}`))
+    await expect(link).toHaveAttribute('href', /[?&]at=/)
   })
 
   test('announces live events and merges them on request', async ({ page, mock }) => {

@@ -73,23 +73,42 @@ test.describe('admin area', () => {
     mock.on('PUT', '/admin/settings', ({ body }) => ({ body: settingsValues(body as Record<string, unknown>) }))
 
     await page.goto('/admin/server')
-    const form = page.getByTestId('settings-form')
-    await expect(form.getByRole('heading', { name: 'Geocoder' })).toBeVisible()
-    await expect(page.getByLabel('Layers', { exact: true })).toHaveValue('osm\nsat')
-    const secret = page.getByLabel('Key', { exact: true })
+    // one group per tab: the first group is open, the others are hidden
+    const tabs = page.getByTestId('settings-tabs')
+    await expect(tabs.getByRole('tab', { name: 'Address lookup' })).toHaveAttribute('aria-selected', 'true')
+    await expect(page.getByLabel('Geocoding provider', { exact: true })).toBeVisible()
+    await expect(page.getByLabel('Base map layers', { exact: true })).toHaveCount(0)
+
+    await tabs.getByRole('tab', { name: 'Notification channels' }).click()
+    const secret = page.getByLabel('Traccar push relay key', { exact: true })
     await expect(secret).toHaveValue('')
     await expect(secret).toHaveAttribute('placeholder', 'Unchanged (write-only)')
+
+    await tabs.getByRole('tab', { name: 'Map' }).click()
+    await expect(page).toHaveURL(/[?&]group=map/)
+    await expect(page.getByLabel('Base map layers', { exact: true })).toHaveValue('osm\nsat')
     await expect(page.locator('[data-setting="map.layers"]')).toContainText('Customised')
 
     await expectNoA11yViolations(page)
 
-    // invalid value is caught client-side (min from the schema)
-    await page.getByLabel('Default zoom', { exact: true }).fill('0')
+    // a search lists the matches of every group, without tabs
+    await page.getByLabel('Search settings').fill('provider')
+    await expect(tabs).toHaveCount(0)
+    await expect(page.getByLabel('Geocoding provider', { exact: true })).toBeVisible()
+    await page.getByLabel('Search settings').fill('')
+
+    // invalid value is caught client-side (min from the schema); saving from another tab opens the invalid field's tab
+    await tabs.getByRole('tab', { name: 'Map' }).click()
+    await page.getByLabel('Initial zoom', { exact: true }).fill('0')
+    await tabs.getByRole('tab', { name: 'Address lookup' }).click()
+    await expect(tabs.getByRole('tab', { name: 'Map' })).toContainText('1')
     await page.getByTestId('settings-save').click()
+    await expect(tabs.getByRole('tab', { name: 'Map' })).toHaveAttribute('aria-selected', 'true')
     await expect(page.getByText('Must be at least 1.')).toBeVisible()
+    await expect(page.getByLabel('Initial zoom', { exact: true })).toBeFocused()
     expect(mock.last('PUT', '/admin/settings')).toBeUndefined()
 
-    await page.getByLabel('Default zoom', { exact: true }).fill('14')
+    await page.getByLabel('Initial zoom', { exact: true }).fill('14')
     await page.locator('[data-setting="map.layers"]').getByRole('button', { name: /Use default/ }).click()
     await expect(page.getByTestId('settings-dirty')).toContainText('2')
     await page.getByTestId('settings-save').click()
@@ -105,7 +124,7 @@ test.describe('admin area', () => {
     mock.on('GET', '/admin/settings', () => ({ body: settingsValues() }))
     mock.on('PUT', '/admin/settings', () => err(422, 'validation_failed', 'validation failed', [{ field: 'geocoder.provider', message: 'must be one of nominatim, google' }]))
     await page.goto('/admin/server')
-    await page.getByLabel('Provider', { exact: true }).selectOption('google')
+    await page.getByLabel('Geocoding provider', { exact: true }).selectOption('google')
     await page.getByTestId('settings-save').click()
     await expect(page.locator('[data-setting="geocoder.provider"]')).toContainText('must be one of nominatim, google')
   })
@@ -162,8 +181,8 @@ test.describe('admin area', () => {
     await expect(page.locator('[data-module="media"]')).toContainText('Pinned by configuration')
     await page.getByTestId('module-switch-trips').click()
     const alert = page.getByTestId('dependency-error')
-    await expect(alert).toContainText('trips cannot be changed')
-    await expect(alert).toContainText('Disable these modules first: reports')
+    await expect(alert).toContainText('Trips and stops cannot be changed')
+    await expect(alert).toContainText('Disable these modules first: Reports')
     await expect(page.getByTestId('restart-banner')).toHaveCount(0)
   })
 
@@ -264,6 +283,8 @@ test.describe('admin area', () => {
 
     await page.goto('/admin/jobs')
     await page.getByRole('button', { name: 'Run identity.cleanup now' }).click()
+    await expect(page.getByTestId('confirm-message')).toContainText('Remove expired sessions and tokens')
+    await page.getByTestId('confirm-ok').click()
     await expect(page.getByTestId('toast').getByText('Job identity.cleanup finished: success.')).toBeVisible()
     await page.getByRole('tab', { name: /Outbox/ }).click()
     await expect(page.getByTestId('outbox-totals')).toContainText('43,064')
@@ -292,8 +313,8 @@ test.describe('admin area', () => {
     await page.goto('/admin/health')
     await expect(page.getByTestId('health-summary')).toContainText('Degraded')
     await expect(page.getByTestId('health-summary')).toContainText('3 dead messages')
-    await expect(page.getByTestId('health-summary')).toContainText('Listeners')
-    await expect(page.getByRole('rowheader', { name: 'Module gateway' })).toBeVisible()
+    await expect(page.getByTestId('health-summary')).toContainText('Device listeners')
+    await expect(page.getByRole('rowheader', { name: 'Module Device gateway' })).toBeVisible()
     await expect(page.getByTestId('health-stats')).toContainText('5,888')
   })
 

@@ -121,6 +121,10 @@ type Delivery struct {
 	EventType      string     `json:"eventType"`
 	DeviceID       *uuid.UUID `json:"deviceId"`
 	UserID         *uuid.UUID `json:"userId"`
+	// UserName / UserEmail describe the recipient user (resolved from the
+	// tenant's user directory when listing; empty for unknown/deleted users).
+	UserName       string     `json:"userName,omitempty"`
+	UserEmail      string     `json:"userEmail,omitempty"`
 	Channel        string     `json:"channel"`
 	Recipient      string     `json:"recipient"`
 	Status         string     `json:"status"`

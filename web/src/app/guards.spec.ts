@@ -127,3 +127,22 @@ describe('capabilities', () => {
     expect(can(null, undefined)).toBe(true)
   })
 })
+
+describe('resolveNavigation with a TOTP-enrolment session (security.totpEnforce)', () => {
+  const restricted = { authenticated: true, principal: principal({ role: 'operator' }), serverInfo: info, totpSetupRequired: true }
+  const enroll = to('totp-enroll', '/setup-2fa', { public: true, layout: 'auth' })
+  it('keeps restricted sessions on the enrolment page', () => {
+    expect(resolveNavigation(to('fleet', '/fleet'), restricted)).toEqual({ name: 'totp-enroll' })
+    expect(resolveNavigation(to('login', '/login', { public: true, guestOnly: true, layout: 'auth' }), restricted)).toEqual({ name: 'totp-enroll' })
+    expect(resolveNavigation(enroll, restricted)).toBe(true)
+    // public share links stay reachable
+    expect(resolveNavigation(to('public-share', '/share/x', { public: true, layout: 'public' }), restricted)).toBe(true)
+  })
+  it('sends everybody else away from the enrolment page', () => {
+    expect(resolveNavigation(enroll, { ...restricted, totpSetupRequired: false })).toEqual({ name: 'fleet' })
+    expect(resolveNavigation(enroll, { authenticated: false, principal: null, serverInfo: info })).toEqual({ name: 'login' })
+  })
+  it('registers the enrolment route', () => {
+    expect(routes.find((r) => r.name === 'totp-enroll')?.path).toBe('/setup-2fa')
+  })
+})

@@ -4,7 +4,7 @@ import { filtersValid, jobFilters, reportQuery, scheduleFilters, summaryAverageS
 const base: ReportFilters = {
   kind: 'geofences',
   deviceIds: ['d1'],
-  groupId: null,
+  groupIds: [],
   from: '2026-11-25T00:00:00Z',
   to: '2026-11-26T00:00:00Z',
   timezone: 'Asia/Jakarta',

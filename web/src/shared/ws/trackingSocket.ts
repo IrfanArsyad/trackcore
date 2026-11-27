@@ -19,6 +19,8 @@ export interface SnapshotMessage {
   devices: Device[]
   positions: Position[]
   serverTime?: string
+  /** Seconds after which a fix is stale (tracking.offlineTimeout). */
+  staleAfter?: number
 }
 
 export interface DeltaMessage {
@@ -234,6 +236,7 @@ export class TrackingSocket {
         devices: (msg.devices as Device[]) ?? [],
         positions: (msg.positions as Position[]) ?? [],
         serverTime: msg.serverTime as string | undefined,
+        staleAfter: typeof msg.staleAfter === 'number' ? msg.staleAfter : undefined,
       })
       this.setStatus('live')
       return

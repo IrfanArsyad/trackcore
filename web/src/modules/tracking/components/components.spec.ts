@@ -51,6 +51,19 @@ describe('VehicleRow', () => {
     expect(w.find('[data-testid="connection-badge"]').attributes('data-status')).toBe('online')
   })
 
+  it('shows an offline vehicle as outdated, without a live speed, and the driver name with its card code', () => {
+    const p = { ...pos('a', 20.3, { driverUniqueId: 'RFID-001' }), fixTime: new Date(Date.now() - 3 * 3600_000).toISOString() }
+    const row = buildRow(dev('a', 'Truck A', 'offline'), p, undefined, new Map([['RFID-001', 'Budi Santoso']]))
+    const w = mount(VehicleRow, { props: { row, domId: 'r1', selected: false, active: false, favorite: false, now: Date.now(), posinset: 1, setsize: 1 } })
+    expect(w.find('[data-testid="motion-badge"]').attributes('data-stale')).toBe('true')
+    expect(w.text()).toContain('Outdated')
+    expect(w.text()).not.toContain('Moving')
+    expect(w.find('[data-testid="vehicle-speed"]').exists()).toBe(false)
+    const driver = w.find('[data-testid="vehicle-driver"]')
+    expect(driver.text()).toContain('Budi Santoso')
+    expect(driver.text()).toContain('RFID-001')
+  })
+
   it('emits select and favourite toggle (star is not focusable)', async () => {
     const w = mount(VehicleRow, {
       props: { row: buildRow(dev('a', 'Truck A', 'offline'), undefined), domId: 'r1', selected: false, active: false, favorite: true, now: Date.now(), posinset: 1, setsize: 1 },

@@ -5,6 +5,8 @@ import (
 	"mime"
 	"net/http"
 	"path"
+	"slices"
+	"sort"
 	"strings"
 )
 
@@ -25,6 +27,27 @@ var AllowedTypes = map[string]string{
 	"audio/ogg":       "ogg",
 	"audio/aac":       "aac",
 	"audio/amr":       "amr",
+}
+
+// extraExtensions are further file extensions accepted for a whitelisted
+// type besides its canonical one in AllowedTypes (e.g. ".jpeg" photos).
+// Together with AllowedTypes this is the single source for GET /media/limits
+// (the UI's file picker and pre-check) and for extension-like declarations.
+var extraExtensions = map[string][]string{
+	"image/jpeg":      {"jpeg", "jpe"},
+	"video/quicktime": {"qt"},
+	"video/3gpp":      {"3gpp"},
+}
+
+// AcceptedExtensions returns every accepted file extension, sorted.
+func AcceptedExtensions() []string {
+	out := make([]string, 0, len(AllowedTypes)+4)
+	for ct, ext := range AllowedTypes {
+		out = append(out, ext)
+		out = append(out, extraExtensions[ct]...)
+	}
+	sort.Strings(out)
+	return out
 }
 
 // aliases normalise declared types to the canonical whitelist names.
@@ -100,8 +123,9 @@ func Compatible(declared, sniffed string) bool {
 }
 
 func extType(ext string) string {
+	ext = strings.ToLower(strings.TrimPrefix(ext, "."))
 	for ct, e := range AllowedTypes {
-		if e == ext || (ext == "jpeg" && ct == "image/jpeg") {
+		if e == ext || slices.Contains(extraExtensions[ct], ext) {
 			return ct
 		}
 	}

@@ -15,8 +15,15 @@ export function useFormat() {
     distanceUnit: computed(() => prefs.distanceUnit),
     speed: (ms: number | null | undefined) => u.formatSpeed(ms, prefs.speedUnit, loc.value),
     speedValue: (ms: number) => u.convertSpeed(ms, prefs.speedUnit),
-    speedLabel: () => u.SPEED_LABEL[prefs.speedUnit],
+    /** Localized unit symbols for labels such as "Speed limit (km/j)". */
+    speedLabel: () => u.speedLabel(prefs.speedUnit, loc.value),
+    distanceLabel: () => u.distanceLabel(prefs.distanceUnit, loc.value),
+    volumeLabel: () => u.volumeLabel(prefs.volumeUnit, loc.value),
     distance: (m: number | null | undefined) => u.formatDistance(m, prefs.distanceUnit, loc.value),
+    /** Distance in the preferred unit without switching to metres (values compared side by side). */
+    distanceInUnit: (m: number | null | undefined) => u.formatDistanceInUnit(m, prefs.distanceUnit, loc.value),
+    /** Odometer reading; 0/missing (no odometer) → "–". */
+    odometer: (m: number | null | undefined) => u.formatOdometer(m, prefs.distanceUnit, loc.value),
     volume: (l: number | null | undefined) => u.formatVolume(l, prefs.volumeUnit, loc.value),
     number: (v: number | null | undefined, digits = 2) => u.formatNumber(v, loc.value, digits),
     bytes: (b: number) => u.formatBytes(b, loc.value),

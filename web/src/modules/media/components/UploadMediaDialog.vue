@@ -9,6 +9,7 @@ import { uid } from '@/shared/composables/dom'
 import Dialog from '@/shared/ui/Dialog.vue'
 import EntitySelect from '@/shared/ui/EntitySelect.vue'
 import Button from '@/shared/ui/Button.vue'
+import FileInput from '@/shared/ui/FileInput.vue'
 import { useFormat } from '@/shared/composables/useFormat'
 import { acceptAttr, checkFile, fetchLimits, type MediaLimits } from '../limits'
 
@@ -96,11 +97,9 @@ async function submit() {
       <EntitySelect v-model="device" kind="devices" :label="t('common.device')" required :placeholder="t('common.select')" :error="errors.deviceId" />
       <div>
         <label :for="fileId" class="tc-label">{{ t('media.file') }}<span class="text-danger" aria-hidden="true"> *</span></label>
-        <input
+        <FileInput
           :id="fileId"
-          type="file"
           :accept="accept"
-          class="tc-input file:mr-3 file:rounded file:border-0 file:bg-bg-active file:px-2 file:py-1"
           :aria-invalid="errors.file ? 'true' : undefined"
           :aria-describedby="`${fileId}-hint`"
           @change="onFile"

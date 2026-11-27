@@ -13,6 +13,7 @@ import Tabs from '@/shared/ui/Tabs.vue'
 import Button from '@/shared/ui/Button.vue'
 import type { Column } from '@/shared/ui/types'
 import StatusText from '../components/StatusText.vue'
+import { isDestructiveJob, jobNameKey } from '../helpers'
 
 /**
  * Scheduler jobs and durable outbox (TC-01 / TC-26):
@@ -41,9 +42,13 @@ interface OutboxRow {
   lagSeconds: number
 }
 
-const { t } = useI18n()
+const { t, te } = useI18n()
 const fmt = useFormat()
 const now = useNow()
+
+function jobLabel(name: string): string {
+  return te(jobNameKey(name)) ? t(jobNameKey(name)) : name
+}
 const tab = ref('jobs')
 
 const jobs = useQuery(
@@ -112,6 +117,18 @@ const tabs = computed(() => [
 
 const running = ref<Set<string>>(new Set())
 async function run(j: Job) {
+  // "Run now" bypasses the schedule; jobs that delete data need the name typed.
+  const destructive = isDestructiveJob(j.name)
+  const label = jobLabel(j.name)
+  const schedule = j.intervalSeconds ? t('admin.jobs.interval', { duration: fmt.duration(j.intervalSeconds) }) : t('admin.jobs.scheduleUnknown')
+  const ok = await confirm({
+    title: destructive ? t('admin.jobs.runDestructiveTitle', { name: label }) : t('admin.jobs.runTitle', { name: label }),
+    message: destructive ? t('admin.jobs.runDestructiveMessage', { name: label }) : t('admin.jobs.runMessage', { name: label, schedule }),
+    confirmLabel: t('admin.jobs.runConfirm'),
+    danger: destructive,
+    typeToConfirm: destructive ? j.name : undefined,
+  })
+  if (!ok) return
   running.value = new Set(running.value).add(j.name)
   try {
     const res = await api.post<{ ran?: boolean; status?: string; error?: string } | undefined>(`/admin/jobs/${encodeURIComponent(j.name)}/run`)
@@ -165,7 +182,9 @@ function refresh() {
           :empty-hint="t('admin.jobs.emptyJobsHint')"
           @retry="jobs.reload()"
         >
-          <template #cell-name="{ row }"><span class="font-mono text-xs font-medium">{{ row.name }}</span></template>
+          <template #cell-name="{ row }">
+            <span class="flex flex-col"><span class="font-medium">{{ jobLabel(row.name) }}</span><span v-if="jobLabel(row.name) !== row.name" class="font-mono text-[11px] text-muted">{{ row.name }}</span></span>
+          </template>
           <template #cell-schedule="{ row }">
             <span class="text-xs">{{ row.intervalSeconds ? t('admin.jobs.interval', { duration: fmt.duration(row.intervalSeconds) }) : '–' }}</span>
             <span v-if="!row.enabled" class="block text-xs text-muted">{{ t('common.disabled') }}</span>

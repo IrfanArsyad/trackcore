@@ -921,7 +921,8 @@ func TestModuleManifest(t *testing.T) {
 	if mf.ID != "geofences" || mf.Required || len(mf.Dependencies) != 2 || len(mf.OwnedTables) != 6 {
 		t.Fatalf("manifest: %+v", mf)
 	}
-	if cs := m.Consumers(); len(cs) != 1 || cs[0].Name != ConsumerName || cs[0].Topics[0] != contracts.TopicPositionCreated {
+	if cs := m.Consumers(); len(cs) != 2 || cs[0].Name != ConsumerName || cs[0].Topics[0] != contracts.TopicPositionCreated ||
+		cs[1].Name != ConsumerCalendarDeleted || cs[1].Topics[0] != contracts.TopicCalendarDeleted {
 		t.Fatalf("consumers: %+v", cs)
 	}
 	ls := m.Links()

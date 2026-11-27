@@ -23,7 +23,12 @@ What it does (`internal/modules/operations/wizard.go`):
   variable (`database.dsnEnv`, `database.migrateDsnEnv`,
   `security.setupToken.env`, `backup.passphrase.env`) — safe to keep in
   version control — and `.env` (0600) with the secrets and the composed
-  DSNs. Both are written atomically (temp file + fsync + rename).
+  DSNs. Both are written atomically (temp file + fsync + rename). The
+  optional integration secrets listed empty in `.env`
+  (`TRACKCORE_SMTP_PASSWORD`, `TRACKCORE_METRICS_TOKEN`, …) need no
+  `config.yaml` block: every built-in secret defaults to its standard
+  `TRACKCORE_*` variable. Only assistant provider keys (`ANTHROPIC_API_KEY`,
+  `OPENAI_API_KEY`) also need a provider entry under `assistant.providers`.
 * Parses and validates the generated config with the real loader before
   writing anything; refuses to overwrite existing files without `-force`.
 * `https://` public URLs set `security.secureCookies: true`; `-behind-proxy`
@@ -48,8 +53,15 @@ secrets; the DSNs currently must come from environment variables.
    `setupRequired: true` and the UI shows the setup page.
 2. Enter the setup token (`TRACKCORE_SETUP_TOKEN` from `.env`). If no
    token is configured, the server writes a random one to
-   `<server.dataDir>/setup-token` (mode 0600) and logs where it is — it is
-   never logged itself.
+   `<server.dataDir>/setup-token` (mode 0600). The token value is never
+   logged: at the first start without users the server writes one WARN
+   line ("initial setup required") that only names where the token is —
+   `setupTokenFile=<path>` for a generated token, or `setupTokenEnv=<VAR>`
+   (`setupTokenFile` for a `file:` SecretRef) for a configured
+   `security.setupToken`. Read the token with e.g.
+   `docker compose exec trackcore cat /var/lib/trackcore/setup-token`. The file is deleted once setup
+   completes. The setup page shows "already set up" as soon as
+   `server/info` reports `setupRequired: false`.
 3. Provide e-mail, name, password (≥ `security.passwordMinLength`, Argon2id
    hashed) and the first tenant name. `POST /api/v1/setup` creates the
    tenant and a **server administrator**, then returns 409 for every later

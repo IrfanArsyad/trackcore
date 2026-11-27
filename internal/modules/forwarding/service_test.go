@@ -286,6 +286,24 @@ func TestForwarderCRUDPermissionsAndSecrets(t *testing.T) {
 	if err != nil || up.Name != "renamed" || !up.AuthSecretSet || up.SigningSecretSet {
 		t.Fatalf("update: %+v %v", up, err)
 	}
+	// the explicit clear is audited as such (and never with the secret value)
+	var cleared, authCleared bool
+	var details string
+	_ = e.db.ReadTx(context.Background(), database.System(), func(tx pgx.Tx) error {
+		return tx.QueryRow(context.Background(), `SELECT (details->>'signingSecretCleared')::bool, (details->>'authSecretCleared')::bool, details::text
+			FROM audit_log WHERE object_id=$1 AND action='forwarder.update'`, v.ID.String()).Scan(&cleared, &authCleared, &details)
+	})
+	if !cleared || authCleared || strings.Contains(details, "signing-secret") {
+		t.Fatalf("clear audit: cleared=%v authCleared=%v %s", cleared, authCleared, details)
+	}
+	// clearing with JSON null works as well (nothing stored → not "cleared" again)
+	var nullIn Input
+	if err := json.Unmarshal([]byte(`{"signingSecret":null}`), &nullIn); err != nil || !nullIn.SigningSecret.Set {
+		t.Fatalf("null decode: %+v %v", nullIn, err)
+	}
+	if up, err := e.s.Update(ctx, v.ID, nullIn); err != nil || up.SigningSecretSet {
+		t.Fatalf("null clear: %+v %v", up, err)
+	}
 	if _, err := e.s.Update(ctx, v.ID, Input{URL: some("http://169.254.169.254/latest")}); !errors.Is(err, httpx.ErrValidation) {
 		t.Fatalf("ssrf update: %v", err)
 	}
@@ -340,7 +358,7 @@ func TestForwarderCRUDPermissionsAndSecrets(t *testing.T) {
 	_ = e.db.ReadTx(context.Background(), database.System(), func(tx pgx.Tx) error {
 		return tx.QueryRow(context.Background(), `SELECT count(*) FROM audit_log WHERE object_id=$1 AND action LIKE 'forwarder.%'`, v.ID.String()).Scan(&n)
 	})
-	if n != 3 {
+	if n != 4 {
 		t.Fatalf("audit rows: %d", n)
 	}
 }

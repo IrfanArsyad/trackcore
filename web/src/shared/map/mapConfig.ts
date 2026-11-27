@@ -16,6 +16,10 @@ import { useSession } from '@/shared/session/session'
  *   Enabled tenant overlays (poi `/map/layers`) are included there as
  *   `{id:"overlay:<id>", type:"raster", source:xyz|wms, url, overlay:true, opacity, position}`.
  *
+ * Basemap catalogue entries carry `basemap: true`, `dark`, `preview` (swatch
+ * colour) and `type: raster|vector` (vector = MapLibre style URL, e.g. the
+ * same-origin `/map-styles/vivid.json`).
+ *
  * Without any usable layer we fall back to grayscale OpenStreetMap.
  */
 export const OSM_DEFAULT: MapLayerConfig = {
@@ -39,34 +43,52 @@ type RawLayer = Partial<MapLayerConfig> & Record<string, unknown>
 /** Converts any server layer description into a raster layer config (or null). */
 export function normalizeLayer(l: RawLayer | null | undefined, fallbackAttribution?: string): MapLayerConfig | null {
   if (!l || typeof l !== 'object') return null
+  const id = typeof l.id === 'string' && l.id ? l.id : String(l.name ?? 'layer')
+  const common = {
+    id,
+    name: (typeof l.name === 'string' && l.name) || id,
+    minZoom: typeof l.minZoom === 'number' ? l.minZoom : undefined,
+    maxZoom: typeof l.maxZoom === 'number' ? l.maxZoom : undefined,
+    attribution: (typeof l.attribution === 'string' && l.attribution) || fallbackAttribution,
+    overlay: !!l.overlay,
+    default: !!l.default,
+    basemap: !!l.basemap,
+    dark: !!l.dark,
+    preview: typeof l.preview === 'string' && /^#[0-9a-f]{3,8}$|^rgb|^hsl/i.test(l.preview) ? l.preview : undefined,
+    enabled: l.enabled !== false,
+  }
+  // vector basemaps: a MapLibre style URL (absolute or same-origin path)
+  if (l.type === 'vector') {
+    if (l.overlay || typeof l.url !== 'string' || !/^(https?:\/\/|\/)/.test(l.url)) return null
+    return { ...common, type: 'vector', url: l.url, grayscale: false }
+  }
   const template = (isTemplate(l.urlTemplate) && l.urlTemplate) || (isTemplate(l.url) && l.url) || undefined
   const tiles = Array.isArray(l.tiles) && l.tiles.length ? (l.tiles as string[]) : template ? [template] : undefined
   const tileJson = !tiles && typeof l.url === 'string' && /^https?:\/\//.test(l.url) ? l.url : undefined
   if (!tiles && !tileJson) return null
-  if (l.type === 'vector') return null // vector styles are not rendered by the raster basemap
-  const id = typeof l.id === 'string' && l.id ? l.id : String(l.name ?? 'layer')
   return {
-    id,
-    name: (typeof l.name === 'string' && l.name) || id,
+    ...common,
     type: 'raster',
     tiles,
     url: tileJson,
     tileSize: typeof l.tileSize === 'number' ? l.tileSize : 256,
-    minZoom: typeof l.minZoom === 'number' ? l.minZoom : undefined,
-    maxZoom: typeof l.maxZoom === 'number' ? l.maxZoom : undefined,
-    attribution: (typeof l.attribution === 'string' && l.attribution) || fallbackAttribution,
     grayscale: l.grayscale !== false,
-    overlay: !!l.overlay,
-    default: !!l.default,
     opacity: typeof l.opacity === 'number' ? l.opacity : undefined,
-    enabled: l.enabled !== false,
   }
 }
 
 export function normalizeMapConfig(raw: unknown): MapConfig {
   const r = (raw ?? {}) as Record<string, unknown>
   const attribution = typeof r.attribution === 'string' ? r.attribution : undefined
-  const rawLayers = (Array.isArray(r.layers) ? r.layers : Array.isArray(r.baseLayers) ? r.baseLayers : []) as RawLayer[]
+  // `layers` (tracking map-config), `baseLayers` (legacy) or `basemaps`
+  // (`/server/info` map block for anonymous pages such as the public share page)
+  const rawLayers = (Array.isArray(r.layers)
+    ? r.layers
+    : Array.isArray(r.baseLayers)
+      ? r.baseLayers
+      : Array.isArray(r.basemaps)
+        ? r.basemaps
+        : []) as RawLayer[]
   let layers = [...rawLayers]
     .sort((a, b) => (a.overlay && b.overlay ? Number(a.position ?? 0) - Number(b.position ?? 0) : 0))
     .map((l) => normalizeLayer(l.overlay ? { ...l, grayscale: false } : l, l.overlay ? undefined : attribution))

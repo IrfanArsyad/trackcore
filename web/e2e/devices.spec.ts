@@ -45,7 +45,7 @@ test.describe('devices', () => {
     await dialog.getByTestId('form-submit').click()
     await expect(dialog.getByText('at most 200 characters')).toBeVisible()
     await dialog.getByTestId('form-submit').click()
-    await expect(dialog.getByTestId('form-error')).toContainText('a device with this identifier is already registered')
+    await expect(dialog.getByTestId('form-error')).toContainText('A device with this identifier is already registered.')
     await expect(dialog.getByTestId('form-error')).toContainText('r-409')
   })
 
@@ -97,13 +97,14 @@ test.describe('devices', () => {
     await page.goto('/devices')
     await page.getByTestId('import-button').click()
     const dialog = page.getByRole('dialog')
-    await dialog.getByLabel('Or paste CSV').fill('uniqueId,name\n123,New tracker\n,Broken')
+    await dialog.getByLabel('Or paste CSV').fill('uniqueId,name\n123,New tracker\n,Broken\n860000000000001,Toyota Hilux')
     await expect(dialog.getByTestId('import-run')).toBeDisabled()
     await dialog.getByTestId('import-dry-run').click()
     const report = dialog.getByTestId('import-report')
     await expect(report).toContainText('nothing has been saved yet')
     await expect(report.getByTestId('import-created')).toHaveText('1')
     await expect(report.getByTestId('import-errors')).toHaveText('1')
+    await expect(report.getByTestId('import-unchanged')).toHaveText('1')
     await expect(report.getByText('uniqueId: required')).toBeVisible()
     const dry = mock.last('POST', '/devices/import')!
     expect(dry.query.get('dryRun')).toBe('true')
@@ -122,8 +123,22 @@ test.describe('devices', () => {
     await expect(page.getByTestId('readonly-notice')).toBeVisible()
     await expect(page.getByTestId('create-button')).toHaveCount(0)
     await expect(page.getByTestId('import-button')).toHaveCount(0)
+    // odometer/engine hours need device write access (PUT /positions/accumulators → CanWriteDevice)
+    await page.getByRole('button', { name: 'Actions for Toyota Hilux' }).click()
+    await expect(page.getByRole('menuitem', { name: 'Show on map' })).toBeVisible()
+    await expect(page.getByRole('menuitem', { name: 'Odometer & engine hours' })).toHaveCount(0)
+    await page.keyboard.press('Escape')
     await page.getByTestId('data-table').getByText('Toyota Hilux').click()
     await expect(page.getByRole('dialog').getByTestId('form-submit')).toHaveCount(0)
+  })
+
+  test('shows the protocol reported by the device in the table and the device form', async ({ page, mock: _mock }) => {
+    await page.goto('/devices')
+    const table = page.getByTestId('data-table')
+    await expect(table.getByRole('columnheader', { name: 'Protocol' })).toBeVisible()
+    await expect(table.getByRole('row', { name: /Toyota Hilux/ }).getByTestId('device-protocol')).toHaveText('gt06')
+    await table.getByText('Mitsubishi Fuso').click()
+    await expect(page.getByRole('dialog').getByTestId('device-protocol-detail')).toContainText('teltonika')
   })
 
   test('shows an error state with request id when loading fails', async ({ page, mock }) => {

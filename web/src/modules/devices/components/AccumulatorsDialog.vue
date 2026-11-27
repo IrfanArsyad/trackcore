@@ -5,7 +5,8 @@ import { api, ApiError, isApiError } from '@/shared/api/client'
 import { toast } from '@/shared/composables/toast'
 import { usePreferences } from '@/shared/session/preferences'
 import { useTracking } from '@/modules/tracking/store'
-import { DISTANCE_LABEL } from '@/shared/format/units'
+import { distanceLabel } from '@/shared/format/units'
+import { intlLocale } from '@/shared/i18n'
 import FormDialog from '@/shared/crud/FormDialog.vue'
 import type { FieldDef, FormModel } from '@/shared/crud/types'
 import { ACCUMULATORS_PATH, fromPosition, toAccumulatorPayload } from '../accumulators'
@@ -18,7 +19,7 @@ const prefs = usePreferences()
 const tracking = useTracking()
 
 const fields = computed<FieldDef[]>(() => [
-  { key: 'distance', label: t('devices.totalDistance', { unit: DISTANCE_LABEL[prefs.distanceUnit] }), type: 'number', required: true, min: 0, step: 0.01 },
+  { key: 'distance', label: t('devices.totalDistance', { unit: distanceLabel(prefs.distanceUnit, intlLocale(prefs.locale)) }), type: 'number', required: true, min: 0, step: 0.01 },
   { key: 'hours', label: t('devices.hours'), type: 'number', required: true, min: 0, step: 0.01 },
 ])
 

@@ -105,7 +105,7 @@ func main() {
 	sort.Float64s(all)
 	sort.Float64s(precise)
 	out := map[string]any{"deltas": deltas, "resyncs": resyncs, "samples": len(all), "preciseSamples": len(precise),
-		"allMs": map[string]float64{"p50": pct(all, .5), "p95": pct(all, .95), "p99": pct(all, .99), "max": pct(all, 1)},
+		"allMs":     map[string]float64{"p50": pct(all, .5), "p95": pct(all, .95), "p99": pct(all, .99), "max": pct(all, 1)},
 		"preciseMs": map[string]float64{"p50": pct(precise, .5), "p95": pct(precise, .95), "p99": pct(precise, .99), "max": pct(precise, 1)}}
 	_ = json.NewEncoder(os.Stdout).Encode(out)
 }

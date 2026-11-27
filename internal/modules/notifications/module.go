@@ -50,7 +50,9 @@ func (m *Module) Manifest() module.Manifest {
 }
 
 // Consumers implements module.ConsumerProvider.
-func (m *Module) Consumers() []outbox.Consumer { return []outbox.Consumer{m.Service.Consumer()} }
+func (m *Module) Consumers() []outbox.Consumer {
+	return []outbox.Consumer{m.Service.Consumer(), m.Service.CalendarConsumer()}
+}
 
 // Jobs implements module.JobProvider.
 func (m *Module) Jobs() []scheduler.Job { return m.Service.Jobs() }

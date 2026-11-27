@@ -33,6 +33,9 @@ type Deps struct {
 	Links *auth.Links
 	// Mailer sends password reset mails (optional; nil = mail not configured).
 	Mailer contracts.Mailer
+	// Settings holds admin overrides for registration and default quotas
+	// (optional; see policy.go).
+	Settings contracts.Settings
 	// HTTPClient is used for OIDC discovery/token/JWKS requests (optional;
 	// default: egress policy client built from Config.Egress).
 	HTTPClient *http.Client

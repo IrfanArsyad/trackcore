@@ -14,9 +14,10 @@ import SelectField from '@/shared/ui/SelectField.vue'
 import DateRangePicker from '@/shared/ui/DateRangePicker.vue'
 import DataTable from '@/shared/ui/DataTable.vue'
 import Button from '@/shared/ui/Button.vue'
+import Badge from '@/shared/ui/Badge.vue'
 import type { Column } from '@/shared/ui/types'
 import EventDetailDialog from '../components/EventDetailDialog.vue'
-import { EVENT_TYPES, describeEvent, eventSeverity, eventTypeLabel, historyWindow, matchesFilter } from '../eventTypes'
+import { EVENT_TYPES, describeEvent, eventSeverity, eventTone, eventTypeLabel, historyWindow, matchesFilter } from '../eventTypes'
 
 /** Activity: filterable event history with live arrivals (TC-13-009, TC-28-010). */
 const { t, te } = useI18n()
@@ -56,7 +57,6 @@ const columns = computed<Column<Event>[]>(() => [
 ])
 
 const sevIcon = { alarm: CircleAlert, warning: TriangleAlert, info: Info }
-const sevClass = { alarm: 'text-alarm-text', warning: 'text-warning', info: 'text-info' }
 
 // live events
 const pending = ref<Event[]>([])
@@ -93,7 +93,7 @@ function openDetail(e: Event) {
       <DateRangePicker v-model:from="from" v-model:to="to" initial-preset="last24h" class="min-w-0 flex-1" />
     </div>
 
-    <div v-if="pending.length" class="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-info-soft px-3 py-2 text-[13px] text-info" role="status" data-testid="new-events-banner">
+    <div v-if="pending.length" class="flex flex-wrap items-center gap-2 rounded-lg border border-info-border bg-info-soft px-3 py-2 text-[13px] text-info" role="status" data-testid="new-events-banner">
       <BellRing class="size-4" aria-hidden="true" />
       <span>{{ t('events.newEvents', { count: pending.length }, pending.length) }}</span>
       <Button size="sm" class="ml-auto" @click="showPending">{{ t('events.showNew') }}</Button>
@@ -110,15 +110,14 @@ function openDetail(e: Event) {
       :empty-title="t('events.empty')"
       :empty-hint="t('events.emptyHint')"
       clickable
+      density-toggle
+      density-key="activity"
       @retry="list.reload()"
       @load-more="list.loadMore()"
       @row-click="openDetail"
     >
       <template #cell-type="{ row }">
-        <span class="inline-flex items-center gap-1.5 font-medium" :class="sevClass[eventSeverity(row.type)]">
-          <component :is="sevIcon[eventSeverity(row.type)]" class="size-3.5 shrink-0" aria-hidden="true" />
-          <span>{{ eventTypeLabel(row.type, { t, te }) }}</span>
-        </span>
+        <Badge :tone="eventTone(row.type)" :icon="sevIcon[eventSeverity(row.type)]" size="md" :data-severity="eventSeverity(row.type)">{{ eventTypeLabel(row.type, { t, te }) }}</Badge>
       </template>
       <template #actions="{ row }">
         <RouterLink

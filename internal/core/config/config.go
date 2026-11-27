@@ -7,6 +7,7 @@ package config
 import (
 	"errors"
 	"fmt"
+	"net/netip"
 	"os"
 	"reflect"
 	"sort"
@@ -42,6 +43,30 @@ type SecretRef struct {
 	Value Secret `yaml:"value,omitempty" json:"value,omitempty"`
 	Env   string `yaml:"env,omitempty" json:"env,omitempty"`
 	File  string `yaml:"file,omitempty" json:"file,omitempty"`
+}
+
+// UnmarshalYAML replaces the whole reference: a block written in the
+// configuration file never merges with the built-in default reference (so
+// `file: /run/secrets/x` is not shadowed by the default `env:` variable and
+// `{}` disables the default). Only value, env and file are accepted.
+func (r *SecretRef) UnmarshalYAML(n *yaml.Node) error {
+	if n.Kind != yaml.MappingNode {
+		return fmt.Errorf("line %d: a secret reference must be a mapping with value, env or file", n.Line)
+	}
+	for i := 0; i+1 < len(n.Content); i += 2 {
+		switch k := n.Content[i].Value; k {
+		case "value", "env", "file":
+		default:
+			return fmt.Errorf("line %d: field %s not found in type config.SecretRef", n.Content[i].Line, k)
+		}
+	}
+	type plain SecretRef
+	var p plain
+	if err := n.Decode(&p); err != nil {
+		return err
+	}
+	*r = SecretRef(p)
+	return nil
 }
 
 // Resolve loads the secret from env or file when not set inline.
@@ -120,6 +145,18 @@ type Config struct {
 	Sharing       SharingConfig             `yaml:"sharing" json:"sharing"`
 	Modules       map[string]bool           `yaml:"modules" json:"modules"`
 	Map           MapConfig                 `yaml:"map" json:"map"`
+	Assistant     AssistantConfig           `yaml:"assistant" json:"assistant"`
+	Metrics       MetricsConfig             `yaml:"metrics" json:"metrics"`
+}
+
+// MetricsConfig optionally protects the Prometheus endpoint GET /metrics.
+// Both empty (default) keeps it open. With a token, scrapers must send
+// "Authorization: Bearer <token>"; with allowedCidrs, the client address
+// (server.trustedProxies aware) must match one entry. When both are set a
+// request must satisfy both.
+type MetricsConfig struct {
+	Token        SecretRef `yaml:"token" json:"token"`
+	AllowedCIDRs []string  `yaml:"allowedCidrs" json:"allowedCidrs"`
 }
 
 type ServerConfig struct {
@@ -489,10 +526,146 @@ type MapConfig struct {
 	StyleURL         string  `yaml:"styleUrl" json:"styleUrl"`
 	TileURL          string  `yaml:"tileUrl" json:"tileUrl"`
 	Attribution      string  `yaml:"attribution" json:"attribution"`
+	// DefaultBasemap is the basemap id selected for users without a preference.
+	DefaultBasemap string `yaml:"defaultBasemap" json:"defaultBasemap"`
+	// Basemaps is the catalogue of selectable base maps (key-less providers by
+	// default). Each entry's origins are added to the UI Content-Security-Policy.
+	// An explicit empty list (or disabled entries) removes them: with tileUrl
+	// pointing at a local tile server nothing is loaded from the internet.
+	Basemaps []Basemap `yaml:"basemaps" json:"basemaps"`
+	// Clustering groups nearby vehicle markers on the live map (admin setting
+	// map.clustering overrides it).
+	Clustering bool `yaml:"clustering" json:"clustering"`
 }
+
+// AssistantConfig configures the optional in-app AI assistant (ADR-015).
+// Disabled by default: enabling it sends the question and the fleet data the
+// assistant's read-only tools return to the configured provider.
+type AssistantConfig struct {
+	Enabled         bool                `yaml:"enabled" json:"enabled"`
+	DefaultProvider string              `yaml:"defaultProvider" json:"defaultProvider"`
+	Providers       []AssistantProvider `yaml:"providers" json:"providers"`
+	// MaxToolCalls bounds tool-use iterations per user message.
+	MaxToolCalls int `yaml:"maxToolCalls" json:"maxToolCalls"`
+	// RequestsPerMinute is the per-user rate limit.
+	RequestsPerMinute float64 `yaml:"requestsPerMinute" json:"requestsPerMinute"`
+	// RetentionDays deletes stored conversations after this many days (0 = keep).
+	RetentionDays int `yaml:"retentionDays" json:"retentionDays"`
+	// Timeout bounds one provider request.
+	Timeout Duration `yaml:"timeout" json:"timeout"`
+	// Instructions are appended to the built-in system prompt (operator policy).
+	Instructions string `yaml:"instructions" json:"instructions"`
+}
+
+// AssistantProvider is one model endpoint the assistant can use.
+type AssistantProvider struct {
+	ID   string `yaml:"id" json:"id"`
+	Name string `yaml:"name" json:"name"`
+	// Type is anthropic (official Anthropic SDK) or openai (OpenAI-compatible
+	// Chat Completions: OpenAI incl. Codex models, OpenRouter, Gemini's
+	// OpenAI endpoint, Ollama, vLLM, LM Studio...).
+	Type    string    `yaml:"type" json:"type"`
+	Model   string    `yaml:"model" json:"model"`
+	BaseURL string    `yaml:"baseUrl" json:"baseUrl"`
+	APIKey  SecretRef `yaml:"apiKey" json:"apiKey"`
+	// MaxTokens caps one response; Effort (anthropic: low|medium|high|xhigh|max).
+	MaxTokens int    `yaml:"maxTokens" json:"maxTokens"`
+	Effort    string `yaml:"effort" json:"effort"`
+}
+
+// Basemap is one selectable base map.
+type Basemap struct {
+	ID          string `yaml:"id" json:"id"`
+	Name        string `yaml:"name" json:"name"`
+	Type        string `yaml:"type" json:"type"` // raster (XYZ template) | vector (MapLibre style URL)
+	URL         string `yaml:"url" json:"url"`
+	Attribution string `yaml:"attribution" json:"attribution"`
+	MaxZoom     int    `yaml:"maxZoom" json:"maxZoom"`
+	// Dark marks dark styles (the UI pairs them with dark marker outlines).
+	Dark bool `yaml:"dark" json:"dark"`
+	// Preview is a CSS colour used for the picker swatch.
+	Preview string `yaml:"preview" json:"preview"`
+	// Origins lists extra origins the style loads from (vector sources,
+	// glyphs, sprites) for the CSP; the URL's own origin is always included.
+	Origins  []string `yaml:"origins" json:"origins"`
+	Disabled bool     `yaml:"disabled" json:"disabled"`
+}
+
+// DefaultBasemaps is the built-in, API-key-free catalogue.
+func DefaultBasemaps() []Basemap {
+	// ids are stable identifiers stored in user preferences; providers behind
+	// them may change (CARTO raster tiles started requiring an API key).
+	const ofm = "© OpenStreetMap contributors · OpenFreeMap · OpenMapTiles"
+	return []Basemap{
+		{ID: "osm", Name: "Standard", Type: "raster", URL: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+			Attribution: "© OpenStreetMap contributors", MaxZoom: 19, Preview: "#e8e4d8"},
+		{ID: "voyager", Name: "Classic", Type: "raster",
+			URL:         "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+			Attribution: "Tiles © Esri — Esri, HERE, Garmin, USGS, NGA, OpenStreetMap contributors", MaxZoom: 19, Preview: "#f4f1e6"},
+		{ID: "positron", Name: "Light", Type: "vector", URL: "https://tiles.openfreemap.org/styles/positron",
+			Attribution: ofm, MaxZoom: 20, Preview: "#fafaf8"},
+		{ID: "dark", Name: "Dark", Type: "vector", URL: "https://tiles.openfreemap.org/styles/dark",
+			Attribution: ofm, MaxZoom: 20, Dark: true, Preview: "#262626"},
+		{ID: "liberty", Name: "Liberty 3D", Type: "vector", URL: "https://tiles.openfreemap.org/styles/liberty",
+			Attribution: ofm, MaxZoom: 20, Preview: "#f8f4f0"},
+		{ID: "bright", Name: "Bright", Type: "vector", URL: "https://tiles.openfreemap.org/styles/bright",
+			Attribution: ofm, MaxZoom: 20, Preview: "#f0e9d9"},
+		{ID: "vivid", Name: "Vivid navigation", Type: "vector", URL: "/map-styles/vivid.json",
+			Attribution: ofm, MaxZoom: 20, Preview: "#5ec8f2", Origins: []string{"https://tiles.openfreemap.org"}},
+		{ID: "satellite", Name: "Satellite", Type: "raster",
+			URL:         "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+			Attribution: "Imagery © Esri, Maxar, Earthstar Geographics", MaxZoom: 19, Dark: true, Preview: "#3d4b2f"},
+		{ID: "topo", Name: "Topographic", Type: "raster", URL: "https://tile.opentopomap.org/{z}/{x}/{y}.png",
+			Attribution: "© OpenStreetMap contributors, SRTM · © OpenTopoMap (CC-BY-SA)", MaxZoom: 17, Preview: "#d9e4c4"},
+	}
+}
+
+// Standard secret variables. Every built-in secret defaults to its
+// TRACKCORE_* environment variable (the same references as
+// config/config.example.yaml), so setting the variable in .env is enough
+// even when config.yaml has no block for it. An unset or empty variable
+// means "not configured". Assistant provider keys are per provider entry
+// (assistant.providers[].apiKey) and have no default.
+const (
+	EnvSetupToken       = "TRACKCORE_SETUP_TOKEN"
+	EnvOIDCClientSecret = "TRACKCORE_OIDC_CLIENT_SECRET"
+	EnvGeocoderKey      = "TRACKCORE_GEOCODER_KEY"
+	EnvGeolocationKey   = "TRACKCORE_GEOLOCATION_KEY"
+	EnvMapMatchingKey   = "TRACKCORE_MAPMATCHING_KEY"
+	EnvSMTPPassword     = "TRACKCORE_SMTP_PASSWORD"
+	EnvTelegramToken    = "TRACKCORE_TELEGRAM_TOKEN"
+	EnvSMSAuthorization = "TRACKCORE_SMS_AUTHORIZATION"
+	EnvVAPIDPrivateKey  = "TRACKCORE_VAPID_PRIVATE_KEY"
+	EnvWebhookSigning   = "TRACKCORE_WEBHOOK_SIGNING_SECRET"
+	EnvS3AccessKey      = "TRACKCORE_S3_ACCESS_KEY"
+	EnvS3SecretKey      = "TRACKCORE_S3_SECRET_KEY"
+	EnvBackupPassphrase = "TRACKCORE_BACKUP_PASSPHRASE"
+	EnvMetricsToken     = "TRACKCORE_METRICS_TOKEN"
+)
+
+func envRef(name string) SecretRef { return SecretRef{Env: name} }
 
 // Default returns a configuration with safe defaults applied.
 func Default() Config {
+	c := defaults()
+	c.Security.SetupToken = envRef(EnvSetupToken)
+	c.OIDC.ClientSecret = envRef(EnvOIDCClientSecret)
+	c.Geocoder.Key = envRef(EnvGeocoderKey)
+	c.Geolocation.Key = envRef(EnvGeolocationKey)
+	c.MapMatching.Key = envRef(EnvMapMatchingKey)
+	c.Notifications.SMTP.Password = envRef(EnvSMTPPassword)
+	c.Notifications.Telegram.Token = envRef(EnvTelegramToken)
+	c.Notifications.SMS.Authorization = envRef(EnvSMSAuthorization)
+	c.Notifications.WebPush.VAPIDPrivateKey = envRef(EnvVAPIDPrivateKey)
+	c.Notifications.Webhook.SigningSecret = envRef(EnvWebhookSigning)
+	c.Media.S3AccessKey = envRef(EnvS3AccessKey)
+	c.Media.S3SecretKey = envRef(EnvS3SecretKey)
+	c.Backup.Passphrase = envRef(EnvBackupPassphrase)
+	c.Metrics.Token = envRef(EnvMetricsToken)
+	return c
+}
+
+func defaults() Config {
 	return Config{
 		Server: ServerConfig{Host: "0.0.0.0", Port: 8082, DataDir: "./data",
 			ShutdownTimeout: Duration{20 * time.Second}, ReadTimeout: Duration{30 * time.Second},
@@ -535,13 +708,15 @@ func Default() Config {
 			Telegram: TelegramConfig{APIURL: "https://api.telegram.org"}, SMS: SMSConfig{Method: "POST", ContentType: "application/json"}},
 		Commands: CommandsConfig{DefaultTimeout: Duration{60 * time.Second}, QueueExpiry: Duration{24 * time.Hour}, MaxRetries: 2,
 			RiskyRequireApproval: true, SafeMaxSpeed: 1.5, SafeMaxPositionAge: Duration{2 * time.Minute}},
-		Media:   MediaConfig{Storage: "local", Path: "./data/media", MaxFileBytes: 20 << 20, TenantQuotaBytes: 5 << 30, RetentionDays: 90},
-		Reports: ReportsConfig{MaxRange: Duration{93 * 24 * time.Hour}, MaxRows: 1_000_000, SyncRowLimit: 20000, FileRetention: Duration{7 * 24 * time.Hour}},
-		Backup:  BackupConfig{Path: "./data/backups", Keep: 7, PgDumpPath: "pg_dump", PgRestorePath: "pg_restore", PsqlPath: "psql"},
-		Sharing: SharingConfig{Enabled: true, DefaultTTL: Duration{24 * time.Hour}, MaxTTL: Duration{30 * 24 * time.Hour}, RateLimit: 2},
-		Modules: map[string]bool{},
+		Media:     MediaConfig{Storage: "local", Path: "./data/media", MaxFileBytes: 20 << 20, TenantQuotaBytes: 5 << 30, RetentionDays: 90},
+		Reports:   ReportsConfig{MaxRange: Duration{93 * 24 * time.Hour}, MaxRows: 1_000_000, SyncRowLimit: 20000, FileRetention: Duration{7 * 24 * time.Hour}},
+		Backup:    BackupConfig{Path: "./data/backups", Keep: 7, PgDumpPath: "pg_dump", PgRestorePath: "pg_restore", PsqlPath: "psql"},
+		Sharing:   SharingConfig{Enabled: true, DefaultTTL: Duration{24 * time.Hour}, MaxTTL: Duration{30 * 24 * time.Hour}, RateLimit: 2},
+		Modules:   map[string]bool{},
+		Assistant: AssistantConfig{MaxToolCalls: 8, RequestsPerMinute: 6, RetentionDays: 90, Timeout: Duration{120 * time.Second}},
 		Map: MapConfig{DefaultLatitude: -6.2, DefaultLongitude: 106.8167, DefaultZoom: 11,
-			TileURL: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", Attribution: "© OpenStreetMap contributors"},
+			TileURL: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", Attribution: "© OpenStreetMap contributors",
+			DefaultBasemap: "osm", Basemaps: DefaultBasemaps(), Clustering: true},
 	}
 }
 
@@ -624,7 +799,10 @@ func (c *Config) resolveSecrets() error {
 	refs := []*SecretRef{&c.Security.SetupToken, &c.OIDC.ClientSecret, &c.Geocoder.Key, &c.Geolocation.Key, &c.MapMatching.Key,
 		&c.Notifications.SMTP.Password, &c.Notifications.Telegram.Token, &c.Notifications.SMS.Authorization,
 		&c.Notifications.WebPush.VAPIDPrivateKey, &c.Notifications.Webhook.SigningSecret,
-		&c.Media.S3AccessKey, &c.Media.S3SecretKey, &c.Backup.Passphrase}
+		&c.Media.S3AccessKey, &c.Media.S3SecretKey, &c.Backup.Passphrase, &c.Metrics.Token}
+	for i := range c.Assistant.Providers {
+		refs = append(refs, &c.Assistant.Providers[i].APIKey)
+	}
 	for _, r := range refs {
 		if err := r.Resolve(); err != nil {
 			return err
@@ -685,6 +863,13 @@ func (c *Config) Validate() error {
 	if c.Media.Storage == "s3" && (c.Media.S3Endpoint == "" || c.Media.S3Bucket == "") {
 		p = append(p, "media.s3Endpoint and media.s3Bucket required for s3 storage")
 	}
+	for _, s := range c.Metrics.AllowedCIDRs {
+		if _, err := netip.ParsePrefix(s); err != nil {
+			if _, err := netip.ParseAddr(s); err != nil {
+				p = append(p, fmt.Sprintf("metrics.allowedCidrs: %q is not a CIDR or IP address", s))
+			}
+		}
+	}
 	ports := map[int]string{c.Server.Port: "server"}
 	names := make([]string, 0, len(c.Protocols))
 	for n := range c.Protocols {
@@ -704,6 +889,30 @@ func (c *Config) Validate() error {
 			p = append(p, fmt.Sprintf("port conflict: protocols.%s.port %d already used by %s", name, pc.Port, other))
 		}
 		ports[pc.Port] = "protocols." + name
+	}
+	if c.Assistant.Enabled {
+		ids := map[string]bool{}
+		for i, ap := range c.Assistant.Providers {
+			f := fmt.Sprintf("assistant.providers[%d]", i)
+			if ap.ID == "" || ids[ap.ID] {
+				p = append(p, f+".id must be set and unique")
+			}
+			ids[ap.ID] = true
+			if ap.Type != "anthropic" && ap.Type != "openai" {
+				p = append(p, f+".type must be anthropic|openai")
+			}
+			if ap.Model == "" {
+				p = append(p, f+".model is required")
+			}
+			if ap.Type == "openai" && ap.BaseURL == "" {
+				p = append(p, f+".baseUrl is required for openai-compatible providers")
+			}
+		}
+		if len(c.Assistant.Providers) == 0 {
+			p = append(p, "assistant.providers must not be empty when assistant.enabled")
+		} else if c.Assistant.DefaultProvider != "" && !ids[c.Assistant.DefaultProvider] {
+			p = append(p, "assistant.defaultProvider must name a configured provider")
+		}
 	}
 	if len(p) > 0 {
 		return &ValidationError{Problems: p}
@@ -738,6 +947,16 @@ func maskRefs(v reflect.Value) {
 		for i := 0; i < v.NumField(); i++ {
 			if v.Field(i).CanSet() {
 				maskRefs(v.Field(i))
+			}
+		}
+	case reflect.Slice:
+		// copy the backing array first so masking never mutates the original config
+		if v.Len() > 0 && v.CanSet() {
+			cp := reflect.MakeSlice(v.Type(), v.Len(), v.Len())
+			reflect.Copy(cp, v)
+			v.Set(cp)
+			for i := 0; i < v.Len(); i++ {
+				maskRefs(v.Index(i))
 			}
 		}
 	}

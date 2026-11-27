@@ -522,6 +522,25 @@ func TestEventMatchingRecipientsAndChannels(t *testing.T) {
 	if len(all) != 4 {
 		t.Fatalf("admin history: %d", len(all))
 	}
+	// recipients are described by name/e-mail from the tenant's user directory
+	// (a web delivery's recipient is the user id)
+	described := 0
+	for _, d := range all {
+		if d.UserID == nil {
+			continue
+		}
+		u := e.users.users[*d.UserID]
+		if d.UserName != u.Name || d.UserEmail != u.Email {
+			t.Fatalf("delivery %s recipient not described: %+v", d.Channel, d)
+		}
+		if d.Channel == ChannelWeb && d.Recipient != u.ID.String() {
+			t.Fatalf("web recipient: %+v", d)
+		}
+		described++
+	}
+	if described == 0 {
+		t.Fatal("no user deliveries to describe")
+	}
 	mine := e.deliveries(t, auth.WithPrincipal(context.Background(), &auth.Principal{UserID: e.u2.ID, TenantID: e.ta, Role: auth.RoleOperator}), DeliveryFilter{})
 	if len(mine) != 0 {
 		t.Fatalf("u2 sees %d deliveries", len(mine))

@@ -34,7 +34,7 @@ function onChange(e: Event) {
       <select
         v-bind="$attrs"
         :id="f.id"
-        class="tc-input appearance-auto pr-8"
+        class="tc-input"
         :value="model === null || model === undefined ? '' : String(model)"
         :disabled="disabled"
         :required="required"

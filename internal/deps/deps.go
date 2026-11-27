@@ -8,6 +8,7 @@ package deps
 import (
 	_ "cel.dev/cel-go/cel"
 	_ "github.com/SherClockHolmes/webpush-go"
+	_ "github.com/anthropics/anthropic-sdk-go/v2" // optional AI assistant (ADR-015)
 	_ "github.com/arran4/golang-ical"
 	_ "github.com/coder/websocket"
 	_ "github.com/coreos/go-oidc/v3/oidc"

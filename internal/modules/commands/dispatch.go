@@ -22,17 +22,50 @@ import (
 
 const leaseTTL = 45 * time.Second
 
+// Safe-state rejection reason codes (409 unsafe_state details.reasonCodes[].code).
+// The web UI localises them; Message stays the English audit/log text.
+const (
+	ReasonPositionSourceUnavailable = "position_source_unavailable"
+	ReasonPositionUnavailable       = "position_unavailable"
+	ReasonNoPosition                = "no_position"
+	ReasonPositionStale             = "position_stale"  // params ageSeconds, maxAgeSeconds
+	ReasonPositionFuture            = "position_future" // fix time > 1 min ahead
+	ReasonPositionInvalid           = "position_invalid"
+	ReasonPositionOutdated          = "position_outdated"
+	ReasonDeviceMoving              = "device_moving" // params speed, maxSpeed (m/s)
+)
+
+// SafeReason is one structured safe-state rejection reason.
+type SafeReason struct {
+	Code    string         `json:"code"`
+	Message string         `json:"message"`
+	Params  map[string]any `json:"params,omitempty"`
+}
+
+func reasonMessages(rs []SafeReason) []string {
+	out := make([]string, len(rs))
+	for i, r := range rs {
+		out[i] = r.Message
+	}
+	return out
+}
+
 // SafeState validates that the device is in a verified safe state for a
 // risky command (fail closed): a latest position must exist, be fresh,
 // valid, not outdated and report speed ≤ safeMaxSpeed. It returns the
 // reasons the state is not safe (empty = safe).
 func (s *Service) SafeState(ctx context.Context, tenant, device uuid.UUID) []string {
+	return reasonMessages(s.SafeStateReasons(ctx, tenant, device))
+}
+
+// SafeStateReasons is SafeState with machine-readable reason codes.
+func (s *Service) SafeStateReasons(ctx context.Context, tenant, device uuid.UUID) []SafeReason {
 	if s.d.Positions == nil {
-		return []string{"position source unavailable; cannot verify device state"}
+		return []SafeReason{{Code: ReasonPositionSourceUnavailable, Message: "position source unavailable; cannot verify device state"}}
 	}
 	ps, err := s.d.Positions.Latest(ctx, tenant, []uuid.UUID{device})
 	if err != nil {
-		return []string{"latest position unavailable; cannot verify device state"}
+		return []SafeReason{{Code: ReasonPositionUnavailable, Message: "latest position unavailable; cannot verify device state"}}
 	}
 	var pos *contracts.Position
 	for i := range ps {
@@ -41,24 +74,30 @@ func (s *Service) SafeState(ctx context.Context, tenant, device uuid.UUID) []str
 		}
 	}
 	if pos == nil {
-		return []string{"no position reported by the device"}
+		return []SafeReason{{Code: ReasonNoPosition, Message: "no position reported by the device"}}
 	}
-	var reasons []string
+	var reasons []SafeReason
 	age := s.now().Sub(pos.FixTime)
 	if pos.FixTime.IsZero() || age > s.opt.SafeMaxPositionAge {
-		reasons = append(reasons, fmt.Sprintf("latest position is %s old (maximum %s)", age.Round(time.Second), s.opt.SafeMaxPositionAge))
+		params := map[string]any{"maxAgeSeconds": int64(s.opt.SafeMaxPositionAge / time.Second)}
+		if !pos.FixTime.IsZero() {
+			params["ageSeconds"] = int64(age / time.Second)
+		}
+		reasons = append(reasons, SafeReason{Code: ReasonPositionStale, Params: params,
+			Message: fmt.Sprintf("latest position is %s old (maximum %s)", age.Round(time.Second), s.opt.SafeMaxPositionAge)})
 	}
 	if age < -time.Minute {
-		reasons = append(reasons, "latest position time is in the future")
+		reasons = append(reasons, SafeReason{Code: ReasonPositionFuture, Message: "latest position time is in the future"})
 	}
 	if !pos.Valid {
-		reasons = append(reasons, "latest position has no valid GNSS fix")
+		reasons = append(reasons, SafeReason{Code: ReasonPositionInvalid, Message: "latest position has no valid GNSS fix"})
 	}
 	if pos.Outdated {
-		reasons = append(reasons, "latest position is outdated")
+		reasons = append(reasons, SafeReason{Code: ReasonPositionOutdated, Message: "latest position is outdated"})
 	}
 	if pos.Speed > s.opt.SafeMaxSpeed {
-		reasons = append(reasons, fmt.Sprintf("device is moving at %.1f m/s (maximum %.1f m/s)", pos.Speed, s.opt.SafeMaxSpeed))
+		reasons = append(reasons, SafeReason{Code: ReasonDeviceMoving, Params: map[string]any{"speed": pos.Speed, "maxSpeed": s.opt.SafeMaxSpeed},
+			Message: fmt.Sprintf("device is moving at %.1f m/s (maximum %.1f m/s)", pos.Speed, s.opt.SafeMaxSpeed)})
 	}
 	return reasons
 }
@@ -120,7 +159,7 @@ func sanitizeErr(err error) string {
 // command, the safe-state rejection reasons (if any) and infrastructure
 // errors. A command that is not dispatchable (other state or leased by a
 // concurrent worker) returns (nil, nil, nil).
-func (s *Service) dispatch(ctx context.Context, tenant, id uuid.UUID) (*Command, []string, error) {
+func (s *Service) dispatch(ctx context.Context, tenant, id uuid.UUID) (*Command, []SafeReason, error) {
 	var c *Command
 	err := s.d.DB.Tx(ctx, database.Tenant(tenant), func(tx pgx.Tx) error {
 		var err error
@@ -157,8 +196,8 @@ func (s *Service) dispatch(ctx context.Context, tenant, id uuid.UUID) (*Command,
 		return nil, nil, err
 	}
 	if c.Risky {
-		if reasons := s.SafeState(ctx, tenant, c.DeviceID); len(reasons) > 0 {
-			out, err := fail(StateFailed, "command.reject_unsafe", "unsafe state: "+strings.Join(reasons, "; "))
+		if reasons := s.SafeStateReasons(ctx, tenant, c.DeviceID); len(reasons) > 0 {
+			out, err := fail(StateFailed, "command.reject_unsafe", "unsafe state: "+strings.Join(reasonMessages(reasons), "; "))
 			return out, reasons, err
 		}
 	}

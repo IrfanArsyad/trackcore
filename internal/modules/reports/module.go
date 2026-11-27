@@ -13,6 +13,7 @@ import (
 	"github.com/go-chi/chi/v5"
 
 	"trackcore/internal/core/module"
+	"trackcore/internal/core/outbox"
 	"trackcore/internal/core/scheduler"
 )
 
@@ -25,10 +26,16 @@ type Module struct {
 func New(d Deps) *Module { return &Module{Service: NewService(d)} }
 
 var (
-	_ module.Module      = (*Module)(nil)
-	_ module.Router      = (*Module)(nil)
-	_ module.JobProvider = (*Module)(nil)
+	_ module.Module           = (*Module)(nil)
+	_ module.Router           = (*Module)(nil)
+	_ module.JobProvider      = (*Module)(nil)
+	_ module.ConsumerProvider = (*Module)(nil)
 )
+
+// Consumers implements module.ConsumerProvider.
+func (m *Module) Consumers() []outbox.Consumer {
+	return []outbox.Consumer{m.Service.CalendarConsumer()}
+}
 
 // Manifest implements module.Module.
 func (m *Module) Manifest() module.Manifest {

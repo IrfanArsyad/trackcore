@@ -28,6 +28,7 @@ transitions are logged (`external provider unreachable` at WARN,
 | oidc | server | SSO login fails; password login keeps working unless `oidc.force` | self-hosted IdP; keep a local admin |
 | s3 | server | media uploads/ingest fail, positions unaffected | `media.storage: local` or MinIO |
 | mapTiles / mapStyle | browser | blank basemap; markers/history/reports work | local tile server, set `map.tileUrl` |
+| basemap:&lt;id&gt; (catalogue `map.basemaps`) | browser | that basemap is blank; users can switch styles | `map.basemaps: []` (or `disabled: true` per entry) plus a local `map.tileUrl` |
 | forwarders/webhooks | server (tenant-defined) | bounded persistent retry queue with backoff; drop-oldest beyond the per-forwarder limit; delivery log | internal targets via `egress.allowHosts` |
 
 Failure handling is bounded everywhere: outbound HTTP uses
@@ -51,13 +52,27 @@ outage never stalls ingestion and recovers automatically.
    map:
      tileUrl: http://tiles.lan/{z}/{x}/{y}.png   # local tile server
      attribution: "© OpenStreetMap contributors"
+     basemaps: []                                # drop the built-in internet catalogue
+     # or keep your own self-hosted entries, e.g.
+     # basemaps:
+     #   - {id: local, name: Local, type: raster, url: "http://tiles.lan/{z}/{x}/{y}.png", attribution: "© OpenStreetMap contributors", maxZoom: 19}
+     #   - {id: localvec, name: Local vector, type: vector, url: "http://tiles.lan/styles/liberty.json", origins: ["http://tiles.lan"]}
    notifications:
      smtp: {host: mail.lan, port: 25, startTls: false}
    ```
 
-3. Start and confirm the log line `offlineReady=true`. Admin map settings
-   (`map.*`) override the tile URL at runtime; the UI CSP follows the
-   configured tile origin.
+3. Start and confirm the log line `offlineReady=true` (every catalogue
+   basemap that still points at the internet is reported as an `offline
+   readiness` finding `basemap:<id>`). Omitting `map.basemaps` keeps the
+   built-in catalogue (OpenStreetMap, Esri, OpenFreeMap, OpenTopoMap — all
+   loaded by the browser from the internet), so set it to `[]` or mark entries
+   `disabled: true`. The shipped `vivid` style is same-origin JSON but loads
+   OpenFreeMap tiles, so it needs internet too. Admin map settings
+   (`map.tileUrl`, `map.styleUrl`) override the URLs at runtime and the UI
+   Content-Security-Policy follows them (re-evaluated every minute);
+   `map.layers` narrows or reorders the offered basemap ids. With no usable
+   basemap at all the UI falls back to tile.openstreetmap.org, which the CSP
+   blocks on such sites — always configure at least `map.tileUrl`.
 4. Time: devices send their own timestamps; keep the host clock in sync
    with an internal NTP server (`filter.future` rejects far-future fixes).
 

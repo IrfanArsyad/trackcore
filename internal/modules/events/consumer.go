@@ -68,6 +68,20 @@ func numOr(attrs map[string]any, key string, def float64) float64 {
 	return def
 }
 
+func positiveOr(v, def float64) float64 {
+	if v > 0 {
+		return v
+	}
+	return def
+}
+
+func positiveDurOr(v, def time.Duration) time.Duration {
+	if v > 0 {
+		return v
+	}
+	return def
+}
+
 func boolOr(attrs map[string]any, key string, def bool) bool {
 	if v, ok := boolAttr(attrs, key); ok {
 		return v
@@ -90,12 +104,13 @@ func (s *Service) settingsFor(attrs map[string]any) settings {
 			SpeedThreshold:     numOr(attrs, "event.motion.speedThreshold", ec.MotionSpeedThreshold),
 		},
 		// upstream report.trip.minDistance / minDuration / stopGap / useIgnition
-		// (CONFIG+DEVICE keys); config.TripsConfig has no fields yet, so the
-		// upstream defaults are server defaults.
+		// (CONFIG+DEVICE keys): device/group attribute > trips.minDistance /
+		// minDuration / stopGap (same server defaults as the trips module) >
+		// upstream defaults when the config value is zero.
 		newMotion: newMotionConfig{
-			MinDistance: numOr(attrs, "report.trip.minDistance", defaultTripMinDistance),
-			MinDuration: durAttr(attrs, "report.trip.minDuration", defaultTripMinDuration),
-			StopGap:     durAttr(attrs, "report.trip.stopGap", defaultTripStopGap),
+			MinDistance: numOr(attrs, "report.trip.minDistance", positiveOr(tc.MinDistance, defaultTripMinDistance)),
+			MinDuration: durAttr(attrs, "report.trip.minDuration", positiveDurOr(tc.MinDuration.Duration, defaultTripMinDuration)),
+			StopGap:     durAttr(attrs, "report.trip.stopGap", positiveDurOr(tc.StopGap.Duration, defaultTripStopGap)),
 			UseIgnition: boolOr(attrs, "report.trip.useIgnition", tc.UseIgnition),
 		},
 		ignoreDuplicates: boolOr(attrs, "event.ignoreDuplicateAlerts", ec.IgnoreDuplicateAlerts),

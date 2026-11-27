@@ -18,10 +18,17 @@ const { t } = useI18n()
 const session = useSession()
 const fmt = useFormat()
 const canWrite = computed(() => session.can('serverAdmin') && session.can('write'))
-const minPassword = computed(() => {
-  const n = (session.serverInfo as { passwordMinLength?: number } | null)?.passwordMinLength
-  return typeof n === 'number' && n > 0 ? n : 8
-})
+const minPassword = computed(() => session.minPasswordLength)
+
+/** Deleting a tenant removes all of its data: name it, list the consequences, require typing the name. */
+function deleteConfirm(x: TenantRow) {
+  return {
+    title: t('admin.tenants.deleteTitle', { name: x.name }),
+    message: t('admin.tenants.deleteMessage', { name: x.name }),
+    confirmLabel: t('admin.tenants.deleteConfirm'),
+    typeToConfirm: x.name,
+  }
+}
 
 const columns = computed<Column<TenantRow>[]>(() => [
   { key: 'name', label: t('admin.tenants.name'), sortable: true },
@@ -84,6 +91,7 @@ const fromItem = (x: TenantRow): FormModel => ({ name: x.name, status: x.status 
       :defaults="defaults"
       :from-item="fromItem"
       :to-payload="tenantPayload"
+      :delete-confirm="deleteConfirm"
       :search-keys="['name']"
       :empty-title="t('admin.tenants.empty')"
       :empty-hint="t('admin.tenants.emptyHint')"

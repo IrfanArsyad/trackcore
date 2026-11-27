@@ -21,3 +21,4 @@ contract changes").
 | 012 | Legacy numeric IDs for upstream-compatible API | Accepted |
 | 013 | Importer writes history rows directly (owner DSN, schema-checked) | Accepted |
 | 014 | Asynchronous commit for replayable outbox work; global in-flight cap | Accepted |
+| 015 | Optional AI assistant; more colourful UI within the approved structure | Accepted (product owner) |

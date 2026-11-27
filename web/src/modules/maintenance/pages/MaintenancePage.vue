@@ -7,7 +7,8 @@ import { CircleCheckBig, History } from '@lucide/vue'
 import type { Maintenance } from '@/shared/api/types'
 import { useSession } from '@/shared/session/session'
 import { usePreferences } from '@/shared/session/preferences'
-import { DISTANCE_LABEL } from '@/shared/format/units'
+import { distanceLabel } from '@/shared/format/units'
+import { intlLocale } from '@/shared/i18n'
 import ResourcePage from '@/shared/crud/ResourcePage.vue'
 import type { FieldDef, FormModel } from '@/shared/crud/types'
 import Tabs from '@/shared/ui/Tabs.vue'
@@ -28,7 +29,7 @@ const tab = ref('items')
 
 const KINDS: MaintenanceKind[] = [...STANDARD_TYPES, 'custom']
 const unitText = computed(() => ({
-  totalDistance: DISTANCE_LABEL[prefs.distanceUnit],
+  totalDistance: distanceLabel(prefs.distanceUnit, intlLocale(prefs.locale)),
   hours: t('maintenance.unitHours'),
   date: t('maintenance.unitDays'),
   custom: '',

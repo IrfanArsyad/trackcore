@@ -4,9 +4,11 @@ import { useI18n } from 'vue-i18n'
 import { usePreferences } from '@/shared/session/preferences'
 import { isoToLocalInput, localInputToIso, presetRange, type RangePreset } from '@/shared/format/time'
 import { uid } from '@/shared/composables/dom'
+import DateTimeInput from './DateTimeInput.vue'
 
 /**
- * Time-range picker with presets and custom `datetime-local` inputs
+ * Time-range picker with presets and custom date-time fields (app-language
+ * display, `DateTimeInput`)
  * interpreted in the user's timezone. Model values are UTC ISO strings.
  */
 const from = defineModel<string>('from', { required: true })
@@ -53,18 +55,17 @@ watch(preset, (p) => {
     </div>
     <div class="min-w-44 flex-1">
       <label :for="`${id}-from`" class="tc-label">{{ t('common.from') }}</label>
-      <input :id="`${id}-from`" v-model="fromLocal" type="datetime-local" class="tc-input" :aria-invalid="invalid ? 'true' : undefined" @input="preset = 'custom'" />
+      <DateTimeInput :id="`${id}-from`" v-model="fromLocal" type="datetime-local" :invalid="invalid" @change="preset = 'custom'" />
     </div>
     <div class="min-w-44 flex-1">
       <label :for="`${id}-to`" class="tc-label">{{ t('common.to') }}</label>
-      <input
+      <DateTimeInput
         :id="`${id}-to`"
         v-model="toLocal"
         type="datetime-local"
-        class="tc-input"
-        :aria-invalid="invalid ? 'true' : undefined"
-        :aria-describedby="invalid ? `${id}-err` : undefined"
-        @input="preset = 'custom'"
+        :invalid="invalid"
+        :describedby="invalid ? `${id}-err` : undefined"
+        @change="preset = 'custom'"
       />
     </div>
     <p v-if="invalid" :id="`${id}-err`" class="w-full text-xs text-danger" role="alert">{{ t('range.invalid') }}</p>

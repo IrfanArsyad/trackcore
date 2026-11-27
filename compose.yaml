@@ -52,12 +52,36 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    # Every secret referenced by config/config.example.yaml (`env:` / dsnEnv)
+    # is passed through from .env; optional ones default to empty (= unset).
+    # Only the variables listed here reach the container (the database
+    # superuser and role passwords deliberately do not).
     environment:
       TRACKCORE_DATABASE_URL: ${TRACKCORE_DATABASE_URL:?run scripts/setup to generate .env}
       TRACKCORE_MIGRATE_DATABASE_URL: ${TRACKCORE_MIGRATE_DATABASE_URL:?run scripts/setup to generate .env}
       TRACKCORE_SETUP_TOKEN: ${TRACKCORE_SETUP_TOKEN:-}
       TRACKCORE_BACKUP_PASSPHRASE: ${TRACKCORE_BACKUP_PASSPHRASE:?run scripts/setup to generate .env}
       TRACKCORE_PUBLIC_URL: ${TRACKCORE_PUBLIC_URL:-}
+      # optional integrations (empty = not configured)
+      TRACKCORE_OIDC_CLIENT_SECRET: ${TRACKCORE_OIDC_CLIENT_SECRET:-}
+      TRACKCORE_GEOCODER_KEY: ${TRACKCORE_GEOCODER_KEY:-}
+      TRACKCORE_GEOLOCATION_KEY: ${TRACKCORE_GEOLOCATION_KEY:-}
+      TRACKCORE_MAPMATCHING_KEY: ${TRACKCORE_MAPMATCHING_KEY:-}
+      TRACKCORE_SMTP_PASSWORD: ${TRACKCORE_SMTP_PASSWORD:-}
+      TRACKCORE_TELEGRAM_TOKEN: ${TRACKCORE_TELEGRAM_TOKEN:-}
+      TRACKCORE_SMS_AUTHORIZATION: ${TRACKCORE_SMS_AUTHORIZATION:-}
+      TRACKCORE_VAPID_PRIVATE_KEY: ${TRACKCORE_VAPID_PRIVATE_KEY:-}
+      TRACKCORE_WEBHOOK_SIGNING_SECRET: ${TRACKCORE_WEBHOOK_SIGNING_SECRET:-}
+      TRACKCORE_S3_ACCESS_KEY: ${TRACKCORE_S3_ACCESS_KEY:-}
+      TRACKCORE_S3_SECRET_KEY: ${TRACKCORE_S3_SECRET_KEY:-}
+      TRACKCORE_METRICS_TOKEN: ${TRACKCORE_METRICS_TOKEN:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      TRACKCORE_LOG_LEVEL: ${TRACKCORE_LOG_LEVEL:-}
+      # The server always listens on 8082 inside the container (overrides
+      # server.port) so the port mapping and healthcheck below stay valid;
+      # choose the published host port with TRACKCORE_HTTP_PORT in .env.
+      TRACKCORE_SERVER_PORT: "8082"
       TZ: UTC
     volumes:
       - ./config.yaml:/etc/trackcore/config.yaml:ro
@@ -65,7 +89,8 @@ services:
       - trackcore-media:/var/lib/trackcore/media
       - trackcore-backups:/var/lib/trackcore/backups
     ports:
-      # web UI + API + WebSocket; bind to 127.0.0.1 behind a reverse proxy
+      # web UI + API + WebSocket (host port from TRACKCORE_HTTP_PORT, container
+      # port fixed at 8082); bind to 127.0.0.1 behind a reverse proxy
       - "${TRACKCORE_HTTP_BIND:-0.0.0.0}:${TRACKCORE_HTTP_PORT:-8082}:8082/tcp"
       # device ports (must match enabled protocols in config.yaml)
       - "5023:5023/tcp"   # gt06

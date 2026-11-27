@@ -1,4 +1,5 @@
 import type { Event } from '@/shared/api/types'
+import type { BadgeTone } from '@/shared/ui/tones'
 
 /** Event types (internal/core/contracts EventTypes, incl. TrackCore extensions). */
 export const EVENT_TYPES = [
@@ -36,6 +37,23 @@ export function eventSeverity(type: string): EventSeverity {
   if (type === 'alarm') return 'alarm'
   if (['deviceOverspeed', 'deviceFuelDrop', 'deviceOffline', 'deviceInactive', 'maintenance', 'geofenceExit', 'unaccompaniedMotion'].includes(type)) return 'warning'
   return 'info'
+}
+
+const POSITIVE = new Set(['deviceMoving', 'deviceOnline', 'ignitionOn', 'deviceFuelIncrease'])
+const PLACE_OR_COMMAND = /^(geofence|proximity)|^(commandResult|queuedCommandSent)$/
+
+/**
+ * Badge tone for an event type: severity first (alarm red, warning amber),
+ * then a quiet category hue so the Activity list can be scanned by kind —
+ * teal for "started/online", blue for places and commands, neutral otherwise.
+ */
+export function eventTone(type: string): BadgeTone {
+  const sev = eventSeverity(type)
+  if (sev === 'alarm') return 'danger'
+  if (sev === 'warning') return 'warning'
+  if (POSITIVE.has(type)) return 'success'
+  if (PLACE_OR_COMMAND.test(type)) return 'info'
+  return 'neutral'
 }
 
 export interface DescribeDeps {

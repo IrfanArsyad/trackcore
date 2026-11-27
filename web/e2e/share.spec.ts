@@ -17,6 +17,25 @@ test.describe('public share page', () => {
     await expectNoA11yViolations(page, { exclude: ['.maplibregl-canvas', '.maplibregl-ctrl-attrib'] })
   })
 
+  test('shows a stale vehicle as outdated with its last known speed, in Indonesian units', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('tc.prefs', JSON.stringify({ language: 'id' })))
+    const mock = new MockApi({ loggedIn: false })
+    await mock.install(page)
+    const old = new Date(Date.now() - 3 * 3600_000).toISOString()
+    mock.on('GET', /^\/public\/share\/stale$/, () => ({
+      body: [
+        { name: 'Toyota Hilux', latitude: -6.2, longitude: 106.82, speed: 20.3, course: 45, fixTime: old, status: 'offline' },
+        { name: 'Isuzu ELF', latitude: -6.21, longitude: 106.83, speed: 20.3, course: 90, fixTime: new Date().toISOString(), status: 'online' },
+      ],
+    }))
+    await page.goto('/share/stale')
+    const items = page.getByTestId('share-list').locator('li')
+    await expect(items.nth(0).getByTestId('motion-badge')).toContainText('Data lama')
+    await expect(items.nth(0).getByTestId('share-speed')).toHaveText('Kecepatan terakhir: 73 km/j')
+    await expect(items.nth(1).getByTestId('motion-badge')).toContainText('Bergerak')
+    await expect(items.nth(1).getByTestId('share-speed')).toHaveText('73 km/j')
+  })
+
   test('shows the expired state for revoked links', async ({ page }) => {
     const mock = new MockApi({ loggedIn: false })
     await mock.install(page)

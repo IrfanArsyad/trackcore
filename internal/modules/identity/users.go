@@ -110,16 +110,15 @@ func (s *Service) CreateUser(ctx context.Context, in UserInput) (*User, error) {
 	if err := in.Validate(true, s.cfg.Security.PasswordMinLength); err != nil {
 		return nil, err
 	}
-	u := &User{TenantID: p.TenantID, Role: auth.RoleOperator, DeviceLimit: -1, Attributes: map[string]any{}}
+	u := &User{TenantID: p.TenantID, Role: auth.RoleOperator, Attributes: map[string]any{}}
 	if in.Role.Set {
 		u.Role = *in.Role.Value
 	}
 	if u.Role.Rank() > p.Role.Rank() {
 		return nil, httpx.Forbidden("cannot assign a role above your own")
 	}
-	if u.Role == auth.RoleManager || u.Role == auth.RoleAdmin {
-		u.UserLimit = -1
-	}
+	// defaults: limits.deviceLimit / limits.userLimit (policy.go)
+	u.DeviceLimit, u.UserLimit = s.quotasFor(ctx, u.Role)
 	applyProfile(u, &in)
 	applyFlags(u, &in)
 	if in.ServerAdmin.Set && *in.ServerAdmin.Value && !p.ServerAdmin {
@@ -455,6 +454,59 @@ func (s *Service) ensureOtherServerAdmin(ctx context.Context, id uuid.UUID) erro
 	if n == 0 {
 		return httpx.Conflict("the last server administrator cannot be removed")
 	}
+	return nil
+}
+
+// ResetUserTOTP removes another user's second factor (lost authenticator).
+// Allowed for the same callers as UpdateUser on that user (tenant admins;
+// managers for users they manage, never above their own role); only server
+// administrators may reset a server administrator. Callers use
+// DELETE /account/totp for themselves. Every session of the target is
+// revoked; with security.totpEnforce the next login is restricted to
+// enrolment again.
+func (s *Service) ResetUserTOTP(ctx context.Context, id uuid.UUID) error {
+	p, err := auth.RequireWrite(ctx)
+	if err != nil {
+		return err
+	}
+	if id == p.UserID {
+		return httpx.Forbidden("reset your own two-factor authentication on the account page")
+	}
+	err = s.d.DB.Tx(ctx, p.Scope(), func(tx pgx.Tx) error {
+		u, err := s.repo.getUserForUpdate(ctx, tx, p.TenantID, id)
+		if database.IsNoRows(err) {
+			return httpx.NotFound("user")
+		}
+		if err != nil {
+			return err
+		}
+		if err := s.canManage(ctx, tx, p, id); err != nil {
+			return err
+		}
+		if u.Role.Rank() > p.Role.Rank() {
+			return httpx.Forbidden("cannot modify a user with a higher role")
+		}
+		if u.ServerAdmin && !p.ServerAdmin {
+			return httpx.Forbidden("only server administrators may reset a server administrator")
+		}
+		if u.totpSecret == "" && u.totpPending == "" {
+			return httpx.Conflict("two-factor authentication is not enabled")
+		}
+		if err := s.repo.setTOTP(ctx, tx, p.TenantID, id, nil, nil, 0); err != nil {
+			return err
+		}
+		if _, err := s.repo.deleteUserSessions(ctx, tx, p.TenantID, id, uuid.Nil); err != nil {
+			return err
+		}
+		e := audit.FromContext(ctx, "user.totp_reset", "user", id.String())
+		e.Details = map[string]any{"email": u.Email, "wasEnabled": u.totpSecret != ""}
+		return audit.Record(ctx, tx, e)
+	})
+	if err != nil {
+		return err
+	}
+	s.publishSessionRevoked(p.TenantID, id, "")
+	s.publishUserChanged(p.TenantID, id, "update")
 	return nil
 }
 

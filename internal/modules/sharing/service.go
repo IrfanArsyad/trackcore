@@ -265,7 +265,8 @@ func (s *Service) Create(ctx context.Context, in CreateInput) (CreatedShare, err
 			}
 		}
 		e := audit.FromContext(ctx, "share.create", "share", sh.ID.String())
-		e.Details = map[string]any{"deviceIds": ids, "groupIds": groups, "expiresAt": expires}
+		// name: the audit view labels share.access actors "share <name> (created by …)"
+		e.Details = map[string]any{"name": sh.Name, "deviceIds": ids, "groupIds": groups, "expiresAt": expires}
 		return audit.Record(ctx, tx, e)
 	})
 	if err != nil {

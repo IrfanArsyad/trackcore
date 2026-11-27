@@ -53,7 +53,7 @@ const device = computed(() => (props.item ? lookups.name('devices', props.item.d
         v-if="item"
         :href="downloadUrl(item)"
         :download="item.name"
-        class="inline-flex h-9 items-center gap-1.5 rounded-md border border-border px-3.5 text-[13px] font-medium hover:bg-bg-hover"
+        class="inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-3.5 text-[13px] font-medium hover:bg-bg-hover"
       >
         <Download class="size-4" aria-hidden="true" />{{ t('common.download') }}
       </a>

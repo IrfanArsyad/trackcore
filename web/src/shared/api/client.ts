@@ -28,8 +28,24 @@ export class ApiError extends Error {
     this.details = details
   }
 
-  /** Field validation problems (`validation_failed` details), keyed by field. */
+  /**
+   * Field validation problems (`validation_failed` details), keyed by field.
+   * Messages pass through the installed field-message translator
+   * (`setFieldMessageTranslator`, installed by `shared/composables/errors.ts`),
+   * so known server texts appear in the UI language.
+   */
   get fieldErrors(): Record<string, string> {
+    const out: Record<string, string> = {}
+    if (Array.isArray(this.details)) {
+      for (const d of this.details as Partial<FieldError>[]) {
+        if (d && typeof d.field === 'string') out[d.field] = fieldMessageTranslator(String(d.message ?? ''), d.field)
+      }
+    }
+    return out
+  }
+
+  /** Raw (untranslated) field messages as sent by the server. */
+  get rawFieldErrors(): Record<string, string> {
     const out: Record<string, string> = {}
     if (Array.isArray(this.details)) {
       for (const d of this.details as Partial<FieldError>[]) {
@@ -51,6 +67,15 @@ export class ApiError extends Error {
   get isUnauthenticated(): boolean {
     return this.status === 401
   }
+}
+
+export type FieldMessageTranslator = (message: string, field: string) => string
+
+let fieldMessageTranslator: FieldMessageTranslator = (m) => m
+
+/** Installs the translator applied to `ApiError.fieldErrors` messages. */
+export function setFieldMessageTranslator(fn: FieldMessageTranslator | null): void {
+  fieldMessageTranslator = fn ?? ((m) => m)
 }
 
 export function isApiError(e: unknown): e is ApiError {
@@ -81,6 +106,8 @@ export interface ApiClientOptions {
   fetch?: typeof fetch
   getCsrfToken?: () => string | null | undefined
   onUnauthenticated?: (err: ApiError) => void
+  /** Called for 403 `totp_setup_required` (security.totpEnforce, restricted session). */
+  onTotpSetupRequired?: (err: ApiError) => void
 }
 
 export function buildQuery(query?: Query): string {
@@ -134,12 +161,14 @@ export class ApiClient {
   private readonly fetchImpl: typeof fetch
   private readonly getCsrf: () => string | null | undefined
   onUnauthenticated?: (err: ApiError) => void
+  onTotpSetupRequired?: (err: ApiError) => void
 
   constructor(opts: ApiClientOptions = {}) {
     this.base = opts.baseUrl ?? API_BASE
     this.fetchImpl = opts.fetch ?? ((...a) => globalThis.fetch(...a))
     this.getCsrf = opts.getCsrfToken ?? (() => null)
     this.onUnauthenticated = opts.onUnauthenticated
+    this.onTotpSetupRequired = opts.onTotpSetupRequired
   }
 
   url(path: string, query?: Query): string {
@@ -183,6 +212,7 @@ export class ApiClient {
     if (!res.ok) {
       const err = await parseError(res)
       if (err.status === 401 && !opts.skipAuthRedirect) this.onUnauthenticated?.(err)
+      if (err.code === 'totp_setup_required' && !opts.skipAuthRedirect) this.onTotpSetupRequired?.(err)
       throw err
     }
     if (opts.raw) return res as unknown as T

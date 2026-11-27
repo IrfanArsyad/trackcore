@@ -6,6 +6,8 @@ import { WifiOff } from '@lucide/vue'
 import Sidebar from './Sidebar.vue'
 import AppHeader from './AppHeader.vue'
 import Dialog from '@/shared/ui/Dialog.vue'
+import AssistantHost from '@/modules/assistant/components/AssistantHost.vue'
+import { useAssistant } from '@/modules/assistant/store'
 import { useTracking } from '@/modules/tracking/store'
 import { useSession } from '@/shared/session/session'
 import { toast } from '@/shared/composables/toast'
@@ -22,6 +24,7 @@ const router = useRouter()
 const tracking = useTracking()
 const session = useSession()
 const online = useOnline()
+const assistant = useAssistant()
 
 const COLLAPSE_KEY = 'tc.sidebar.collapsed'
 const collapsed = ref(false)
@@ -43,11 +46,13 @@ const fullBleed = computed(() => !!route.meta.fullBleed)
 let offNotif: (() => void) | null = null
 onMounted(() => {
   tracking.start()
+  void assistant.loadInfo()
   offNotif = tracking.onNotification((n) => toast.info(n.title || n.message, n.title ? n.message : undefined))
 })
 onBeforeUnmount(() => {
   offNotif?.()
   tracking.reset()
+  assistant.reset()
 })
 
 watch(
@@ -83,7 +88,7 @@ watch(
       </div>
     </Dialog>
     <main id="main" class="flex min-w-0 flex-1 flex-col md:py-3 md:pr-3" tabindex="-1">
-      <div class="flex min-h-0 flex-1 flex-col overflow-hidden bg-surface md:rounded-xl md:border md:border-border">
+      <div class="flex min-h-0 flex-1 flex-col overflow-hidden bg-surface md:rounded-xl md:border md:border-border md:shadow-xs">
         <AppHeader @open-menu="mobileNav = true" />
         <div v-if="!online" class="flex items-center gap-2 border-b border-border bg-warning-soft px-4 py-2 text-[13px] text-warning" role="status">
           <WifiOff class="size-4" aria-hidden="true" />{{ t('states.offline') }}
@@ -93,5 +98,6 @@ watch(
         </div>
       </div>
     </main>
+    <AssistantHost />
   </div>
 </template>

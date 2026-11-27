@@ -221,6 +221,7 @@ func (s *Service) Update(ctx context.Context, id uuid.UUID, in Input) (View, err
 		if err != nil {
 			return err
 		}
+		hadAuth, hadSigning := f.AuthSecret != "", f.SigningSecret != ""
 		in.apply(f)
 		if err := validate(f, s.d.Egress); err != nil {
 			return err
@@ -232,8 +233,11 @@ func (s *Service) Update(ctx context.Context, id uuid.UUID, in Input) (View, err
 			return err
 		}
 		e := audit.FromContext(ctx, "forwarder.update", string(auth.ObjForwarder), id.String())
+		// *Cleared records an explicit removal of a stored secret (UI action
+		// "remove signing secret"; API: the field sent as "" or null).
 		e.Details = map[string]any{"destination": destination(updated), "enabled": updated.Enabled,
-			"authSecretChanged": in.AuthSecret.Set, "signingSecretChanged": in.SigningSecret.Set}
+			"authSecretChanged": in.AuthSecret.Set, "signingSecretChanged": in.SigningSecret.Set,
+			"authSecretCleared": hadAuth && updated.AuthSecret == "", "signingSecretCleared": hadSigning && updated.SigningSecret == ""}
 		return audit.Record(ctx, tx, e)
 	})
 	if database.IsNoRows(err) {

@@ -153,6 +153,92 @@ geocoder:
 	}
 }
 
+func TestAssistantProvidersSecretsAndValidation(t *testing.T) {
+	t.Setenv("TC_TEST_CLAUDE_KEY", "sk-ant-test-secret")
+	dir := t.TempDir()
+	p := filepath.Join(dir, "c.yaml")
+	_ = os.WriteFile(p, []byte(`assistant:
+  enabled: true
+  defaultProvider: claude
+  providers:
+    - {id: claude, name: Claude, type: anthropic, model: claude-opus-5-5, apiKey: {env: TC_TEST_CLAUDE_KEY}}
+    - {id: local, name: Ollama, type: openai, model: llama3.3, baseUrl: "http://127.0.0.1:11434/v1"}
+`), 0o600)
+	c, err := Load(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.Assistant.Providers[0].APIKey.Get() != "sk-ant-test-secret" {
+		t.Fatal("provider key not resolved")
+	}
+	red := c.Redacted()
+	y, _ := yaml.Marshal(red)
+	j, _ := json.Marshal(red)
+	for _, out := range []string{string(y), string(j)} {
+		if strings.Contains(out, "sk-ant-test-secret") {
+			t.Fatal("assistant API key leaked in redacted output")
+		}
+	}
+	if c.Assistant.Providers[0].APIKey.Get() != "sk-ant-test-secret" {
+		t.Fatal("redaction mutated the live configuration")
+	}
+	bad := Default()
+	bad.Assistant.Enabled = true
+	bad.Assistant.DefaultProvider = "ghost"
+	bad.Assistant.Providers = []AssistantProvider{{ID: "x", Type: "gemini"}, {ID: "x", Type: "openai", Model: "m"}}
+	err = bad.Validate()
+	if err == nil || !strings.Contains(err.Error(), "type must be") || !strings.Contains(err.Error(), "unique") ||
+		!strings.Contains(err.Error(), "baseUrl") || !strings.Contains(err.Error(), "defaultProvider") {
+		t.Fatalf("assistant validation: %v", err)
+	}
+}
+
+// A secret set only in the environment (.env) works without a config.yaml
+// block; an explicit block replaces the default reference entirely.
+func TestDefaultSecretRefsUseStandardEnv(t *testing.T) {
+	t.Setenv("TC_TEST_DSN", "postgres://u:pw@db/x")
+	t.Setenv(EnvMetricsToken, "env-metrics-token")
+	t.Setenv(EnvSMTPPassword, "env-smtp-pw")
+	t.Setenv(EnvTelegramToken, "env-telegram")
+	t.Setenv(EnvBackupPassphrase, "env-backup")
+	dir := t.TempDir()
+	keyFile := filepath.Join(dir, "tg")
+	_ = os.WriteFile(keyFile, []byte("file-telegram\n"), 0o600)
+	p := filepath.Join(dir, "c.yaml")
+	_ = os.WriteFile(p, []byte(`database:
+  dsnEnv: TC_TEST_DSN
+notifications:
+  telegram:
+    token:
+      file: `+keyFile+`
+backup:
+  passphrase: {}
+`), 0o600)
+	c, err := Load(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.Metrics.Token.Get() != "env-metrics-token" || c.Notifications.SMTP.Password.Get() != "env-smtp-pw" {
+		t.Fatalf("default env references not resolved: metrics=%q smtp=%q", c.Metrics.Token.Get(), c.Notifications.SMTP.Password.Get())
+	}
+	if c.Notifications.Telegram.Token.Get() != "file-telegram" || c.Notifications.Telegram.Token.Env != "" {
+		t.Fatalf("explicit file reference must replace the default env reference: %+v", c.Notifications.Telegram.Token)
+	}
+	if c.Backup.Passphrase.Get() != "" {
+		t.Fatal("an empty block must disable the default env reference")
+	}
+	if _, err := Load(""); err != nil {
+		t.Fatal(err)
+	}
+	bad := Default()
+	if err := Parse([]byte("metrics:\n  token:\n    envv: X\n"), &bad); err == nil || !strings.Contains(err.Error(), "envv") {
+		t.Fatalf("unknown secret reference key accepted: %v", err)
+	}
+	if err := Parse([]byte("metrics:\n  token: plain\n"), &bad); err == nil {
+		t.Fatal("scalar secret reference accepted")
+	}
+}
+
 func TestMissingSecretFileFails(t *testing.T) {
 	dir := t.TempDir()
 	p := filepath.Join(dir, "c.yaml")
@@ -171,5 +257,32 @@ func TestEnvOverrides(t *testing.T) {
 	}
 	if c.Server.Port != 9090 || c.Security.SecureCookies {
 		t.Fatalf("env overrides not applied: %d %v", c.Server.Port, c.Security.SecureCookies)
+	}
+}
+
+func TestMetricsConfig(t *testing.T) {
+	t.Setenv("TC_TEST_DSN", "postgres://u:pw@db/x")
+	t.Setenv("TC_TEST_METRICS", "scrape-token")
+	dir := t.TempDir()
+	path := filepath.Join(dir, "c.yaml")
+	_ = os.WriteFile(path, []byte("database:\n  dsnEnv: TC_TEST_DSN\nmetrics:\n  token:\n    env: TC_TEST_METRICS\n  allowedCidrs: [\"10.0.0.0/8\", \"127.0.0.1\", \"::1\"]\n"), 0o600)
+	c, err := Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.Metrics.Token.Get() != "scrape-token" || len(c.Metrics.AllowedCIDRs) != 3 {
+		t.Fatalf("metrics config: %+v", c.Metrics)
+	}
+	if b, _ := json.Marshal(c); strings.Contains(string(b), "scrape-token") {
+		t.Fatal("metrics token leaked")
+	}
+	if d := Default(); d.Metrics.Token.Get() != "" || len(d.Metrics.AllowedCIDRs) != 0 {
+		t.Fatal("metrics must be open by default")
+	}
+	bad := Default()
+	bad.Metrics.AllowedCIDRs = []string{"10.0.0.0/33"}
+	var ve *ValidationError
+	if err := bad.Validate(); !errors.As(err, &ve) || !strings.Contains(err.Error(), "metrics.allowedCidrs") {
+		t.Fatalf("invalid CIDR accepted: %v", err)
 	}
 }

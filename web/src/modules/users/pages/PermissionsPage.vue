@@ -86,9 +86,9 @@ watch([ownerId, propertyType], () => void load())
 const items = computed(() => {
   const q = search.value.trim().toLowerCase()
   return lookups
-    .list<{ id: string; name?: string; description?: string; email?: string }>(KIND[propertyType.value])
+    .list<{ id: string; name?: string; description?: string; email?: string; uniqueId?: string }>(KIND[propertyType.value])
     .filter((x) => !(propertyType.value === ownerType.value && x.id === ownerId.value))
-    .map((x) => ({ id: x.id, label: x.name || x.description || x.email || x.id }))
+    .map((x) => ({ id: x.id, label: x.name || x.description || x.email || x.uniqueId || x.id }))
     .filter((x) => !q || x.label.toLowerCase().includes(q))
     .sort((a, b) => a.label.localeCompare(b.label))
 })

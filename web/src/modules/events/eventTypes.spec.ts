@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { i18n } from '@/shared/i18n'
-import { EVENT_TYPES, describeEvent, eventSeverity, eventTypeLabel, historyWindow, matchesFilter } from './eventTypes'
+import { EVENT_TYPES, describeEvent, eventSeverity, eventTypeLabel, historyWindow, matchesFilter, eventTone } from './eventTypes'
 
 const t = (k: string, n?: Record<string, unknown>) => (n ? i18n.global.t(k, n) : i18n.global.t(k))
 const te = (k: string) => i18n.global.te(k)
@@ -48,5 +48,16 @@ describe('event types', () => {
 
   it('builds a playback window around the event', () => {
     expect(historyWindow('2026-01-01T12:00:00Z', 10)).toEqual({ from: '2026-01-01T11:50:00.000Z', to: '2026-01-01T12:10:00.000Z' })
+  })
+
+  it('maps event types to badge tones by severity, then category', () => {
+    expect(eventTone('alarm')).toBe('danger')
+    expect(eventTone('deviceOverspeed')).toBe('warning')
+    expect(eventTone('deviceMoving')).toBe('success')
+    expect(eventTone('ignitionOn')).toBe('success')
+    expect(eventTone('geofenceEnter')).toBe('info')
+    expect(eventTone('commandResult')).toBe('info')
+    expect(eventTone('deviceStopped')).toBe('neutral')
+    expect(eventTone('somethingNew')).toBe('neutral')
   })
 })

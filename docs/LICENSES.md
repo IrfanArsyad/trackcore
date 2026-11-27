@@ -32,6 +32,7 @@ dependency graph and license data for every build.
 |---|---|---|---|
 | cel.dev/cel-go | v0.33.4 | computed attributes (CEL expressions) | Apache-2.0 |
 | github.com/SherClockHolmes/webpush-go | v1.4.0 | Web Push notifications | MIT |
+| github.com/anthropics/anthropic-sdk-go/v2 | v2.15.0 | optional AI assistant, Anthropic provider (ADR-015) | Apache-2.0 |
 | github.com/arran4/golang-ical | v0.3.8 | calendars (iCalendar) | Apache-2.0 |
 | github.com/coder/websocket | v1.8.15 | WebSocket live tracking | ISC |
 | github.com/coreos/go-oidc/v3 | v3.21.0 | OpenID Connect login | Apache-2.0 |
@@ -57,12 +58,17 @@ Indirect (transitive) modules:
 | cel.dev/expr | v0.25.1 | Apache-2.0 |
 | filippo.io/edwards25519 | v1.2.0 | BSD-3-Clause |
 | github.com/antlr4-go/antlr/v4 | v4.13.1 | BSD-3-Clause |
+| github.com/bahlo/generic-list-go | v0.2.0 | BSD-3-Clause |
 | github.com/beorn7/perks | v1.0.1 | MIT |
 | github.com/boombuler/barcode | v1.0.1-0.20190219062509-6c824513bacc | MIT |
+| github.com/buger/jsonparser | v1.1.2 | MIT |
 | github.com/cespare/xxhash/v2 | v2.3.0 | MIT |
 | github.com/dustin/go-humanize | v1.1.0 | MIT |
 | github.com/go-jose/go-jose/v4 | v4.1.4 | Apache-2.0 |
+| github.com/go-logr/logr | v1.4.4 | Apache-2.0 |
+| github.com/go-logr/stdr | v1.2.2 | Apache-2.0 |
 | github.com/golang-jwt/jwt/v5 | v5.3.1 | MIT |
+| github.com/invopop/jsonschema | v0.14.0 | MIT |
 | github.com/jackc/pgpassfile | v1.0.0 | MIT |
 | github.com/jackc/pgservicefile | v0.0.0-20240606120523-5a60cdf6a761 | MIT |
 | github.com/jackc/puddle/v2 | v2.2.3 | MIT |
@@ -73,6 +79,7 @@ Indirect (transitive) modules:
 | github.com/minio/crc64nvme | v1.1.1 | Apache-2.0 |
 | github.com/minio/md5-simd | v1.1.2 | Apache-2.0 |
 | github.com/munnerz/goautoneg | v0.0.0-20191010083416-a7dc8b61c822 | BSD-3-Clause |
+| github.com/pb33f/ordered-map/v2 | v2.3.1 | Apache-2.0 |
 | github.com/philhofer/fwd | v1.2.0 | MIT |
 | github.com/prometheus/client_model | v0.6.3 | Apache-2.0 |
 | github.com/prometheus/common | v0.72.0 | Apache-2.0 |
@@ -80,13 +87,24 @@ Indirect (transitive) modules:
 | github.com/richardlehane/mscfb | v1.0.9 | Apache-2.0 |
 | github.com/richardlehane/msoleps | v1.0.6 | Apache-2.0 |
 | github.com/rs/xid | v1.6.0 | MIT |
+| github.com/standard-webhooks/standard-webhooks/libraries | v0.0.1 | MIT |
+| github.com/tidwall/gjson | v1.18.0 | MIT |
+| github.com/tidwall/match | v1.1.1 | MIT |
+| github.com/tidwall/pretty | v1.2.1 | MIT |
+| github.com/tidwall/sjson | v1.2.5 | MIT |
 | github.com/tiendc/go-deepcopy | v1.7.2 | MIT |
 | github.com/tinylib/msgp | v1.6.4 | MIT |
 | github.com/xuri/efp | v0.0.3-0.20260924042702-217b81952dec | BSD-3-Clause |
 | github.com/xuri/nfp | v0.0.2-0.20250530014748-2ddeb826f9a9 | BSD-3-Clause |
 | github.com/zeebo/xxh3 | v1.1.0 | BSD-2-Clause |
+| go.opentelemetry.io/auto/sdk | v1.2.1 | Apache-2.0 |
+| go.opentelemetry.io/otel | v1.47.0 | Apache-2.0 |
+| go.opentelemetry.io/otel/log | v1.47.0 | Apache-2.0 |
+| go.opentelemetry.io/otel/metric | v1.47.0 | Apache-2.0 |
+| go.opentelemetry.io/otel/trace | v1.47.0 | Apache-2.0 |
 | go.uber.org/multierr | v1.11.0 | MIT |
 | go.yaml.in/yaml/v3 | v3.0.6 | MIT AND Apache-2.0 |
+| go.yaml.in/yaml/v4 | v4.0.0-rc.2 | MIT AND Apache-2.0 |
 | golang.org/x/exp | v0.0.0-20261109185158-a52e3aef5920 | BSD-3-Clause |
 | golang.org/x/net | v0.62.0 | BSD-3-Clause |
 | golang.org/x/sync | v0.25.0 | BSD-3-Clause |
@@ -112,6 +130,7 @@ Runtime packages are bundled into the embedded UI (`internal/webassets/dist`):
 | reka-ui | 2.11.0 | accessible UI primitives | MIT |
 | @lucide/vue | 1.81.0 | icons | ISC |
 | maplibre-gl | 5.24.1 | maps (WebGL) | BSD-3-Clause |
+| @maplibre/maplibre-gl-style-spec | 24.10.0 | map style validation (dev/test of `public/map-styles/vivid.json`) | ISC |
 | echarts | 6.1.0 | charts | Apache-2.0 (ships its own NOTICE, reproduced in the bundle notice) |
 | @fontsource-variable/inter | 5.3.0 | font (self-hosted, no CDN) | OFL-1.1 |
 

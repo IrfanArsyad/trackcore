@@ -13,6 +13,11 @@
 #   value: "..."              inline (development only)
 #   env: SOME_ENV_VAR          read from the environment
 #   file: /run/secrets/name    read from a file (trailing newline trimmed)
+# Every built-in secret below already defaults to the env reference shown
+# (the standard TRACKCORE_* variable), so setting that variable in .env is
+# enough. A block written in your config replaces the default reference
+# entirely (`file:` instead of the variable, `{}` disables it). Assistant
+# provider keys are per provider entry and have no default.
 #
 # Environment overrides (applied after this file):
 #   TRACKCORE_SERVER_HOST, TRACKCORE_SERVER_PORT, TRACKCORE_DATA_DIR,
@@ -171,6 +176,15 @@ trips:
 logging:
   level: info                   # debug | info | warn | error
   format: json                  # json | text (one structured line per record; secrets redacted)
+
+# Prometheus endpoint GET /metrics (docs/runbooks/monitoring.md). Open by
+# default. Set a bearer token and/or an address allowlist to protect it;
+# when both are set a scrape must satisfy both. The client address honours
+# server.trustedProxies (X-Forwarded-For only from trusted proxies).
+metrics:
+  token:                        # scrapers send "Authorization: Bearer <token>"
+    env: TRACKCORE_METRICS_TOKEN  # unset/empty → no token required
+  allowedCidrs: []              # example: ["10.0.0.0/8", "127.0.0.1"] — empty = any address
 
 security:
   sessionTtl: 720h
@@ -341,6 +355,45 @@ backup:
   pgRestorePath: pg_restore
   psqlPath: psql
 
+# Optional in-app AI assistant (ADR-015). Disabled by default. When enabled,
+# the user's question and the fleet data returned by its read-only tools are
+# sent to the selected provider. Keys come from env/file, never inline.
+assistant:
+  enabled: false
+  defaultProvider: claude
+  maxToolCalls: 8               # tool-use iterations per message
+  requestsPerMinute: 6          # per user
+  retentionDays: 90             # stored conversations (0 = keep)
+  timeout: 120s
+  instructions: ""              # extra operator policy appended to the system prompt
+  providers:
+    - id: claude
+      name: Claude
+      type: anthropic           # official Anthropic SDK
+      model: claude-opus-5-5
+      baseUrl: ""               # empty = Anthropic API
+      apiKey:
+        env: ANTHROPIC_API_KEY
+      maxTokens: 16000
+      effort: medium            # low | medium | high | xhigh | max
+    - id: openai
+      name: OpenAI / Codex
+      type: openai              # any OpenAI-compatible Chat Completions endpoint
+      model: gpt-5-codex        # set to a model your account offers
+      baseUrl: https://api.openai.com/v1
+      apiKey:
+        env: OPENAI_API_KEY
+      maxTokens: 16000
+      effort: ""
+    - id: local
+      name: Local (Ollama)
+      type: openai
+      model: llama3.3
+      baseUrl: http://127.0.0.1:11434/v1   # self-hosted, no data leaves the network
+      apiKey: {}
+      maxTokens: 8000
+      effort: ""
+
 sharing:
   enabled: true
   defaultTtl: 24h
@@ -358,3 +411,21 @@ map:
   styleUrl: ""                  # vector style JSON (optional)
   tileUrl: https://tile.openstreetmap.org/{z}/{x}/{y}.png
   attribution: © OpenStreetMap contributors
+  defaultBasemap: osm           # id from basemaps below used when a user has no preference
+  clustering: true              # group nearby vehicle markers on the live map (admin setting map.clustering overrides)
+  # Selectable base maps (all key-less). Omit the list to use the built-in
+  # catalogue; set it to [] or mark entries disabled for fully offline sites
+  # (then point tileUrl at a local tile server; docs/runbooks/offline-operation.md).
+  # The admin setting map.layers narrows/reorders the offered ids at runtime.
+  # type: raster (XYZ template) | vector (MapLibre style URL; same-origin
+  # /map-styles/vivid.json ships with the UI). Origins are added to the CSP.
+  basemaps:
+    - {id: osm, name: Standard, type: raster, url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", attribution: "© OpenStreetMap contributors", maxZoom: 19, preview: "#e8e4d8"}
+    - {id: voyager, name: Classic, type: raster, url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", attribution: "Tiles © Esri — Esri, HERE, Garmin, USGS, NGA, OpenStreetMap contributors", maxZoom: 19, preview: "#f4f1e6"}
+    - {id: positron, name: Light, type: vector, url: "https://tiles.openfreemap.org/styles/positron", attribution: "© OpenStreetMap contributors · OpenFreeMap · OpenMapTiles", maxZoom: 20, preview: "#fafaf8"}
+    - {id: dark, name: Dark, type: vector, url: "https://tiles.openfreemap.org/styles/dark", attribution: "© OpenStreetMap contributors · OpenFreeMap · OpenMapTiles", maxZoom: 20, dark: true, preview: "#262626"}
+    - {id: liberty, name: Liberty 3D, type: vector, url: "https://tiles.openfreemap.org/styles/liberty", attribution: "© OpenStreetMap contributors · OpenFreeMap · OpenMapTiles", maxZoom: 20, preview: "#f8f4f0"}
+    - {id: bright, name: Bright, type: vector, url: "https://tiles.openfreemap.org/styles/bright", attribution: "© OpenStreetMap contributors · OpenFreeMap · OpenMapTiles", maxZoom: 20, preview: "#f0e9d9"}
+    - {id: vivid, name: Vivid navigation, type: vector, url: /map-styles/vivid.json, attribution: "© OpenStreetMap contributors · OpenFreeMap · OpenMapTiles", maxZoom: 20, preview: "#5ec8f2", origins: ["https://tiles.openfreemap.org"]}
+    - {id: satellite, name: Satellite, type: raster, url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", attribution: "Imagery © Esri, Maxar, Earthstar Geographics", maxZoom: 19, dark: true, preview: "#3d4b2f"}
+    - {id: topo, name: Topographic, type: raster, url: "https://tile.opentopomap.org/{z}/{x}/{y}.png", attribution: "© OpenStreetMap contributors, SRTM · © OpenTopoMap (CC-BY-SA)", maxZoom: 17, preview: "#d9e4c4"}

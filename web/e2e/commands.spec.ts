@@ -81,7 +81,7 @@ test.describe('commands', () => {
     const dialog = page.getByRole('dialog')
     await dialog.getByLabel('Device').selectOption({ label: 'Toyota Hilux' })
     await dialog.getByLabel('Command type').selectOption('positionPeriodic')
-    await dialog.getByLabel('frequency').fill('30')
+    await dialog.getByLabel('Interval (seconds)').fill('30')
     await page.getByTestId('command-submit').click()
     await expect(page.getByTestId('command-state')).toHaveText('Queued')
     expect(mock.last('POST', '/commands/send')?.body).toMatchObject({ type: 'positionPeriodic', attributes: { frequency: 30 } })
@@ -95,7 +95,11 @@ test.describe('commands', () => {
           code: 'unsafe_state',
           message: 'command rejected: device is not in a verified safe state',
           requestId: 'req-409',
-          details: { commandId: 'cmd-x', reasons: ['speed 11.7 m/s exceeds the safe maximum'] },
+          details: {
+            commandId: 'cmd-x',
+            reasons: ['device is moving at 11.7 m/s (maximum 1.0 m/s)'],
+            reasonCodes: [{ code: 'device_moving', message: 'device is moving at 11.7 m/s (maximum 1.0 m/s)', params: { speed: 11.7, maxSpeed: 1 } }],
+          },
         },
       },
     }))
@@ -112,7 +116,9 @@ test.describe('commands', () => {
     await page.getByTestId('command-submit').click()
     const err = page.getByTestId('command-error')
     await expect(err).toContainText('Device is not in a safe state')
-    await expect(page.getByTestId('unsafe-reasons')).toContainText('speed 11.7 m/s exceeds the safe maximum')
+    // reason codes are localised and speeds shown in the user's unit, not raw m/s
+    await expect(page.getByTestId('unsafe-reasons')).toContainText('The device is moving at')
+    await expect(page.getByTestId('unsafe-reasons')).not.toContainText('m/s')
     await expect(err).toContainText('req-409')
   })
 
@@ -135,6 +141,11 @@ test.describe('commands', () => {
     await page.getByTestId('confirm-ok').click()
     await expect(page.getByRole('cell', { name: 'Authorized' })).toBeVisible()
     expect(mock.last('POST', '/commands/cmd-9/approve')).toBeDefined()
+  })
+
+  test('saved commands explain device linking', async ({ page, mock: _mock }) => {
+    await page.goto('/settings/commands')
+    await expect(page.getByTestId('commands-saved-link-note')).toContainText('only for devices they are linked to')
   })
 
   test('a11y: commands page has no violations', async ({ page, mock: _mock }) => {

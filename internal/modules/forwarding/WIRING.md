@@ -52,7 +52,7 @@ tenant/id are permanent failures.
 | GET | `/forwarders?limit=&cursor=` | tenant admin | list `View` (secrets masked) |
 | POST | `/forwarders` | tenant admin | create, 201 |
 | GET | `/forwarders/{id}` | tenant admin | counters: queueDepth, deliveredCount, failedCount, deadCount, droppedCount, skippedCount |
-| PUT/PATCH | `/forwarders/{id}` | tenant admin | partial update; absent secret = keep, `""`/null = clear |
+| PUT/PATCH | `/forwarders/{id}` | tenant admin | partial update; absent secret = keep, `""`/null = clear (audited as `*SecretCleared`) |
 | DELETE | `/forwarders/{id}` | tenant admin | 204; deletes queue + log (FK cascade) |
 | POST | `/forwarders/{id}/test` | tenant admin | synchronous synthetic delivery → `{success, httpStatus, latencyMs, error}` (logged with `test: true`, audited) |
 | GET | `/forwarders/{id}/deliveries?limit=&cursor=` | tenant admin | newest first |
@@ -85,6 +85,18 @@ Valid combinations: `json`+`positions|events`, `url`+`positions`, `tcp|udp`+`raw
   They are stored in plaintext in the database (protect DB backups; backups are
   encrypted by the admin module).
 * Audit: `forwarder.create|update|delete|test` (destination without query string).
+  `forwarder.update` details carry `authSecretChanged` / `signingSecretChanged`
+  (field present) and `authSecretCleared` / `signingSecretCleared` (a stored
+  secret was removed by sending `""`/null — the UI's explicit "Remove signing
+  secret" switch); secret values are never audited.
+
+## Web UI contract
+
+* The event-type filter is `web/src/modules/events/eventTypes.ts` `EVENT_TYPES`,
+  the UI copy of `contracts.EventTypes`; delivery statuses (`success|failure|dead`)
+  and kinds (`position|event|raw`) are localised by value
+  (`web/src/modules/forwarders/forwarder.ts`). `weblists_test.go` fails when
+  either drifts from the Go constants.
 
 ## Owned tables / migration
 

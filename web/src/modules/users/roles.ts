@@ -33,6 +33,29 @@ export interface UserPayloadOptions {
   quotas: boolean
   /** Only server admins may send `serverAdmin`. */
   serverAdmin: boolean
+  /**
+   * Create only: the server quota defaults the form was prefilled with
+   * (`GET /users/defaults`, admin settings `limits.deviceLimit` /
+   * `limits.userLimit`). A quota still equal to its default is omitted so the
+   * server applies its role-aware default (administrators unlimited, managers
+   * `limits.userLimit`, other roles 0 users).
+   */
+  quotaDefaults?: QuotaDefaults
+}
+
+/** Server defaults of new accounts (`GET /users/defaults`; -1 = unlimited). */
+export interface QuotaDefaults {
+  deviceLimit: number
+  userLimit: number
+}
+
+/** Built-in defaults when the server values are unavailable (upstream: unlimited). */
+export const FALLBACK_QUOTAS: QuotaDefaults = { deviceLimit: -1, userLimit: -1 }
+
+export function normalizeQuotaDefaults(raw: unknown): QuotaDefaults {
+  const o = (raw ?? {}) as Record<string, unknown>
+  const n = (v: unknown, d: number) => (typeof v === 'number' && Number.isInteger(v) && v >= -1 ? v : d)
+  return { deviceLimit: n(o.deviceLimit, FALLBACK_QUOTAS.deviceLimit), userLimit: n(o.userLimit, FALLBACK_QUOTAS.userLimit) }
 }
 
 export function userToForm(u: User): FormModel {
@@ -48,7 +71,7 @@ export function userToForm(u: User): FormModel {
     disabled: !!u.disabled,
     expirationTime: u.expirationTime ?? null,
     deviceLimit: u.deviceLimit ?? -1,
-    userLimit: u.userLimit ?? 0,
+    userLimit: u.userLimit ?? -1,
     serverAdmin: !!(u as User & { serverAdmin?: boolean }).serverAdmin,
     attributes: { ...(u.attributes ?? {}) },
   }
@@ -73,8 +96,15 @@ export function formToUser(f: FormModel, opts: UserPayloadOptions = { quotas: tr
     attributes: (f.attributes as Attributes) ?? {},
   }
   if (opts.quotas) {
-    out.deviceLimit = typeof f.deviceLimit === 'number' ? f.deviceLimit : -1
-    out.userLimit = typeof f.userLimit === 'number' ? f.userLimit : 0
+    const qd = opts.quotaDefaults
+    const deviceLimit = typeof f.deviceLimit === 'number' ? f.deviceLimit : (qd?.deviceLimit ?? -1)
+    if (!qd || deviceLimit !== qd.deviceLimit) out.deviceLimit = deviceLimit
+    // userLimit (upstream semantics: -1 unlimited, 0 = may not create users,
+    // N = at most N directly managed users) only matters for managers.
+    if (f.role === 'manager') {
+      const userLimit = typeof f.userLimit === 'number' ? f.userLimit : (qd?.userLimit ?? -1)
+      if (!qd || userLimit !== qd.userLimit) out.userLimit = userLimit
+    }
   }
   if (opts.serverAdmin) out.serverAdmin = !!f.serverAdmin
   if (typeof f.password === 'string' && f.password) out.password = f.password

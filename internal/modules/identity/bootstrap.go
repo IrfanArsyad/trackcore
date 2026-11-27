@@ -22,9 +22,10 @@ import (
 // Bootstrap (TC-02-001). While no account exists, POST /setup creates the
 // first tenant and server administrator. It requires the one-time setup
 // token: security.setupToken when configured, otherwise a random token
-// generated once, persisted to <server.dataDir>/setup-token (mode 0600) and
-// logged once at WARN. After the first account exists /setup returns 409 and
-// the generated token file is removed.
+// generated once and persisted to <server.dataDir>/setup-token (mode 0600).
+// The token value is never logged: a single WARN line names where to find it
+// (the configured source, or the token file path). After the first account
+// exists /setup returns 409 and the generated token file is removed.
 
 // SetupTokenFile is the file name of the generated setup token.
 const SetupTokenFile = "setup-token"
@@ -61,7 +62,14 @@ func (s *Service) ensureSetupToken() (string, error) {
 		s.setupToken = v
 		if !s.setupLogged {
 			s.setupLogged = true
-			s.log.Warn("initial setup required: create the first administrator with POST /api/v1/setup using the configured security.setupToken")
+			attrs := []any{}
+			switch ref := s.cfg.Security.SetupToken; {
+			case ref.Env != "":
+				attrs = append(attrs, "setupTokenEnv", ref.Env)
+			case ref.File != "":
+				attrs = append(attrs, "setupTokenFile", ref.File)
+			}
+			s.log.Warn("initial setup required: create the first administrator in the web UI or with POST /api/v1/setup using the configured security.setupToken (the value is not logged)", attrs...)
 		}
 		return v, nil
 	}
@@ -69,7 +77,7 @@ func (s *Service) ensureSetupToken() (string, error) {
 	if b, err := os.ReadFile(path); err == nil {
 		if v := strings.TrimSpace(string(b)); len(v) >= 16 {
 			s.setupToken = v
-			s.logSetupToken(path, v)
+			s.logSetupToken(path)
 			return v, nil
 		}
 	} else if !errors.Is(err, fs.ErrNotExist) {
@@ -84,19 +92,20 @@ func (s *Service) ensureSetupToken() (string, error) {
 	}
 	_ = os.Chmod(path, 0o600)
 	s.setupToken = v
-	s.logSetupToken(path, v)
+	s.logSetupToken(path)
 	return v, nil
 }
 
-// logSetupToken announces the generated one-time setup token exactly once.
-// The token is the only secret in the line and stops working after setup.
-func (s *Service) logSetupToken(path, token string) {
+// logSetupToken announces exactly once where the generated one-time setup
+// token is stored. The token value itself is never logged (logs are shipped
+// and retained; the file is 0600 and removed after setup).
+func (s *Service) logSetupToken(path string) {
 	if s.setupLogged {
 		return
 	}
 	s.setupLogged = true
-	s.log.Warn("initial setup required: create the first administrator with POST /api/v1/setup",
-		"setupToken", token, "setupTokenFile", path)
+	s.log.Warn("initial setup required: create the first administrator in the web UI or with POST /api/v1/setup; the generated setup token is in setupTokenFile (the value is not logged)",
+		"setupTokenFile", path)
 }
 
 func (s *Service) clearSetupToken() {
@@ -200,12 +209,24 @@ func (s *Service) ServerInfo(ctx context.Context) (*ServerInfo, error) {
 		return nil, err
 	}
 	m := s.cfg.Map
+	// enabled basemap catalogue for anonymous pages (public share, login);
+	// same shape as tracking map-config layers
+	basemaps := []map[string]any{}
+	for _, b := range m.Basemaps {
+		if b.Disabled || b.ID == "" || b.URL == "" {
+			continue
+		}
+		basemaps = append(basemaps, map[string]any{"id": b.ID, "name": b.Name, "type": b.Type, "url": b.URL,
+			"attribution": b.Attribution, "maxZoom": b.MaxZoom, "dark": b.Dark, "preview": b.Preview,
+			"basemap": true, "default": b.ID == m.DefaultBasemap})
+	}
 	return &ServerInfo{
-		Version: s.d.Version, SetupRequired: required, Registration: s.cfg.Security.Registration && !s.cfg.OIDC.Force,
+		Version: s.d.Version, SetupRequired: required, Registration: s.registrationOpen(ctx),
 		OIDCEnabled: s.cfg.OIDC.Enabled, OIDCForce: s.cfg.OIDC.Enabled && s.cfg.OIDC.Force,
 		TOTPEnforce: s.cfg.Security.TOTPEnforce, PasswordMinLength: s.cfg.Security.PasswordMinLength,
 		Map: map[string]any{"defaultLatitude": m.DefaultLatitude, "defaultLongitude": m.DefaultLongitude,
-			"defaultZoom": m.DefaultZoom, "styleUrl": m.StyleURL, "tileUrl": m.TileURL, "attribution": m.Attribution},
+			"defaultZoom": m.DefaultZoom, "styleUrl": m.StyleURL, "tileUrl": m.TileURL, "attribution": m.Attribution,
+			"defaultBasemap": m.DefaultBasemap, "basemaps": basemaps},
 		Languages: append([]string(nil), Languages...),
 	}, nil
 }
@@ -265,7 +286,7 @@ func (s *Service) defaultTenant(ctx context.Context, tx pgx.Tx, refs ...string) 
 // tracking.defaultTenant, then the single
 // existing tenant).
 func (s *Service) Register(ctx context.Context, in RegisterInput) (*User, error) {
-	if !s.cfg.Security.Registration || (s.cfg.OIDC.Enabled && s.cfg.OIDC.Force) {
+	if !s.registrationOpen(ctx) {
 		return nil, httpx.Forbidden("registration is disabled")
 	}
 	email, name := normalizeEmail(in.Email), strings.TrimSpace(in.Name)
@@ -287,7 +308,7 @@ func (s *Service) Register(ctx context.Context, in RegisterInput) (*User, error)
 	}
 	var tenant uuid.UUID
 	if err := s.d.DB.ReadTx(ctx, database.System(), func(tx pgx.Tx) error {
-		t, err := s.defaultTenant(ctx, tx, s.cfg.Security.RegistrationTenant, s.cfg.OIDC.DefaultTenant, s.cfg.Tracking.DefaultTenant)
+		t, err := s.defaultTenant(ctx, tx, s.registrationTenant(ctx), s.cfg.Security.RegistrationTenant, s.cfg.OIDC.DefaultTenant, s.cfg.Tracking.DefaultTenant)
 		if err != nil {
 			return err
 		}
@@ -298,7 +319,9 @@ func (s *Service) Register(ctx context.Context, in RegisterInput) (*User, error)
 	}
 	var created *User
 	err = s.d.DB.Tx(ctx, database.Tenant(tenant), func(tx pgx.Tx) error {
-		u := &User{TenantID: tenant, Email: email, Name: name, Role: auth.RoleOperator, DeviceLimit: -1,
+		role := s.registrationRole(ctx)
+		deviceLimit, userLimit := s.quotasFor(ctx, role)
+		u := &User{TenantID: tenant, Email: email, Name: name, Role: role, DeviceLimit: deviceLimit, UserLimit: userLimit,
 			Attributes: map[string]any{}, passwordHash: hash}
 		var err error
 		if created, err = s.repo.insertUser(ctx, tx, u); err != nil {

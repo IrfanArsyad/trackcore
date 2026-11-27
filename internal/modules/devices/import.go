@@ -13,8 +13,10 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 
 	"trackcore/internal/core/auth"
+	"trackcore/internal/core/database"
 	"trackcore/internal/core/httpx"
 )
 
@@ -26,7 +28,13 @@ const MaxImportRows = 10000
 
 // Import upserts devices from CSV (header required). Rows are processed
 // independently; dryRun validates without writing. Existing identifiers in
-// the caller's visible set are updated; identifiers owned elsewhere fail.
+// the caller's visible set are updated (or reported "unchanged" when every
+// column already matches); identifiers registered anywhere else — another
+// user's device or another tenant — fail with a conflict that reveals
+// nothing about the owner. groupId accepts a visible group's id (the export
+// format) or its exact name (case-insensitive; ambiguous names fail).
+// Values the export prefixed with ' (spreadsheet formula guard) are
+// restored.
 func (s *Service) Import(ctx context.Context, r io.Reader, dryRun bool) (*ImportReport, error) {
 	p, err := auth.RequireWrite(ctx)
 	if err != nil {
@@ -50,6 +58,7 @@ func (s *Service) Import(ctx context.Context, r io.Reader, dryRun bool) (*Import
 		return nil, httpx.Invalid("uniqueId", "CSV must contain a uniqueId column")
 	}
 	rep := &ImportReport{DryRun: dryRun, Rows: []ImportRow{}}
+	groups := &groupResolver{s: s, ctx: ctx}
 	for row := 2; ; row++ {
 		rec, err := cr.Read()
 		if errors.Is(err, io.EOF) {
@@ -59,10 +68,13 @@ func (s *Service) Import(ctx context.Context, r io.Reader, dryRun bool) (*Import
 			return nil, httpx.Invalid("file", fmt.Sprintf("at most %d rows per import", MaxImportRows))
 		}
 		ir := ImportRow{Row: row}
-		if err != nil {
-			ir.Status, ir.Message = "error", "malformed CSV row"
+		fail := func(err error) {
+			rowError(&ir, err)
 			rep.Errors++
 			rep.Rows = append(rep.Rows, ir)
+		}
+		if err != nil {
+			fail(httpx.BadRequest(errMalformedRow))
 			continue
 		}
 		get := func(col string) (string, bool) {
@@ -72,25 +84,34 @@ func (s *Service) Import(ctx context.Context, r io.Reader, dryRun bool) (*Import
 			}
 			return strings.TrimSpace(rec[i]), true
 		}
-		in, perr := rowInput(get)
+		in, perr := rowInput(get, groups.resolve)
 		ir.UniqueID = str(in.UniqueID)
 		if perr != nil {
-			ir.Status, ir.Message = "error", perr.Error()
-			rep.Errors++
-			rep.Rows = append(rep.Rows, ir)
+			fail(perr)
 			continue
 		}
 		existing, lerr := s.findVisibleByUniqueID(ctx, ir.UniqueID)
 		if lerr != nil {
-			ir.Status, ir.Message = "error", lerr.Error()
-			rep.Errors++
-			rep.Rows = append(rep.Rows, ir)
+			fail(lerr)
 			continue
 		}
 		create := existing == nil
 		if verr := in.Validate(create); verr != nil {
-			ir.Status, ir.Message = "error", validationMessage(verr)
-			rep.Errors++
+			fail(verr)
+			continue
+		}
+		if create {
+			taken, terr := s.identifierTaken(ctx, ir.UniqueID)
+			if terr != nil {
+				return nil, terr
+			}
+			if taken {
+				fail(httpx.Conflict(errIdentifierTaken))
+				continue
+			}
+		} else if unchanged(existing, &in) {
+			ir.Status, ir.DeviceID = "unchanged", &existing.ID
+			rep.Unchanged++
 			rep.Rows = append(rep.Rows, ir)
 			continue
 		}
@@ -113,9 +134,10 @@ func (s *Service) Import(ctx context.Context, r io.Reader, dryRun bool) (*Import
 			d, err = s.Update(ctx, existing.ID, in)
 		}
 		if err != nil {
-			ir.Status, ir.Message = "error", validationMessage(err)
-			rep.Errors++
-		} else if create {
+			fail(err)
+			continue
+		}
+		if create {
 			ir.Status, ir.DeviceID = "created", &d.ID
 			rep.Created++
 		} else {
@@ -125,6 +147,111 @@ func (s *Service) Import(ctx context.Context, r io.Reader, dryRun bool) (*Import
 		rep.Rows = append(rep.Rows, ir)
 	}
 	return rep, nil
+}
+
+// errIdentifierTaken is the conflict message for identifiers registered
+// outside the caller's visible devices (same text as the unique violation).
+const errIdentifierTaken = "a device with this identifier is already registered"
+
+const errMalformedRow = "malformed CSV row"
+
+// rowError marks ir as failed with the API error's English message (field
+// errors joined as "field: message; …"), its stable code and its field
+// errors or details. Internal causes are never copied into the report.
+func rowError(ir *ImportRow, err error) {
+	e := httpx.AsError(err)
+	ir.Status, ir.Code, ir.Message = "error", e.Code, validationMessage(err)
+	if fe, ok := e.Details.([]httpx.FieldError); ok {
+		ir.Fields = fe
+	} else if e.Details != nil {
+		ir.Details = e.Details
+	}
+}
+
+// identifierTaken reports whether uniqueID is registered in any tenant. It
+// is an existence check only (the same bit the global unique constraint
+// reveals on insert); nothing about the owning device or tenant is read
+// into the report.
+func (s *Service) identifierTaken(ctx context.Context, uniqueID string) (bool, error) {
+	var taken bool
+	err := s.d.DB.ReadTx(ctx, database.System(), func(tx pgx.Tx) error {
+		return tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM devices WHERE unique_id=$1)`, uniqueID).Scan(&taken)
+	})
+	return taken, err
+}
+
+// unchanged reports whether applying in to d would leave every CSV column
+// as it is (the identifier is the match key).
+func unchanged(d *Device, in *DeviceInput) bool {
+	after := *d
+	applyDevice(&after, in)
+	if after.Name != d.Name || after.Phone != d.Phone || after.Model != d.Model || after.Contact != d.Contact ||
+		after.Category != d.Category || after.Disabled != d.Disabled || !sameTime(after.ExpirationTime, d.ExpirationTime) ||
+		!sameUUID(after.GroupID, d.GroupID) {
+		return false
+	}
+	a, _ := json.Marshal(after.Attributes)
+	b, _ := json.Marshal(d.Attributes)
+	return string(a) == string(b) || (len(after.Attributes) == 0 && len(d.Attributes) == 0)
+}
+
+func sameUUID(a, b *uuid.UUID) bool {
+	if a == nil || b == nil {
+		return a == b
+	}
+	return *a == *b
+}
+
+// groupResolver maps the groupId column (id or name) to a visible group,
+// loading the caller's visible groups once per import.
+type groupResolver struct {
+	s      *Service
+	ctx    context.Context
+	loaded bool
+	err    error
+	ids    map[uuid.UUID]bool
+	names  map[string][]uuid.UUID
+}
+
+func (g *groupResolver) resolve(v string) (*uuid.UUID, error) {
+	if !g.loaded {
+		g.loaded = true
+		groups, err := g.s.ListGroups(g.ctx)
+		g.err = err
+		g.ids, g.names = map[uuid.UUID]bool{}, map[string][]uuid.UUID{}
+		for _, gr := range groups {
+			g.ids[gr.ID] = true
+			k := strings.ToLower(strings.TrimSpace(gr.Name))
+			g.names[k] = append(g.names[k], gr.ID)
+		}
+	}
+	if g.err != nil {
+		return nil, httpx.Invalid("groupId", "groups unavailable")
+	}
+	if id, err := uuid.Parse(v); err == nil {
+		if !g.ids[id] {
+			return nil, httpx.Invalid("groupId", "group not found")
+		}
+		return &id, nil
+	}
+	switch m := g.names[strings.ToLower(v)]; len(m) {
+	case 0:
+		return nil, httpx.Invalid("groupId", "group not found (use the group id or exact name)")
+	case 1:
+		id := m[0]
+		return &id, nil
+	default:
+		return nil, httpx.Invalid("groupId", "several groups have this name, use the group id")
+	}
+}
+
+// csvUnescape reverses csvSafe: a leading ' followed by a formula trigger
+// character is the export guard, not data.
+func csvUnescape(s string) string {
+	if len(s) > 1 && s[0] == '\'' && strings.ContainsRune(csvGuardChars, rune(s[1])) {
+		return s[1:]
+	}
+	return s
 }
 
 func validationMessage(err error) string {
@@ -150,11 +277,11 @@ func (s *Service) findVisibleByUniqueID(ctx context.Context, uniqueID string) (*
 	return items[0], nil
 }
 
-func rowInput(get func(string) (string, bool)) (DeviceInput, error) {
+func rowInput(get func(string) (string, bool), group func(string) (*uuid.UUID, error)) (DeviceInput, error) {
 	var in DeviceInput
 	setStr := func(o *Optional[string], col string) {
 		if v, ok := get(col); ok {
-			vv := v
+			vv := strings.TrimSpace(csvUnescape(v))
 			*o = Optional[string]{Set: true, Value: &vv}
 		}
 	}
@@ -166,18 +293,18 @@ func rowInput(get func(string) (string, bool)) (DeviceInput, error) {
 	setStr(&in.Category, "category")
 	if v, ok := get("groupId"); ok {
 		in.GroupID.Set = true
-		if v != "" {
-			id, err := uuid.Parse(v)
+		if v = csvUnescape(v); v != "" {
+			id, err := group(v)
 			if err != nil {
-				return in, errors.New("groupId: invalid id")
+				return in, err
 			}
-			in.GroupID.Value = &id
+			in.GroupID.Value = id
 		}
 	}
 	if v, ok := get("disabled"); ok && v != "" {
 		b, err := strconv.ParseBool(v)
 		if err != nil {
-			return in, errors.New("disabled: must be true or false")
+			return in, httpx.Invalid("disabled", "must be true or false")
 		}
 		in.Disabled = Optional[bool]{Set: true, Value: &b}
 	}
@@ -186,7 +313,7 @@ func rowInput(get func(string) (string, bool)) (DeviceInput, error) {
 		if v != "" {
 			t, err := httpx.ParseTime(v)
 			if err != nil {
-				return in, errors.New("expirationTime: must be ISO-8601")
+				return in, httpx.Invalid("expirationTime", "must be ISO-8601")
 			}
 			in.ExpirationTime.Value = &t
 		}
@@ -194,7 +321,7 @@ func rowInput(get func(string) (string, bool)) (DeviceInput, error) {
 	if v, ok := get("attributes"); ok && v != "" {
 		m := map[string]any{}
 		if err := json.Unmarshal([]byte(v), &m); err != nil {
-			return in, errors.New("attributes: must be a JSON object")
+			return in, httpx.Invalid("attributes", "must be a JSON object")
 		}
 		in.Attributes = Optional[map[string]any]{Set: true, Value: &m}
 	}
@@ -236,9 +363,13 @@ func (h handler) exportDevices(w http.ResponseWriter, r *http.Request) {
 	cw.Flush()
 }
 
-// csvSafe neutralises spreadsheet formula injection.
+// csvGuardChars start a spreadsheet formula.
+const csvGuardChars = "=+-@\t\r"
+
+// csvSafe neutralises spreadsheet formula injection (reversed on import by
+// csvUnescape).
 func csvSafe(s string) string {
-	if s != "" && strings.ContainsRune("=+-@\t\r", rune(s[0])) {
+	if s != "" && strings.ContainsRune(csvGuardChars, rune(s[0])) {
 		return "'" + s
 	}
 	return s

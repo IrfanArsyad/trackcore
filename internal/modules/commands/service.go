@@ -258,11 +258,13 @@ func actorKey(p *auth.Principal) string {
 	return p.UserID.String()
 }
 
-// unsafeError reports a fail-closed safe-state rejection.
-func unsafeError(c *Command, reasons []string) error {
+// unsafeError reports a fail-closed safe-state rejection. details.reasons
+// keeps the English messages (compatibility); details.reasonCodes carries
+// {code, message, params} for localised display.
+func unsafeError(c *Command, reasons []SafeReason) error {
 	return &httpx.Error{Status: 409, Code: "unsafe_state",
 		Message: "command rejected: device is not in a verified safe state",
-		Details: map[string]any{"commandId": c.ID, "reasons": reasons}}
+		Details: map[string]any{"commandId": c.ID, "reasons": reasonMessages(reasons), "reasonCodes": reasons}}
 }
 
 // ------------------------------------------------------------ send

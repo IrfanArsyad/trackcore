@@ -492,3 +492,44 @@ export function restorePhrase(name: string): string {
 export function validPort(p: unknown): boolean {
   return typeof p === 'number' && Number.isInteger(p) && p >= 1 && p <= 65535
 }
+
+/**
+ * Jobs that delete data when run (retention, purges, backup
+ * rotation, position partition drops): "Run now" asks for a typed
+ * confirmation of the job name.
+ */
+export function isDestructiveJob(name: string): boolean {
+  return /(retention|purge|prune|backup|partitions)/i.test(name)
+}
+
+/** i18n key of a job's display name (`admin.jobNames.<name, . and - → _>`). */
+export function jobNameKey(name: string): string {
+  return `admin.jobNames.${name.replace(/[.-]/g, '_')}`
+}
+
+/**
+ * Display label of an audit actor. Share links (actorType "share") show their
+ * name (or short id) and creator, resolved by the server from the share's
+ * share.create entry (`actorName`, `actorOwnerEmail`).
+ */
+export function auditActorLabel(
+  e: { actorType?: string; actorId?: string; actorName?: string; actorEmail?: string; actorOwnerEmail?: string },
+  t: (key: string, named?: Record<string, unknown>) => string,
+  userName?: (id: string | undefined) => string | undefined,
+): string {
+  switch (e.actorType) {
+    case 'share': {
+      const base = e.actorName ? t('admin.audit.actorShare', { name: e.actorName }) : t('admin.audit.actorShareUnnamed', { id: (e.actorId ?? '').slice(0, 8) })
+      return e.actorOwnerEmail ? `${base} (${t('admin.audit.actorShareBy', { email: e.actorOwnerEmail })})` : base
+    }
+    case 'system':
+      return t('admin.audit.actorSystem')
+    case 'anonymous':
+      return t('admin.audit.actorAnonymous')
+    case 'token': {
+      const who = userName?.(e.actorId) || e.actorEmail || e.actorId || ''
+      return t('admin.audit.actorToken', { name: who })
+    }
+  }
+  return e.actorName || userName?.(e.actorId) || e.actorEmail || e.actorId || e.actorType || '–'
+}

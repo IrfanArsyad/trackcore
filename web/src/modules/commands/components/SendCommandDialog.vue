@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Send, ShieldAlert, TriangleAlert } from '@lucide/vue'
+import { Link2, Send, ShieldAlert, TriangleAlert } from '@lucide/vue'
 import { api, isApiError, itemsOf } from '@/shared/api/client'
 import type { Attributes, CommandRecord, CommandType, SavedCommand } from '@/shared/api/types'
 import { useSession } from '@/shared/session/session'
@@ -18,8 +18,9 @@ import EntitySelect from '@/shared/ui/EntitySelect.vue'
 import AttributesEditor from '@/shared/ui/AttributesEditor.vue'
 import States from '@/shared/ui/States.vue'
 import Badge from '@/shared/ui/Badge.vue'
-import { classifySendError, IdempotencyKeys, isAwaitingApproval, normalizeTypes, paramAttributes, stateTone, unsafeReasons, type CommandParam, type SendCommandBody, type SendErrorKind } from '../sendCommand'
-import { commandStateLabel, commandTypeLabel } from '../labels'
+import { classifySendError, confirmMatches, describeUnsafeReason, IdempotencyKeys, isAwaitingApproval, normalizeTypes, paramAttributes, stateTone, unsafeReasonDetails, type CommandParam, type SendCommandBody, type SendErrorKind } from '../sendCommand'
+import { commandParamLabel, commandStateLabel, commandTypeLabel } from '../labels'
+import { useFormat } from '@/shared/composables/useFormat'
 
 /**
  * Send-command dialog (TC-16): supported types per device, saved commands,
@@ -34,7 +35,8 @@ const open = defineModel<boolean>('open', { default: false })
 const props = defineProps<{ deviceId: string; deviceName?: string }>()
 const emit = defineEmits<{ sent: [command: CommandRecord] }>()
 
-const { t } = useI18n()
+const { t, te } = useI18n()
+const fmt = useFormat()
 const session = useSession()
 const lookups = useLookups()
 const tracking = useTracking()
@@ -182,7 +184,7 @@ async function submit() {
     confirmText.value = ''
     return
   }
-  if (risky.value && confirmText.value.trim() !== t('commands.riskyWord')) return
+  if (risky.value && !confirmOk.value) return
   sending.value = true
   error.value = null
   errorKind.value = null
@@ -220,6 +222,18 @@ const errorTitle = computed(() => {
       return t('states.error')
   }
 })
+const confirmOk = computed(() => confirmMatches(confirmText.value, t('commands.riskyWord')))
+/** Localised safe-state reasons of the last error (codes from the server). */
+const reasonTexts = computed(() =>
+  unsafeReasonDetails(error.value).map((r) => describeUnsafeReason(r, { t: (k, n) => t(k, n), te: (k) => te(k), speed: (v) => fmt.speed(v), duration: (v) => fmt.duration(v) })),
+)
+/**
+ * Saved commands exist but none is offered for this device: they are only
+ * listed when linked to the device (or its group) and supported by its protocol.
+ */
+const savedHiddenByLinks = computed(
+  () => !!deviceSel.value && !typesLoading.value && types.value.length > 0 && savedOptions.value.length === 0 && (savedOnly.value || lookups.list<SavedCommand>('savedCommands').length > 0),
+)
 const submitLabel = computed(() => (sending.value ? t('commands.sending') : risky.value && step.value === 'compose' ? t('commands.continue') : t('common.send')))
 const isStatusValidation = computed(() => isApiError(error.value) && Object.keys(error.value.fieldErrors).length > 0)
 </script>
@@ -245,8 +259,8 @@ const isStatusValidation = computed(() => isApiError(error.value) && Object.keys
       <div v-if="error" class="rounded-lg border border-danger/40 bg-danger-soft px-3 py-2 text-[13px] text-danger" role="alert" data-testid="command-error">
         <p class="font-semibold">{{ errorTitle }}</p>
         <p>{{ errorMessage(error) }}</p>
-        <ul v-if="unsafeReasons(error).length" class="mt-1 list-disc pl-5 text-xs" data-testid="unsafe-reasons">
-          <li v-for="r in unsafeReasons(error)" :key="r">{{ r }}</li>
+        <ul v-if="reasonTexts.length" class="mt-1 list-disc pl-5 text-xs" data-testid="unsafe-reasons">
+          <li v-for="(r, i) in reasonTexts" :key="i">{{ r }}</li>
         </ul>
         <p v-if="errorKind === 'retryable'" class="mt-1 text-xs">{{ t('commands.retryHint') }}</p>
         <p v-if="errorRequestId(error)" class="mt-0.5 font-mono text-[11px] opacity-80">{{ t('states.requestId', { id: errorRequestId(error) }) }}</p>
@@ -273,6 +287,13 @@ const isStatusValidation = computed(() => isApiError(error.value) && Object.keys
             <p v-if="!types.length" class="text-[13px] text-muted">{{ t('commands.noTypes') }}</p>
             <div v-else class="grid gap-4 md:grid-cols-2">
               <p v-if="savedOnly" class="text-[13px] text-muted md:col-span-2" role="note" data-testid="commands-saved-only">{{ t('commands.savedOnly') }}</p>
+              <div v-if="savedHiddenByLinks" class="flex items-start gap-2 rounded-lg border border-info-border bg-info-soft px-3 py-2 text-[13px] text-info md:col-span-2" role="note" data-testid="commands-saved-link-hint">
+                <Link2 class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                <div>
+                  <p class="font-medium">{{ t('commands.savedNoneLinked') }}</p>
+                  <p>{{ t('commands.savedLinkHint') }}</p>
+                </div>
+              </div>
               <SelectField v-else-if="savedOptions.length" v-model="source" :label="t('commands.source')" :options="sourceOptions" />
               <SelectField v-if="source === 'type'" v-model="typeSel" :label="t('commands.type')" :options="typeOptions" required :placeholder="t('common.select')" :error="fieldError" name="commandType" />
               <SelectField v-else v-model="savedSel" :label="t('commands.savedCommand')" :options="savedOptions" required :placeholder="t('common.select')" :error="fieldError" />
@@ -286,7 +307,7 @@ const isStatusValidation = computed(() => isApiError(error.value) && Object.keys
                   <SelectField
                     v-if="p.type === 'boolean'"
                     v-model="paramValues[p.key]"
-                    :label="p.key"
+                    :label="commandParamLabel(p.key)"
                     :required="p.required"
                     :options="[
                       { value: 'true', label: t('common.true') },
@@ -297,7 +318,7 @@ const isStatusValidation = computed(() => isApiError(error.value) && Object.keys
                   <TextField
                     v-else
                     v-model="paramValues[p.key]"
-                    :label="p.key"
+                    :label="commandParamLabel(p.key)"
                     :required="p.required"
                     :type="p.type === 'number' || p.type === 'integer' ? 'number' : 'text'"
                     :min="paramSpec(p).min"
@@ -327,7 +348,7 @@ const isStatusValidation = computed(() => isApiError(error.value) && Object.keys
           :variant="risky && step === 'confirm' ? 'danger' : 'primary'"
           :icon="Send"
           :loading="sending"
-          :disabled="!canSend || !body || (step === 'confirm' && confirmText.trim() !== t('commands.riskyWord'))"
+          :disabled="!canSend || !body || (step === 'confirm' && !confirmOk)"
           data-testid="command-submit"
           @click="submit"
         >

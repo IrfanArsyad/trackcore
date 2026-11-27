@@ -82,7 +82,7 @@ Public (each rate limited per IP with `httpx.KeyedLimiter`):
 Authenticated: `GET|DELETE /session`, `GET|PUT /account`,
 `PUT /account/password`, `POST|PUT|DELETE /account/totp`, `GET|POST /tokens`,
 `DELETE /tokens/{id}`, `GET /sessions`, `DELETE /sessions/{id}`,
-`GET|POST /users`, `GET|PUT|DELETE /users/{id}`, `GET|POST /tenants`,
+`GET|POST /users`, `GET /users/defaults` (A), `GET|PUT|DELETE /users/{id}`, `DELETE /users/{id}/totp`, `GET|POST /tenants`,
 `GET|PUT|DELETE /tenants/{id}` (server admin), `GET|POST|DELETE /permissions`,
 `POST|DELETE /permissions/bulk` (≤ 1000 entries, atomic).
 
@@ -147,12 +147,34 @@ states and stale brute-force counters.
 
 ## Behaviour notes
 
-* Default tenant for self-registration: `security.registrationTenant`, then
-  `oidc.defaultTenant`, then `tracking.defaultTenant`, then the single existing tenant; otherwise 503.
-  Self-registered users are `operator`s without linked objects.
+* Default tenant for self-registration: admin setting `registration.tenantId`, then
+  `security.registrationTenant`, then `oidc.defaultTenant`, then `tracking.defaultTenant`,
+  then the single existing tenant; otherwise 503.
+  Self-registered users get the admin setting `registration.defaultRole` (default
+  `operator`; `admin` is never granted) and no linked objects.
+* Admin settings (`Deps.Settings`, optional, see `policy.go`) override static
+  config: `registration` (on/off, still off under `oidc.force`),
+  `registration.defaultRole`, `registration.tenantId`, `limits.deviceLimit`
+  (device quota of new accounts) and `limits.userLimit` (user quota of new
+  managers). Defaults apply to self-registration, OIDC auto-registration and
+  admin-created accounts without explicit quotas; manager-created users still
+  inherit the manager's device quota and get userLimit 0. `GET /users/defaults`
+  (tenant admins only) returns `{deviceLimit, userLimit}` = the two settings so the
+  web user form can prefill them; the form omits unchanged values on create so
+  the role-aware server default (`quotasFor`) applies.
 * `security.totpEnforce`: users without TOTP get a restricted session usable
   only for `/session` and `/account/totp`; enabling TOTP rotates it into a
-  normal session. OIDC logins are not subject to TOTP (IdP handles MFA).
+  normal session. Every other authenticated request answers 403 with the
+  stable code `totp_setup_required`; the web UI routes such sessions to its
+  enrolment page (`/setup-2fa`). `DELETE /account/totp` is refused while
+  enforced. `POST /account/totp` returns `{secret, url, qrCode}` (qrCode is a
+  PNG data URI rendered with the QR encoder bundled by pquerna/otp).
+* `DELETE /users/{id}/totp` (lost authenticator): same authorization as
+  updating that user (tenant admin, or the managing manager; never above the
+  caller's role; server administrators only by server administrators; not
+  for oneself), 404 outside the caller's tenant/managed set, 409 when no
+  second factor exists. Clears secret and pending enrolment, revokes all the
+  user's sessions, audits `user.totp_reset`. OIDC logins are not subject to TOTP (IdP handles MFA).
 * OIDC admin-group sync applies only to accounts provisioned by OIDC
   (upstream "fixedEmail" semantics); the last active admin is never demoted.
 * TOTP secrets are stored unencrypted in `users.totp_secret` (no key

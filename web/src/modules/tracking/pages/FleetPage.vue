@@ -80,7 +80,7 @@ watch(
 // ---- rows: rebuilt once per store flush, filtered/sorted on filter change
 const allRows = computed(() => {
   void tracking.version
-  return buildRows(tracking.devices.values(), tracking.positions)
+  return buildRows(tracking.devices.values(), tracking.positions, tracking.clock, tracking.driverNames)
 })
 const rows = computed(() => sortRows(filterRows(allRows.value, search.value, status.value, tracking.favorites), sort.value))
 
@@ -134,9 +134,9 @@ const canAdd = computed(() => session.can('writeDevices'))
   <Teleport v-if="canAdd" defer to="#page-actions">
     <RouterLink
       :to="{ name: 'devices', query: { create: '1' } }"
-      class="inline-flex h-9 items-center gap-1.5 rounded-md border border-border bg-surface px-3 text-[13px] font-medium hover:bg-bg-hover"
+      class="inline-flex h-8 items-center gap-1.5 rounded-md border border-border-strong bg-surface px-3 text-[13px] font-medium whitespace-nowrap transition-colors hover:border-border-hover hover:bg-surface-muted"
     >
-      <Plus class="size-4" aria-hidden="true" /><span class="max-sm:sr-only">{{ t('tracking.addDevice') }}</span>
+      <Plus class="size-4" aria-hidden="true" /><span class="max-sm:sr-only @max-3xl:sr-only">{{ t('tracking.addDevice') }}</span>
     </RouterLink>
   </Teleport>
 
@@ -165,7 +165,7 @@ const canAdd = computed(() => session.can('writeDevices'))
     </template>
     <div class="relative min-h-0 flex-1 p-3 pl-0">
       <div class="relative h-full overflow-hidden rounded-xl border border-border">
-        <MapView :fit-all="true" :toggles="toggles" @fit-all="fleetMap?.fitAll()" @toggle="onToggle">
+        <MapView :fit-all="true" :toggles="toggles" marker-style-control @fit-all="fleetMap?.fitAll()" @toggle="onToggle">
           <GeofenceLayer :geofences="geofences" :visible="layers.geofences" />
           <PoiLayer :pois="pois" :visible="layers.poi" />
           <FleetMap ref="fleetMap" :selected-id="selectedId" :follow-id="followId" @select="select" />
@@ -185,7 +185,7 @@ const canAdd = computed(() => session.can('writeDevices'))
 
   <!-- Mobile: map + bottom sheet -->
   <div v-else class="relative min-h-0 flex-1">
-    <MapView :fit-all="true" :toggles="toggles" @fit-all="fleetMap?.fitAll()" @toggle="onToggle">
+    <MapView :fit-all="true" :toggles="toggles" marker-style-control @fit-all="fleetMap?.fitAll()" @toggle="onToggle">
       <GeofenceLayer :geofences="geofences" :visible="layers.geofences" />
       <PoiLayer :pois="pois" :visible="layers.poi" />
       <FleetMap ref="fleetMap" :selected-id="selectedId" :follow-id="followId" @select="select" />
@@ -205,6 +205,7 @@ const canAdd = computed(() => session.can('writeDevices'))
             <li class="text-moving-text">{{ tracking.counts.moving }} {{ t('status.moving') }}</li>
             <li class="text-idle-text">{{ tracking.counts.idle }} {{ t('status.idle') }}</li>
             <li class="text-stationary-text">{{ tracking.counts.stationary }} {{ t('status.stationary') }}</li>
+            <li v-if="tracking.counts.stale" class="text-muted">{{ tracking.counts.stale }} {{ t('status.stale') }}</li>
             <li class="text-muted">{{ tracking.counts.offline }} {{ t('status.offline') }}</li>
           </ul>
           <SearchInput v-model="search" :label="t('tracking.search')" @focusin="sheetSnap = 'half'" @update:model-value="sheetSnap = 'half'" />

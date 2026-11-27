@@ -184,6 +184,14 @@ func TestErrorMapping(t *testing.T) {
 	if in := bodyOf(t, h.nat.last("POST", "/permissions")); in["ownerType"] != "geofence" {
 		t.Fatalf("order not preserved: %v", in)
 	}
+	// user ↔ order links (upstream tc_user_order) map to the native graph
+	if res, _ = h.do("POST", "/api/permissions", `{"userId":2,"orderId":90}`, "Content-Type", "application/json"); res.StatusCode != 204 {
+		t.Fatalf("user→order link %d", res.StatusCode)
+	}
+	if in := bodyOf(t, h.nat.last("POST", "/permissions")); in["ownerType"] != "user" || in["propertyType"] != "order" ||
+		in["ownerId"] != h.uUser.String() || in["propertyId"] != h.ord.String() {
+		t.Fatalf("user→order link body: %v", in)
+	}
 	if res, _ = h.do("GET", "/api/permissions?userId=2&deviceId=10", nil, "token", userToken); res.StatusCode != 400 {
 		t.Fatalf("permissions list for non-admin %d", res.StatusCode)
 	}

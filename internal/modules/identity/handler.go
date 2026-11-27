@@ -283,6 +283,15 @@ func (h handler) listUsers(w http.ResponseWriter, r *http.Request) {
 	httpx.OK(w, httpx.NewList(items, next))
 }
 
+func (h handler) userDefaults(w http.ResponseWriter, r *http.Request) {
+	d, err := h.s.UserDefaults(r.Context())
+	if err != nil {
+		fail(w, r, err)
+		return
+	}
+	httpx.OK(w, d)
+}
+
 func (h handler) getUser(w http.ResponseWriter, r *http.Request) {
 	id, err := httpx.PathUUID(r, "id")
 	if err != nil {
@@ -328,6 +337,19 @@ func (h handler) updateUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	httpx.OK(w, u)
+}
+
+func (h handler) resetUserTOTP(w http.ResponseWriter, r *http.Request) {
+	id, err := httpx.PathUUID(r, "id")
+	if err != nil {
+		fail(w, r, err)
+		return
+	}
+	if err := h.s.ResetUserTOTP(r.Context(), id); err != nil {
+		fail(w, r, err)
+		return
+	}
+	httpx.NoContent(w)
 }
 
 func (h handler) deleteUser(w http.ResponseWriter, r *http.Request) {

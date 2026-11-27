@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import type { Group, ImportReport } from '@/shared/api/types'
+import type { Group, ImportReport, Principal } from '@/shared/api/types'
 import { buildGroupTree, countDevicesByGroup, descendantIds, groupPath, parentCandidates, visibleNodes } from './groupTree'
 import { checkCsvHeader, csvTemplate, sortImportRows, summarizeImport } from './importReport'
-import { fromPosition, toAccumulatorPayload } from './accumulators'
+import { ACCUMULATORS_CAP, fromPosition, toAccumulatorPayload } from './accumulators'
+import { can } from '@/shared/session/permissions'
 import { deviceDefaults, deviceFromItem, devicePayload, isExpired } from './deviceForm'
 
 const g = (id: string, name: string, parentId: string | null = null): Group => ({ id, name, parentId, attributes: {} })
@@ -63,6 +64,8 @@ describe('import report', () => {
   it('summarises counts', () => {
     expect(summarizeImport(rep)).toEqual({ total: 4, created: 1, updated: 1, unchanged: 1, errors: 1, hasChanges: true })
     expect(summarizeImport(null)).toMatchObject({ total: 0, hasChanges: false })
+    // the server count wins (rows may be filtered/truncated client-side)
+    expect(summarizeImport({ ...rep, unchanged: 7 }).unchanged).toBe(7)
   })
   it('sorts errors first', () => {
     expect(sortImportRows(rep.rows).map((r) => r.row)).toEqual([5, 2, 3, 4])
@@ -75,6 +78,13 @@ describe('import report', () => {
 })
 
 describe('accumulators', () => {
+  it('requires device write access like the backend (CanWriteDevice)', () => {
+    const base = { id: 'u', email: 'a@b', name: 'A', role: 'operator', readonly: false, deviceReadonly: false, limitCommands: false, serverAdmin: false } as unknown as Principal
+    expect(can(base, ACCUMULATORS_CAP)).toBe(true)
+    expect(can({ ...base, deviceReadonly: true }, ACCUMULATORS_CAP)).toBe(false)
+    expect(can({ ...base, readonly: true }, ACCUMULATORS_CAP)).toBe(false)
+    expect(can({ ...base, role: 'viewer' } as Principal, ACCUMULATORS_CAP)).toBe(false)
+  })
   it('converts user units to SI', () => {
     expect(toAccumulatorPayload({ distance: 12.5, hours: 2 }, 'km')).toEqual({ totalDistance: 12500, hours: 7_200_000 })
     expect(toAccumulatorPayload({ distance: 1, hours: 0.5 }, 'mi').totalDistance).toBeCloseTo(1609.344, 2)

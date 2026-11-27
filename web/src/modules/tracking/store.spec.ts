@@ -36,7 +36,8 @@ describe('tracking store', () => {
     const s = useTracking()
     const frames: (() => void)[] = []
     s._setScheduler((cb) => frames.push(cb))
-    s.applySnapshot([dev('a'), dev('b')], [pos('a', 1, '2026-01-01T00:00:00Z'), pos('zzz', 9, '2026-01-01T00:00:00Z')])
+    // serverTime aligns the staleness clock with the fixture fixes
+    s.applySnapshot([dev('a'), dev('b')], [pos('a', 1, '2026-01-01T00:00:00Z'), pos('zzz', 9, '2026-01-01T00:00:00Z')], '2026-01-01T00:00:30Z')
     return { s, frames, run: () => frames.splice(0).forEach((f) => f()) }
   }
 
@@ -67,6 +68,20 @@ describe('tracking store', () => {
     s.applyDelta({ type: 'delta', seq: 3, positions: [pos('a', 4, '2026-01-01T00:05:00Z', 99)] })
     run()
     expect(s.position('a')?.id).toBe(5)
+  })
+
+  it('never counts offline or outdated positions as moving; staleAfter comes from the snapshot', () => {
+    const s = useTracking()
+    const fix = '2026-01-01T00:00:00Z'
+    s.applySnapshot(
+      [dev('a'), dev('b'), { ...dev('c'), status: 'offline' }, dev('d')],
+      [pos('a', 1, fix, 20), pos('b', 2, '2025-12-31T21:00:00Z', 20), pos('c', 3, fix, 20)],
+      '2026-01-01T00:01:00Z',
+      300,
+    )
+    expect(s.staleAfterMs).toBe(300_000)
+    // a: current and moving; b: online but 3 h old → stale; c: offline at speed; d: no position
+    expect(s.counts).toMatchObject({ moving: 1, stale: 1, offline: 1, noPosition: 1, idle: 0, stationary: 0 })
   })
 
   it('applies device upserts and removals and notifies listeners', () => {

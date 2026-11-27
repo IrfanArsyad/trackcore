@@ -8,7 +8,7 @@ import { invalidRecipients, jobState, parseRecipients } from './jobs'
 const base: ReportFilters = {
   kind: 'summary',
   deviceIds: ['d1', 'd2'],
-  groupId: null,
+  groupIds: [],
   from: '2026-01-01T00:00:00Z',
   to: '2026-01-02T00:00:00Z',
   timezone: 'Asia/Jakarta',
@@ -40,16 +40,16 @@ describe('report query', () => {
     expect(reportQuery({ ...base, kind: 'chart' }).keys).toEqual(['fuel'])
   })
   it('keeps targets for statistics (per-device on the server)', () => {
-    const q = reportQuery({ ...base, kind: 'statistics', groupId: 'g' })
+    const q = reportQuery({ ...base, kind: 'statistics', groupIds: ['g', 'h'] })
     expect(q.deviceId).toEqual(['d1', 'd2'])
-    expect(q.groupId).toBe('g')
+    expect(q.groupId).toEqual(['g', 'h'])
   })
   it('adds daily only for summary', () => {
     expect(reportQuery({ ...base, daily: true }).daily).toBe(true)
     expect(reportQuery({ ...base, kind: 'trips', daily: true }).daily).toBeUndefined()
   })
   it('builds FiltersInput for jobs (deviceIds/groupIds/types/keys)', () => {
-    expect(jobFilters({ ...base, kind: 'events', groupId: 'g' })).toEqual({
+    expect(jobFilters({ ...base, kind: 'events', groupIds: ['g'] })).toEqual({
       deviceIds: ['d1', 'd2'],
       groupIds: ['g'],
       types: ['alarm'],
@@ -67,7 +67,7 @@ describe('report query', () => {
   it('validates target, range and chart keys', () => {
     expect(filtersValid(base)).toBe(true)
     expect(filtersValid({ ...base, deviceIds: [] })).toBe(false)
-    expect(filtersValid({ ...base, deviceIds: [], groupId: 'g' })).toBe(true)
+    expect(filtersValid({ ...base, deviceIds: [], groupIds: ['g'] })).toBe(true)
     expect(filtersValid({ ...base, kind: 'statistics', deviceIds: [] })).toBe(false)
     expect(filtersValid({ ...base, from: base.to })).toBe(false)
     expect(filtersValid({ ...base, kind: 'chart', keys: [] })).toBe(false)
@@ -86,7 +86,7 @@ describe('report rows and columns', () => {
   })
   it('flattens combined reports to device events', () => {
     const rows = normalizeRows({ items: [{ deviceId: 'd1', deviceName: 'Bus', route: [[106.7, -6.2]], positions: [], events: [{ id: 'e', type: 'alarm', eventTime: 'x' }] }] }, 'combined')
-    expect(rows).toEqual([{ deviceId: 'd1', deviceName: 'Bus', id: 'e', type: 'alarm', eventTime: 'x' }])
+    expect(rows).toEqual([{ deviceId: 'd1', deviceName: 'Bus', id: 'e', type: 'alarm', eventTime: 'x', markerKey: 'e' }])
   })
   it('defines columns for every kind', () => {
     for (const k of REPORT_KINDS) expect(knownColumns(k, ctx, ['fuel']).length).toBeGreaterThan(1)
@@ -97,6 +97,10 @@ describe('report rows and columns', () => {
     expect(cols.find((c) => c.key === 'deviceId')?.format?.(row)).toBe('Truck')
     expect(cols.find((c) => c.key === 'distance')?.format?.(row)).toBe('1200 m')
     expect(cols.find((c) => c.key === 'maxSpeed')?.format?.(row)).toBe('20 m/s')
+    // no odometer (0) is unknown, like the trips page
+    const odo = columnsFor('summary', [{ deviceId: 'd1', startOdometer: 0, endOdometer: 5000 }], { ...ctx, odometer: (v) => `ODO(${v})` })
+    expect(odo.find((c) => c.key === 'startOdometer')?.format?.({ startOdometer: 0 })).toBe('–')
+    expect(odo.find((c) => c.key === 'endOdometer')?.format?.({ endOdometer: 5000 })).toBe('ODO(5000)')
   })
   it('falls back to generic columns for unexpected shapes', () => {
     const cols = columnsFor('summary', [{ foo: 1, bar: 'x', nested: { a: 1 } }], ctx)

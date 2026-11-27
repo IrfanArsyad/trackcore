@@ -10,12 +10,13 @@ tripsMod := trips.New(trips.Deps{
     Drivers:   driversMod.Reader,              // optional contracts.DriverReader (driverName in API output)
     Bus:       bus,                            // optional: trips.updated after commit
     Config:    cfg.Trips,
-    // Segmentation algorithm (upstream report.trip.newLogic, default true = new logic).
-    // Set true only for upstream report.trip.newLogic=false parity.
-    LegacyMotionLogic: false,
-    // New-logic server defaults (upstream report.trip.minDistance/minDuration/stopGap);
-    // zero = upstream defaults 200 m / 180 s / 3600 s. Requested core change: TripsConfig fields.
-    MinDistance: 0, MinDuration: 0, StopGap: 0,
+    // Segmentation algorithm: trips.newLogic (upstream report.trip.newLogic, default true = new logic);
+    // legacy only when trips.newLogic: false.
+    LegacyMotionLogic: !cfg.Trips.NewLogic,
+    // New-logic server defaults trips.minDistance/minDuration/stopGap (upstream
+    // report.trip.minDistance/minDuration/stopGap, config defaults 200 m / 180 s / 1 h);
+    // zero falls back to the same upstream defaults.
+    MinDistance: cfg.Trips.MinDistance, MinDuration: cfg.Trips.MinDuration.Duration, StopGap: cfg.Trips.StopGap.Duration,
     MaxRange:  cfg.Tracking.MaxQueryRange.Duration,
     PageSize:  1000,                           // positions per Range page (default 1000)
     Log:       log,
@@ -31,7 +32,7 @@ Manifest: id `trips`, deps `positions`, optional (`Required: false`).
   * `GET /trips?deviceId=&from=&to=` — trips overlapping `[from,to)` incl. the ongoing trip; `deviceId` repeatable/comma separated (≤100); range ≤ `tracking.maxQueryRange`.
   * `GET /stops?deviceId=&from=&to=` — stops incl. idle flag/engine hours and the ongoing stop.
   * `GET /trips/summary?deviceId=&from=&to=` — per device: distance, averageSpeed, maxSpeed, engineHours, spentFuel, start/endOdometer, trips, stops, drivingDuration, stopDuration, idleDuration, version.
-  * `POST /trips/recalculate {deviceId,from,to}` — tenant admin (`auth.RequireAdmin`), audited (`trips.recalculate`); recomputes from the segment preceding `from` through the newest position; returns `{deviceId,changed,version,from,to,trips,stops}`.
+  * `POST /trips/recalculate {deviceId,from,to}` — tenant admin (`auth.RequireAdmin`), audited (`trips.recalculate`); recomputes `[from, to]` starting at the segment preceding `from`. New logic (default): after `to` the replay stops at the first closed segment whose recomputed checkpoint equals the stored one (same deterministic id) and keeps the stored rows from that checkpoint's anchor on plus the device state (exact: the stored output after that point was computed from the same state), so trips after the range are not rewritten. Legacy logic, or when the output never rejoins (e.g. after a threshold change), continues through the newest position to keep the output continuous. Returns `{deviceId,changed,version,from,to,trips,stops}` (`from`/`to` = the span actually recomputed).
   * Authorization: `auth.DeviceAccess.CanReadDevice` per device (404) + `DeviceDirectory.Get` tenant check (404 for cross-tenant admins).
 * `Consumers()`: `trips.positions` on `position.created` (Concurrency 0 = `outbox.workers` partitions in parallel, partition = device id).
   * Concurrency model: the outbox preserves per-device order; distinct devices run in parallel.
@@ -109,5 +110,6 @@ Position attributes read: `ignition`, `motion`, `odometer` (m), `hours` (ms, ups
 * Spent fuel from `fuel`/`fuelLevel` deltas does not net refuel/drain events (events depends on trips; cannot read events without a cycle).
 * Trips with `hours` attribute assume milliseconds (upstream); without it engine hours = accumulated ignition-on time.
 * Lists are bounded (≤10000 rows per device per request) rather than cursor paginated; ranges are bounded by `tracking.maxQueryRange`.
-* Recalculate replays to the newest position (the `to` field only bounds validation).
+* Recalculate with the legacy logic (no checkpoints) replays to the newest position; with the new logic it
+  stops right after `to` once the recomputed output rejoins the stored one (`TestRecalculateHonoursRangeEnd`).
 * Device deletion relies on FK cascade; positions retention does not delete materialized trips.

@@ -15,7 +15,7 @@ import { SORT_KEYS, STATUS_FILTERS, type FleetRow, type SortKey, type StatusFilt
  * Listbox pattern with aria-activedescendant: ↑/↓/Home/End/PageUp/PageDown
  * move, Enter selects, F toggles favourite, "/" focuses the search box.
  */
-const ROW_HEIGHT = 88
+const ROW_HEIGHT = 80
 
 const search = defineModel<string>('search', { default: '' })
 const status = defineModel<StatusFilter>('status', { default: 'all' })

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildWeeklySchedule, countEvents, escapeText, foldLine, unfold, validateICalendar } from './ical'
+import { buildWeeklySchedule, byteLength, countEvents, escapeText, foldLine, MAX_ICS_BYTES, unfold, validateICalendar } from './ical'
 
 describe('buildWeeklySchedule', () => {
   const base = { name: 'Working hours', days: ['FR', 'MO'] as const, start: '08:00', end: '17:30', timeZone: 'Asia/Jakarta', startDate: '2026-01-05', uid: 'u1@trackcore', now: new Date('2026-01-01T00:00:00Z') }
@@ -43,5 +43,17 @@ describe('validateICalendar', () => {
     expect(folded).toContain('\r\n ')
     expect(unfold(folded)).toEqual(['SUMMARY:' + 'x'.repeat(100)])
     expect(countEvents(ok)).toBe(1)
+  })
+})
+
+describe('size limit', () => {
+  it('matches the server limit (256 KiB, UTF-8 bytes)', () => {
+    expect(MAX_ICS_BYTES).toBe(262144)
+    expect(byteLength('é')).toBe(2)
+    const event = 'BEGIN:VEVENT\r\nDTSTART:20260101T080000Z\r\nDTEND:20260101T090000Z\r\nEND:VEVENT\r\n'
+    const wrap = (body: string) => `BEGIN:VCALENDAR\r\n${body}END:VCALENDAR`
+    expect(validateICalendar(wrap(event))).toBeNull()
+    const pad = `X-PAD:${'é'.repeat(Math.ceil(MAX_ICS_BYTES / 2))}\r\n`
+    expect(validateICalendar(wrap(event + pad))).toBe('tooLarge')
   })
 })

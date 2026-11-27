@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { User } from '@/shared/api/types'
-import { assignableRoles, formToUser, roleRank, userToForm } from './roles'
+import { assignableRoles, formToUser, normalizeQuotaDefaults, roleRank, userToForm } from './roles'
 
 describe('assignableRoles', () => {
   it('limits assignment to roles at or below the own rank', () => {
@@ -46,5 +46,39 @@ describe('user form mapping', () => {
   })
   it('sends a new password when provided', () => {
     expect(formToUser({ ...userToForm(user), password: 'n3w-secret' }).password).toBe('n3w-secret')
+  })
+})
+
+describe('userLimit semantics (upstream: -1 unlimited, 0 none)', () => {
+  const base: User = { id: 'u', email: 'm@x.y', name: 'M', role: 'manager', readonly: false, deviceReadonly: false, limitCommands: false, disabled: false, deviceLimit: -1, userLimit: -1, attributes: {} }
+  it('sends the user limit only for managers and only when quotas may be set', () => {
+    expect(formToUser({ ...userToForm(base), userLimit: -1 }, { quotas: true, serverAdmin: false }).userLimit).toBe(-1)
+    expect(formToUser({ ...userToForm(base), userLimit: 3 }, { quotas: true, serverAdmin: false }).userLimit).toBe(3)
+    expect(formToUser({ ...userToForm(base), role: 'operator' }, { quotas: true, serverAdmin: false })).not.toHaveProperty('userLimit')
+    expect(formToUser(userToForm(base), { quotas: false, serverAdmin: false })).not.toHaveProperty('userLimit')
+  })
+  it('treats a missing user limit as unlimited', () => {
+    expect(userToForm({ ...base, userLimit: undefined as unknown as number }).userLimit).toBe(-1)
+  })
+})
+
+describe('quota defaults of new accounts (GET /users/defaults)', () => {
+  const create = { email: 'n@x.y', name: 'N', role: 'manager', deviceLimit: 5, userLimit: 2, attributes: {} }
+  const qd = { deviceLimit: 5, userLimit: 2 }
+  it('omits quotas still equal to the prefilled server defaults so the server default applies', () => {
+    const body = formToUser(create, { quotas: true, serverAdmin: false, quotaDefaults: qd })
+    expect(body).not.toHaveProperty('deviceLimit')
+    expect(body).not.toHaveProperty('userLimit')
+  })
+  it('sends changed quotas, including -1 (unlimited) and 0 (none)', () => {
+    const body = formToUser({ ...create, deviceLimit: -1, userLimit: 0 }, { quotas: true, serverAdmin: false, quotaDefaults: qd })
+    expect(body.deviceLimit).toBe(-1)
+    expect(body.userLimit).toBe(0)
+    expect(formToUser({ ...create, role: 'operator', userLimit: 9 }, { quotas: true, serverAdmin: false, quotaDefaults: qd })).not.toHaveProperty('userLimit')
+  })
+  it('normalises the server document and falls back to unlimited', () => {
+    expect(normalizeQuotaDefaults({ deviceLimit: 10, userLimit: 0 })).toEqual({ deviceLimit: 10, userLimit: 0 })
+    expect(normalizeQuotaDefaults({ deviceLimit: -5, userLimit: 'x' })).toEqual({ deviceLimit: -1, userLimit: -1 })
+    expect(normalizeQuotaDefaults(null)).toEqual({ deviceLimit: -1, userLimit: -1 })
   })
 })

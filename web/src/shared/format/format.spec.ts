@@ -7,8 +7,11 @@ import {
   formatBytes,
   formatCoordinates,
   formatDistance,
+  formatDistanceInUnit,
+  formatOdometer,
   formatSpeed,
   formatVolume,
+  speedLabel,
   speedToSI,
 } from './units'
 import {
@@ -39,9 +42,23 @@ describe('units', () => {
     expect(formatSpeed(17.8, 'kmh', 'en-GB')).toBe('64 km/h')
     expect(formatSpeed(1, 'kmh', 'en-GB')).toBe('3.6 km/h')
     expect(formatSpeed(null, 'kmh', 'en-GB')).toBe('–')
+    // the unit symbol follows the UI language: Indonesian km/j (kilometer per jam)
+    expect(formatSpeed(20.3, 'kmh', 'id-ID')).toBe('73 km/j')
+    expect(formatSpeed(1, 'kmh', 'id')).toBe('3,6 km/j')
+    expect(formatSpeed(10, 'mph', 'id-ID')).toBe('22 mph')
+    expect(speedLabel('kmh', 'id-ID')).toBe('km/j')
+    expect(speedLabel('kmh', 'en-GB')).toBe('km/h')
+    expect(speedLabel('kmh', 'fr-FR')).toBe('km/h')
     expect(formatDistance(12345, 'km', 'id-ID')).toBe('12,35 km')
     expect(formatDistance(450, 'km', 'en-GB')).toBe('450 m')
     expect(formatDistance(1609.344, 'mi', 'en-GB')).toBe('1 mi')
+    // side-by-side values (maintenance start/interval, odometers) never switch to metres
+    expect(formatDistanceInUnit(0, 'km', 'id-ID')).toBe('0 km')
+    expect(formatDistanceInUnit(5_000_000, 'km', 'id-ID')).toBe('5.000 km')
+    expect(formatDistanceInUnit(450, 'km', 'en-GB')).toBe('0.45 km')
+    expect(formatOdometer(0, 'km', 'id-ID')).toBe('–')
+    expect(formatOdometer(undefined, 'km', 'id-ID')).toBe('–')
+    expect(formatOdometer(123_456_000, 'km', 'id-ID')).toBe('123.456 km')
     expect(formatVolume(10, 'usGal', 'en-GB')).toBe('2.64 US gal')
     expect(formatBytes(1536, 'en-GB')).toBe('1.5 KB')
   })

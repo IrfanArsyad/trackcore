@@ -120,7 +120,7 @@ accepted, log streaming is not offered.
 // trackcore convert-config [-out trackcore.yaml] [-report r.md] [-format md|json] [-strict] traccar.xml
 err := compatibility.ConvertConfigMain(ctx, args, os.Stdout)
 
-// trackcore import plan|run|resume|reconcile|rollback|status [flags]
+// trackcore import-traccar -config trackcore.yaml plan|run|resume|reconcile|rollback|status [flags]
 a, _ := app.Open(ctx, cfgWithOwnerDSN, log, build)        // assemble only, do not Run (no listeners)
 native, _ := compatibility.NativeFromRegistry(a.Registry) // context-principal router, in-process only
 err := compatibility.ImportMain(ctx, args, os.Stdout, compatibility.ImportDeps{

@@ -37,6 +37,8 @@ const initial = presetRange('today', prefs.timeZone)
 const deviceId = ref<string | null | undefined>(typeof route.query.deviceId === 'string' ? route.query.deviceId : null)
 const from = ref(typeof route.query.from === 'string' ? route.query.from : initial.from)
 const to = ref(typeof route.query.to === 'string' ? route.query.to : initial.to)
+// A deep-linked range is not "today": the preset select must say "Custom".
+const initialPreset = typeof route.query.from === 'string' || typeof route.query.to === 'string' ? 'custom' : 'today'
 const tab = ref<'trips' | 'stops' | 'summary'>('trips')
 
 const valid = computed(() => !!deviceId.value && !!from.value && !!to.value && new Date(from.value) < new Date(to.value))
@@ -61,9 +63,14 @@ watch(deviceId, (id) => void router.replace({ query: { ...route.query, deviceId:
 
 const tripCols = computed(() => tripColumns(t, fmt))
 const stopCols = computed(() => stopColumns(t, fmt))
+/** Count badge only once that tab's data for the current filters has loaded (no "0" for unloaded tabs). */
+function countFor(name: 'trips' | 'stops', q: { data: { value: unknown[] | null | undefined }; loading: { value: boolean }; error: { value: unknown } }): number | undefined {
+  if (!valid.value || loadedKey.value[name] !== JSON.stringify(params.value) || q.loading.value || q.error.value) return undefined
+  return q.data.value?.length
+}
 const tabs = computed(() => [
-  { value: 'trips', label: t('trips.tabTrips'), count: valid.value ? tripsQ.data.value?.length : undefined },
-  { value: 'stops', label: t('trips.tabStops'), count: valid.value ? stopsQ.data.value?.length : undefined },
+  { value: 'trips', label: t('trips.tabTrips'), count: countFor('trips', tripsQ) },
+  { value: 'stops', label: t('trips.tabStops'), count: countFor('stops', stopsQ) },
   { value: 'summary', label: t('trips.tabSummary') },
 ])
 const tabModel = computed({ get: () => tab.value as string, set: (v: string) => (tab.value = v as typeof tab.value) })
@@ -107,8 +114,13 @@ async function recalculate() {
   if (!ok) return
   recalculating.value = true
   try {
-    const res = await api.post<{ changed?: boolean; trips?: number; stops?: number }>('/trips/recalculate', { deviceId: deviceId.value, from: from.value, to: to.value })
-    toast.success(res?.changed === false ? t('trips.recalculateUnchanged') : t('trips.recalculateDone', { trips: res?.trips ?? 0, stops: res?.stops ?? 0 }))
+    const res = await api.post<{ changed?: boolean; trips?: number; stops?: number; from?: string; to?: string }>('/trips/recalculate', {
+      deviceId: deviceId.value,
+      from: from.value,
+      to: to.value,
+    })
+    const span = res?.changed && res.from && res.to ? t('trips.recalculatedSpan', { from: fmt.dateTime(res.from), to: fmt.dateTime(res.to) }) : undefined
+    toast.success(res?.changed === false ? t('trips.recalculateUnchanged') : t('trips.recalculateDone', { trips: res?.trips ?? 0, stops: res?.stops ?? 0 }), span)
     load(true)
   } catch (e) {
     toast.fromError(e)
@@ -131,7 +143,7 @@ async function recalculate() {
 
     <div class="flex flex-wrap items-end gap-3">
       <EntitySelect v-model="deviceId" kind="devices" :label="t('common.device')" :placeholder="t('common.select')" class="w-full sm:w-64" required />
-      <DateRangePicker v-model:from="from" v-model:to="to" initial-preset="today" class="min-w-0 flex-1" />
+      <DateRangePicker v-model:from="from" v-model:to="to" :initial-preset="initialPreset" class="min-w-0 flex-1" />
     </div>
 
     <States v-if="!deviceId" empty :empty-title="t('trips.selectDevice')" :empty-hint="t('trips.selectDeviceHint')" />
