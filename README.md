@@ -43,6 +43,7 @@ Prerequisites: Go (version in `go.mod`), Node ≥ 22, Docker (PostGIS).
 ```sh
 docker run -d --name trackcore-testdb -e POSTGRES_USER=trackcore -e POSTGRES_PASSWORD=trackcore \
   -e POSTGRES_DB=trackcore -p 127.0.0.1:55432:5432 postgis/postgis:17-3.5
+cp .env.example .env         # optional: local overrides (DB, setup token, keys) read by the Makefile
 make dev                     # API on :8082 with config/config.dev.yaml (gt06/teltonika/osmand enabled)
 make web-dev                 # Vite dev server with /api and /ws proxied to :8082
 TRACKCORE_SEED_ADMIN_PASSWORD='dev-password-123' make seed   # demo tenant, groups, devices, synthetic positions

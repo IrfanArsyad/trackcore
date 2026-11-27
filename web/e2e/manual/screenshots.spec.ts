@@ -10,6 +10,7 @@ import { optimizePng } from './png'
  *   npm run manual:screenshots            # against http://127.0.0.1:8082
  *   MANUAL_URL=… MANUAL_EMAIL=… MANUAL_PASSWORD=… npm run manual:screenshots
  *   MANUAL_ONLY=05-,06- npm run manual:screenshots   # only shots whose name starts with a prefix
+ *   MANUAL_SETUP_URL=http://127.0.0.1:8093 …   # also shoot the setup form on a fresh, not yet set up server
  *
  * Needs a seeded server (make seed) and internet access for map tiles.
  * Every record created here is named "Contoh Manual …" and deleted in
@@ -20,6 +21,7 @@ const here = dirname(fileURLToPath(import.meta.url))
 const OUT = resolve(here, '../../../docs/manual/img')
 const EMAIL = process.env.MANUAL_EMAIL ?? 'admin@demo.trackcore.local'
 const PASSWORD = process.env.MANUAL_PASSWORD ?? 'Admin-Dev-Pass-2026'
+const SETUP_URL = process.env.MANUAL_SETUP_URL ?? ''
 const ONLY = (process.env.MANUAL_ONLY ?? '').split(',').map((s) => s.trim()).filter(Boolean)
 const PREFIX = 'Contoh Manual'
 const TEMP_USER_EMAIL = 'contoh.manual.operator@demo.trackcore.local'
@@ -294,6 +296,22 @@ test('manual screenshots', async ({ browser }) => {
     await go(p, '/setup')
     await shot(p, '01-setup')
     await ctxAnon.close()
+  })
+
+  // The setup form only exists on a server without an administrator: give a
+  // second, fresh server as MANUAL_SETUP_URL. Nothing is submitted.
+  if (SETUP_URL) await step('01-setup-form', async () => {
+    const ctxSetup = await browser.newContext({ baseURL: SETUP_URL, viewport: { width: 1440, height: 900 }, locale: 'id-ID', timezoneId: 'Asia/Jakarta' })
+    ctxSetup.setDefaultTimeout(15_000)
+    const p = await ctxSetup.newPage()
+    await p.addInitScript(() => localStorage.setItem('tc.prefs', JSON.stringify({ language: 'id' })))
+    await go(p, '/setup')
+    const inputs = p.getByTestId('setup-form').locator('input')
+    const values = ['contoh-token-dari-env', 'PT Armada Serpong', 'Budi Santoso', 'admin@armada-serpong.co.id', 'Contoh-Sandi-2026', 'Contoh-Sandi-2026']
+    for (const [i, v] of values.entries()) await inputs.nth(i).fill(v)
+    await p.locator('body').click({ position: { x: 5, y: 5 } })
+    await shot(p, '01-setup-form', { tall: 1000 })
+    await ctxSetup.close()
   })
 
   const page = await newPage(browser)

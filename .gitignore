@@ -16,6 +16,7 @@ sbom*.json
 .env
 .env.*
 !/deploy/compose.env.example
+!/.env.example
 *.pem
 *.key
 

@@ -797,8 +797,10 @@ func TestConsumerAndHTTP(t *testing.T) {
 	})
 	m := &Module{Service: e.s}
 	m.Routes(r)
-	if len(m.Consumers()) != 1 || len(m.Jobs()) != 2 || len(m.Links()) != 2 || m.Mailer() == nil || m.SMS() == nil {
-		t.Fatal("capabilities")
+	// consumers: event.created dispatch + calendar.deleted reference cleanup
+	if len(m.Consumers()) != 2 || len(m.Jobs()) != 2 || len(m.Links()) != 2 || m.Mailer() == nil || m.SMS() == nil {
+		t.Fatalf("capabilities: consumers=%d jobs=%d links=%d mailer=%v sms=%v",
+			len(m.Consumers()), len(m.Jobs()), len(m.Links()), m.Mailer() != nil, m.SMS() != nil)
 	}
 	do := func(method, path, body string) *httptest.ResponseRecorder {
 		req := httptest.NewRequest(method, path, strings.NewReader(body))

@@ -168,6 +168,10 @@ Selama belum ada satu akun pun, antarmuka web otomatis menampilkan halaman penyi
 | **Kata sandi** | Kata sandi yang kuat. Server mewajibkan panjang minimal sesuai `security.passwordMinLength` (bawaan **10 karakter**). |
 | **Konfirmasi kata sandi** | Ulangi kata sandi. |
 
+![Halaman penyiapan Siapkan TrackCore](img/01-setup-form.png)
+
+*Gambar 1.1 — Halaman **Siapkan TrackCore** dengan contoh isian: **Token penyiapan** beserta petunjuk lokasi token, **Nama organisasi**, **Nama lengkap**, **Email**, **Kata sandi** (minimal 10 karakter), **Konfirmasi kata sandi** dan tombol **Buat administrator**.*
+
 **Langkah-langkah:**
 
 1. Buka alamat publik TrackCore di peramban, misalnya `https://track.perusahaan-anda.co.id`. Halaman **Siapkan TrackCore** tampil.
@@ -180,15 +184,16 @@ Selama belum ada satu akun pun, antarmuka web otomatis menampilkan halaman penyi
 
 Hal yang perlu diketahui tentang token penyiapan:
 
-- Token hanya berlaku **satu kali**. Setelah administrator pertama dibuat, halaman penyiapan hanya menampilkan **TrackCore sudah disiapkan** dengan pesan **Penyiapan sudah selesai. Silakan masuk.** dan tombol **Masuk** (Gambar 1.1). Anda boleh menghapus `TRACKCORE_SETUP_TOKEN` dari `.env` setelahnya.
+- Token hanya berlaku **satu kali**. Setelah administrator pertama dibuat, halaman penyiapan hanya menampilkan **TrackCore sudah disiapkan** dengan pesan **Penyiapan sudah selesai. Silakan masuk.** dan tombol **Masuk** (Gambar 1.2). Anda boleh menghapus `TRACKCORE_SETUP_TOKEN` dari `.env` setelahnya.
 
   ![Halaman penyiapan setelah selesai](img/01-setup.png)
 
-  *Gambar 1.1 — Halaman penyiapan setelah administrator pertama dibuat: **TrackCore sudah disiapkan**, pesan **Penyiapan sudah selesai. Silakan masuk.** dan tombol **Masuk**.*
+  *Gambar 1.2 — Halaman penyiapan setelah administrator pertama dibuat: **TrackCore sudah disiapkan**, pesan **Penyiapan sudah selesai. Silakan masuk.** dan tombol **Masuk**.*
 
 - Bila tidak ada token yang dikonfigurasi, server membuat token acak dan menyimpannya di berkas `setup-token` di folder data server (pada instalasi compose: `/var/lib/trackcore/setup-token`, hak akses 0600). Baca berkas tersebut dari dalam container, misalnya `docker compose exec trackcore cat /var/lib/trackcore/setup-token`. Berkas ini dihapus otomatis setelah penyiapan selesai.
 - Nilai token **tidak pernah** dicetak di log server. Saat server berjalan tanpa akun, log hanya memuat satu baris peringatan "initial setup required" yang menyebut sumber token: `setupTokenFile=/var/lib/trackcore/setup-token` untuk token buatan server, atau `setupTokenEnv=TRACKCORE_SETUP_TOKEN` bila token diambil dari `.env`. Ambil tokennya dari `.env` atau dari berkas tersebut.
 - Permintaan penyiapan dibatasi ketat jumlahnya untuk mencegah tebakan token.
+- Pada lingkungan pengembangan (`make dev`), tokennya adalah nilai `TRACKCORE_SETUP_TOKEN` di `.env` lokal (salinan `.env.example`), bawaannya `dev-setup-token-change-me`. Nilai ini hanya untuk komputer pengembang; jangan dipakai di server produksi.
 
 > **Tips:** Token dapat juga dikirim lewat alamat, misalnya `https://track.perusahaan-anda.co.id/setup?token=<token>`; kolom **Token penyiapan** lalu terisi otomatis. Jangan kirim alamat seperti ini lewat saluran yang tidak aman.
 

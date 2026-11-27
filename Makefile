@@ -6,6 +6,14 @@ SHELL := /usr/bin/env bash
 .SHELLFLAGS := -eu -o pipefail -c
 .DEFAULT_GOAL := help
 
+# Optional local overrides: `cp .env.example .env` (git-ignored). Plain
+# KEY=value lines; every key is exported to the commands make runs and
+# replaces the ?= defaults below (make VAR=... on the command line still wins).
+ifneq (,$(wildcard .env))
+include .env
+export $(shell sed -n 's/^[[:space:]]*\([A-Za-z_][A-Za-z0-9_]*\)[[:space:]]*=.*/\1/p' .env)
+endif
+
 GO        ?= go
 NPM       ?= npm
 DOCKER    ?= docker
