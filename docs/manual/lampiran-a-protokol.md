@@ -14,7 +14,7 @@ Data di lampiran ini diambil dari manifest setiap adaptor protokol di kode Track
 
 > **Perhatian:** Semua protokol di bawah ini **sudah diverifikasi terhadap vektor uji Traccar 6.17.0**, tetapi **belum diverifikasi dengan alat fisik**. Variasi firmware di lapangan bisa berbeda dari contoh uji. Sebelum memindahkan seluruh armada, uji satu atau dua unit nyata dari setiap tipe alat, misalnya dengan memantau **Admin → Koneksi** dan **Admin → Inspeksi paket** ([Bab 19](19-administrasi-server.md)).
 
-## Protokol yang didukung (41)
+## Protokol yang didukung (42)
 
 | No. | Protokol (id) | Alat / merek umum | Port bawaan | Transport | Aktif bawaan | Status verifikasi |
 |---|---|---|---|---|---|---|
@@ -48,17 +48,18 @@ Data di lampiran ini diambil dari manifest setiap adaptor protokol di kode Track
 | 28 | `pt502` | PT502, PT600 | 5017 | TCP | – | Lulus 35 vektor |
 | 29 | `ruptela` | Ruptela FM-Eco/FM-Pro/FM-Tco/Trace | 5046 | TCP | – | Lulus 18 vektor |
 | 30 | `skypatrol` | Skypatrol | 5021 | UDP | – | Lulus 6 vektor |
-| 31 | `stb` | Lemari baterai STB | 5229 | TCP | – | Lulus 3 vektor |
-| 32 | `suntech` | Suntech ST200/ST300/ST340/ST400/ST500/ST600/ST900/SA200 | 5011 | TCP | – | Lulus 86 vektor |
-| 33 | `techtocruz` | TechtoCruz | 5234 | TCP | – | Lulus 4 vektor |
-| 34 | `teltonika` | Teltonika FMxxx/GH/TAT/FT | 5027 | TCP, UDP | Ya | Lulus 61 vektor |
-| 35 | `teratrack` | Segel elektronik (*e-seal*) TeraTrack | 5239 | TCP | – | Lulus 2 vektor |
-| 36 | `tk103` | TK103, Coban | 5002 | TCP, UDP | – | Lulus 100 vektor |
-| 37 | `topflytech` | Topflytech (protokol teks lama) | 5047 | TCP | – | Lulus 1 vektor |
-| 38 | `tr20` | TR20 | 5018 | TCP, UDP | – | Lulus 9 vektor |
-| 39 | `v680` | V680 | 5016 | TCP, UDP | – | Lulus 20 vektor |
-| 40 | `wialon` | Alat berprotokol Wialon IPS | 5039 | TCP, UDP | – | Lulus 27 vektor |
-| 41 | `xexun2` | Xexun (XEXUN2) | 5233 | TCP | – | Lulus 12 vektor |
+| 31 | `startek` | iStartek (dijual juga dengan nama iStartrack) | 5222 | TCP | – | Lulus 18 vektor |
+| 32 | `stb` | Lemari baterai STB | 5229 | TCP | – | Lulus 3 vektor |
+| 33 | `suntech` | Suntech ST200/ST300/ST340/ST400/ST500/ST600/ST900/SA200 | 5011 | TCP | – | Lulus 86 vektor |
+| 34 | `techtocruz` | TechtoCruz | 5234 | TCP | – | Lulus 4 vektor |
+| 35 | `teltonika` | Teltonika FMxxx/GH/TAT/FT | 5027 | TCP, UDP | Ya | Lulus 61 vektor |
+| 36 | `teratrack` | Segel elektronik (*e-seal*) TeraTrack | 5239 | TCP | – | Lulus 2 vektor |
+| 37 | `tk103` | TK103, Coban | 5002 | TCP, UDP | – | Lulus 100 vektor |
+| 38 | `topflytech` | Topflytech (protokol teks lama) | 5047 | TCP | – | Lulus 1 vektor |
+| 39 | `tr20` | TR20 | 5018 | TCP, UDP | – | Lulus 9 vektor |
+| 40 | `v680` | V680 | 5016 | TCP, UDP | – | Lulus 20 vektor |
+| 41 | `wialon` | Alat berprotokol Wialon IPS | 5039 | TCP, UDP | – | Lulus 27 vektor |
+| 42 | `xexun2` | Xexun (XEXUN2) | 5233 | TCP | – | Lulus 12 vektor |
 
 Catatan untuk beberapa baris:
 
@@ -107,6 +108,7 @@ Kolom berikut memakai nama perintah seperti yang tampil di dialog kirim perintah
 | `pt502` | 5 | Kustom, Atur zona waktu, Alarm kecepatan, Kontrol output, Minta foto |
 | `ruptela` | 10 | Kustom, Matikan mesin, Hidupkan kembali mesin, Minta foto, Konfigurasi, Minta versi, Pembaruan firmware, Kontrol output, Atur koneksi, Atur odometer |
 | `skypatrol` | 0 | – (tidak ada) |
+| `startek` | 4 | Kustom, Kontrol output, Matikan mesin, Hidupkan kembali mesin |
 | `stb` | 0 | – (tidak ada) |
 | `suntech` | 8 | Kustom, Kontrol output, Mulai ulang perangkat, Minta posisi, Matikan mesin, Hidupkan kembali mesin, Aktifkan alarm, Nonaktifkan alarm |
 | `techtocruz` | 0 | – (tidak ada) |
@@ -125,13 +127,13 @@ Kolom berikut memakai nama perintah seperti yang tampil di dialog kirim perintah
 
 Simulator bawaan (`trackcore simulate`, [Bab 22](22-simulator.md)) dapat meniru tiga protokol: `gt06` (TCP), `teltonika` (TCP atau UDP) dan `osmand` (HTTP).
 
-## Protokol Traccar yang belum didukung (227)
+## Protokol Traccar yang belum didukung (226)
 
-Traccar 6.17.0 mengenal 268 protokol. Selain 41 protokol di atas, ada 227 protokol yang **belum memiliki adaptor TrackCore**. Protokol ini tampil di **Admin → Protokol & port** bila filter **Tampilkan** diubah ke **Hanya inventaris** atau **Semua protokol**, dengan keterangan bahwa protokol tersebut tidak dapat diaktifkan. Bila alat Anda memakai salah satu protokol ini, alat tersebut belum dapat dihubungkan ke TrackCore.
+Traccar 6.17.0 mengenal 268 protokol. Selain 42 protokol di atas, ada 226 protokol yang **belum memiliki adaptor TrackCore**. Protokol ini tampil di **Admin → Protokol & port** bila filter **Tampilkan** diubah ke **Hanya inventaris** atau **Semua protokol**, dengan keterangan bahwa protokol tersebut tidak dapat diaktifkan. Bila alat Anda memakai salah satu protokol ini, alat tersebut belum dapat dihubungkan ke TrackCore.
 
 Daftar lengkapnya (id protokol dan port bawaan Traccar):
 
-adm (5092), ais (5130), alematics (5140), anytrek (5177), appello (5109), aquila (5089), ardi01 (5075), arknav (5107), arknavx8 (5119), arnavi (5100), astra (5103), at2000 (5128), auro (5096), austinnb (5158), autofon (5077), autograde (5120), autotrack (5172), avema (5171), avl301 (5085), blackkite (5091), blue (5206), box (5065), bstpl (5241), bws (5260), c2stek (5181), calamp (5082), carcell (5114), cartrack (5061), castel (5086), cautela (5160), cellocator (5033), cguard (5123), cityeasy (5088), continental (5161), cradlepoint (5118), dingtek (5208), disha (5097), dmt (5137), dmthttp (5139), dolphin (5219), dragino (5253), dway (5150), easytrack (5056), eelink (5064), egts (5162), enfora (5008), ennfu (5220), eseal (5169), esky (5147), extremtrac (5126), fifotrack (5124), fleetguide (5254), flespi (5149), flexcomm (5142), flexiblereport (5227), flextrack (5090), fox (5105), freedom (5066), freematics (5170), futureway (5213), g1rus (5244), gator (5052), genx (5148), gl100 (5003), gl601 (5257), globalsat (5043), globalstar (5185), gnx (5106), gosafe (5078), gotop (5050), gps056 (5141), gpsgate (5026), gpsmarker (5057), gpsmta (5038), granit (5113), gs100 (5223), gt30 (5131), haicom (5063), homtecs (5104), huasheng (5111), hunterpro (5116), hyn600 (5258), idpl (5110), intellitrac (5037), iotm (5218), its (5179), ivt401 (5153), jimiphoto (5267), jmak (5259), jpkorjar (5122), jt1078 (5263), kenji (5102), khd (5058), l100 (5112), laipac (5048), leafspy (5193), m2c (5157), m2m (5054), maestro (5129), mavlink2 (5224), maxpb (5221), megastek (5024), meiligao (5009), mictrack (5191), milesmate (5176), minifinder (5062), minifinder2 (5187), mobilogix (5216), moovbox (5212), motor (5202), mta6 (5028), mtx (5083), mxt (5087), navigil (5025), ndtpv6 (5243), neos (5183), net (5215), niot (5210), noran (5053), nto (5250), nvs (5101), nyitech (5182), obddongle (5115), oigo (5121), oko (5152), omnicomm (5203), opengts (5159), orbcomm (tanpa port), orion (5070), outsafe (5200), owntracks (5144), pacifictrack (5198), pathaway (5099), piligrim (5059), plugin (5192), polte (5214), portman (5211), positrex (5252), pretrace (5133), pricol (5134), pst (5207), pt215 (5197), pt3000 (5045), pt60 (5164), pui (5249), r12w (5226), r16h (5266), racedynamics (5195), radar (5188), radshid (5265), ramac (5251), raveon (5117), recoda (5151), retranslator (5167), rftrack (5245), riti (5071), robotrack (5163), rst (5196), s168 (5204), sabertek (5166), sanav (5051), sanul (5186), satsol (5184), sigfox (5154), siwi (5135), smartcar (5262), smartsole (5178), smokey (5125), snapper (5256), solarpowered (5201), spot (5156), starcom (5190), starlink (5136), startek (5222), stl060 (5060), supermate (5108), svias (5168), swiftech (5217), t55 (5005), t57 (5155), t622iridium (5248), t800x (5094), taip (5031), techtlt (5189), tek (5173), telemax (5165), telic (5067), teltonikairidium (5268), thinkpower (5228), thinkrace (5098), thuraya (5242), tk102 (5036), tlt2h (5030), tlv (5146), tmg (5132), topin (5199), totem (5007), tr900 (5074), trackbox (5068), trakmate (5127), tramigo (5073), transync (5247), trv (5010), tt8850 (5079), ttnhttp (5261), tytan (5084), tzone (5029), ulbotech (5072), upro (5095), uux (5225), valtrack (5255), visiontek (5069), vlt (5246), vnet (5205), vt200 (5143), vtfms (5145), watch (5093), wli (5209), wondex (5032), wristband (5174), xexun (5006), xexun3 (5264), xirgo (5081), xrb28 (5180), xt013 (5076), xt2400 (5138), ywt (5035)
+adm (5092), ais (5130), alematics (5140), anytrek (5177), appello (5109), aquila (5089), ardi01 (5075), arknav (5107), arknavx8 (5119), arnavi (5100), astra (5103), at2000 (5128), auro (5096), austinnb (5158), autofon (5077), autograde (5120), autotrack (5172), avema (5171), avl301 (5085), blackkite (5091), blue (5206), box (5065), bstpl (5241), bws (5260), c2stek (5181), calamp (5082), carcell (5114), cartrack (5061), castel (5086), cautela (5160), cellocator (5033), cguard (5123), cityeasy (5088), continental (5161), cradlepoint (5118), dingtek (5208), disha (5097), dmt (5137), dmthttp (5139), dolphin (5219), dragino (5253), dway (5150), easytrack (5056), eelink (5064), egts (5162), enfora (5008), ennfu (5220), eseal (5169), esky (5147), extremtrac (5126), fifotrack (5124), fleetguide (5254), flespi (5149), flexcomm (5142), flexiblereport (5227), flextrack (5090), fox (5105), freedom (5066), freematics (5170), futureway (5213), g1rus (5244), gator (5052), genx (5148), gl100 (5003), gl601 (5257), globalsat (5043), globalstar (5185), gnx (5106), gosafe (5078), gotop (5050), gps056 (5141), gpsgate (5026), gpsmarker (5057), gpsmta (5038), granit (5113), gs100 (5223), gt30 (5131), haicom (5063), homtecs (5104), huasheng (5111), hunterpro (5116), hyn600 (5258), idpl (5110), intellitrac (5037), iotm (5218), its (5179), ivt401 (5153), jimiphoto (5267), jmak (5259), jpkorjar (5122), jt1078 (5263), kenji (5102), khd (5058), l100 (5112), laipac (5048), leafspy (5193), m2c (5157), m2m (5054), maestro (5129), mavlink2 (5224), maxpb (5221), megastek (5024), meiligao (5009), mictrack (5191), milesmate (5176), minifinder (5062), minifinder2 (5187), mobilogix (5216), moovbox (5212), motor (5202), mta6 (5028), mtx (5083), mxt (5087), navigil (5025), ndtpv6 (5243), neos (5183), net (5215), niot (5210), noran (5053), nto (5250), nvs (5101), nyitech (5182), obddongle (5115), oigo (5121), oko (5152), omnicomm (5203), opengts (5159), orbcomm (tanpa port), orion (5070), outsafe (5200), owntracks (5144), pacifictrack (5198), pathaway (5099), piligrim (5059), plugin (5192), polte (5214), portman (5211), positrex (5252), pretrace (5133), pricol (5134), pst (5207), pt215 (5197), pt3000 (5045), pt60 (5164), pui (5249), r12w (5226), r16h (5266), racedynamics (5195), radar (5188), radshid (5265), ramac (5251), raveon (5117), recoda (5151), retranslator (5167), rftrack (5245), riti (5071), robotrack (5163), rst (5196), s168 (5204), sabertek (5166), sanav (5051), sanul (5186), satsol (5184), sigfox (5154), siwi (5135), smartcar (5262), smartsole (5178), smokey (5125), snapper (5256), solarpowered (5201), spot (5156), starcom (5190), starlink (5136), stl060 (5060), supermate (5108), svias (5168), swiftech (5217), t55 (5005), t57 (5155), t622iridium (5248), t800x (5094), taip (5031), techtlt (5189), tek (5173), telemax (5165), telic (5067), teltonikairidium (5268), thinkpower (5228), thinkrace (5098), thuraya (5242), tk102 (5036), tlt2h (5030), tlv (5146), tmg (5132), topin (5199), totem (5007), tr900 (5074), trackbox (5068), trakmate (5127), tramigo (5073), transync (5247), trv (5010), tt8850 (5079), ttnhttp (5261), tytan (5084), tzone (5029), ulbotech (5072), upro (5095), uux (5225), valtrack (5255), visiontek (5069), vlt (5246), vnet (5205), vt200 (5143), vtfms (5145), watch (5093), wli (5209), wondex (5032), wristband (5174), xexun (5006), xexun3 (5264), xirgo (5081), xrb28 (5180), xt013 (5076), xt2400 (5138), ywt (5035)
 
 > **Tips:** Perhatikan protokol yang namanya mirip: `xexun2` didukung tetapi `xexun` dan `xexun3` belum; `gl200` didukung tetapi `gl100` dan `gl601` belum; `jt808` didukung tetapi `jt1078` belum. Pastikan protokol alat Anda sesuai, misalnya dengan melihat port yang dipakai alat tersebut di server Traccar lama.
 

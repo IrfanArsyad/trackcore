@@ -110,13 +110,13 @@ Beberapa isian di kelompok **Saluran notifikasi** berisi rahasia, misalnya token
 
 Halaman ini menampilkan listener protokol alat GPS. Teks pengantarnya: "Listener protokol perangkat. Mengubah listener akan memulai ulang listener tersebut; perangkat yang terhubung akan menyambung ulang."
 
-TrackCore mengenal 268 protokol dari katalog Traccar. **41 di antaranya diimplementasikan** (memiliki adaptor TrackCore dan dapat diaktifkan); sisanya hanya tercatat sebagai inventaris. Daftar protokol yang didukung ada di [Lampiran A](lampiran-a-protokol.md).
+TrackCore mengenal 268 protokol dari katalog Traccar. **42 di antaranya diimplementasikan** (memiliki adaptor TrackCore dan dapat diaktifkan); sisanya hanya tercatat sebagai inventaris. Daftar protokol yang didukung ada di [Lampiran A](lampiran-a-protokol.md).
 
 Bagian atas halaman berisi kolom **Cari protokol** (nama, ID atau nomor port), pilihan tampilan **Diimplementasikan** (bawaan), **Hanya inventaris** atau **Semua protokol**, dan jumlah protokol yang tampil.
 
 ![Halaman Protokol & port](img/19-protokol.png)
 
-*Gambar 19.3 — Halaman **Protokol & port** dengan tampilan **Diimplementasikan** (41 protokol, urut abjad). Protokol yang belum diaktifkan menampilkan **Nonaktif** dan sumber **Bawaan**; protokol aktif (misalnya GT06, lebih ke bawah) menampilkan **Aktif**, listener **Berjalan** dan sumber **Berkas konfigurasi**. Ikon pensil di ujung baris membuka dialog ubah.*
+*Gambar 19.3 — Halaman **Protokol & port** dengan tampilan **Diimplementasikan** (42 protokol, urut abjad). Protokol yang belum diaktifkan menampilkan **Nonaktif** dan sumber **Bawaan**; protokol aktif (misalnya GT06, lebih ke bawah) menampilkan **Aktif**, listener **Berjalan** dan sumber **Berkas konfigurasi**. Ikon pensil di ujung baris membuka dialog ubah.*
 
 Kolom tabel:
 

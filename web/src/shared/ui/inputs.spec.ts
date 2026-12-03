@@ -1,9 +1,13 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createPinia, setActivePinia } from 'pinia'
+import { flushPromises, mount } from '@vue/test-utils'
 import { i18n } from '@/shared/i18n'
+import { usePreferences } from '@/shared/session/preferences'
 import DateTimeInput from './DateTimeInput.vue'
 import FileInput from './FileInput.vue'
 import TextField from './TextField.vue'
+
+beforeEach(() => setActivePinia(createPinia()))
 
 afterEach(() => {
   i18n.global.locale.value = 'en'
@@ -43,18 +47,74 @@ describe('DateTimeInput', () => {
     expect(text.attributes('aria-invalid')).toBeUndefined()
   })
 
-  it('opens the native picker from the button and accepts its value', async () => {
-    const w = mount(DateTimeInput, { props: { modelValue: '', type: 'date' }, attachTo: document.body })
-    const native = w.get('input[type="date"]')
-    const picker = vi.fn()
-    ;(native.element as HTMLInputElement & { showPicker: () => void }).showPicker = picker
+  it('opens the calendar popover, picks a day and closes (date)', async () => {
+    usePreferences() // applies the preferred language once; switch afterwards
+    i18n.global.locale.value = 'id'
+    const w = mount(DateTimeInput, {
+      props: { modelValue: '2026-05-17', type: 'date' as const, 'onUpdate:modelValue': (v: string | null | undefined) => w.setProps({ modelValue: v }) },
+      attachTo: document.body,
+    })
     await w.get('[data-testid="date-picker-button"]').trigger('click')
-    expect(picker).toHaveBeenCalled()
-    await native.setValue('2026-05-17')
-    await native.trigger('change')
-    expect(w.emitted('update:modelValue')?.at(-1)).toEqual(['2026-05-17'])
-    expect((w.get('input[type="text"]').element as HTMLInputElement).value).toBe('17/05/2026')
-    expect(native.attributes('tabindex')).toBe('-1')
+    await flushPromises()
+    const heading = document.body.querySelector('[data-testid="calendar-heading"]')
+    expect(heading?.textContent?.toLowerCase()).toContain('mei 2026')
+    expect(document.body.querySelector('[data-value="2026-05-17"]')?.hasAttribute('data-selected')).toBe(true)
+    ;(document.body.querySelector('[data-value="2026-05-20"]') as HTMLElement).click()
+    await flushPromises()
+    expect(w.emitted('update:modelValue')?.at(-1)).toEqual(['2026-05-20'])
+    expect((w.get('input[type="text"]').element as HTMLInputElement).value).toBe('20/05/2026')
+    expect(document.body.querySelector('[data-testid="date-picker-panel"]')).toBeNull()
+    w.unmount()
+  })
+
+  it('combines a picked day with hour/minute columns (datetime-local)', async () => {
+    const w = mount(DateTimeInput, {
+      props: { modelValue: '2026-11-26T08:05', type: 'datetime-local' as const, 'onUpdate:modelValue': (v: string | null | undefined) => w.setProps({ modelValue: v }) },
+      attachTo: document.body,
+    })
+    await w.get('[data-testid="date-picker-button"]').trigger('click')
+    await flushPromises()
+    const q = (sel: string) => document.body.querySelector(sel) as HTMLElement
+    expect(q('[data-testid="hour-08"]').hasAttribute('data-selected')).toBe(true)
+    q('[data-value="2026-11-28"]').click()
+    await flushPromises()
+    expect(w.emitted('update:modelValue')?.at(-1)).toEqual(['2026-11-28T08:05'])
+    q('[data-testid="hour-17"]').click()
+    await flushPromises()
+    q('[data-testid="minute-45"]').click()
+    await flushPromises()
+    expect(w.emitted('update:modelValue')?.at(-1)).toEqual(['2026-11-28T17:45'])
+    // still open until "Done"
+    expect(q('[data-testid="date-picker-panel"]')).not.toBeNull()
+    q('[data-testid="picker-done"]').click()
+    await flushPromises()
+    expect(q('[data-testid="date-picker-panel"]')).toBeNull()
+    w.unmount()
+  })
+
+  it('respects min/max and offers clear for optional fields (time-only has no calendar)', async () => {
+    const w = mount(DateTimeInput, {
+      props: { modelValue: '2026-05-17', type: 'date' as const, min: '2026-05-10', max: '2026-05-20' },
+      attachTo: document.body,
+    })
+    await w.get('[data-testid="date-picker-button"]').trigger('click')
+    await flushPromises()
+    expect(document.body.querySelector('[data-value="2026-05-09"]')?.hasAttribute('data-disabled')).toBe(true)
+    expect(document.body.querySelector('[data-value="2026-05-21"]')?.hasAttribute('data-disabled')).toBe(true)
+    ;(document.body.querySelector('[data-testid="picker-clear"]') as HTMLElement).click()
+    await flushPromises()
+    expect(w.emitted('update:modelValue')?.at(-1)).toEqual([''])
+    w.unmount()
+
+    const tw = mount(DateTimeInput, { props: { modelValue: '07:30', type: 'time' as const, required: true }, attachTo: document.body })
+    await tw.get('[data-testid="date-picker-button"]').trigger('click')
+    await flushPromises()
+    expect(document.body.querySelector('[data-testid="calendar-heading"]')).toBeNull()
+    expect(document.body.querySelector('[data-testid="picker-clear"]')).toBeNull()
+    ;(document.body.querySelector('[data-testid="minute-00"]') as HTMLElement).click()
+    await flushPromises()
+    expect(tw.emitted('update:modelValue')?.at(-1)).toEqual(['07:00'])
+    tw.unmount()
   })
 
   it('is used by TextField for date/time types with the label association intact', async () => {

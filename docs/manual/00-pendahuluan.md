@@ -176,7 +176,7 @@ Antarmuka tersedia dalam **Bahasa Indonesia** dan **English**. Bahasa, zona wakt
 
 Supaya ekspektasi tim tepat, berikut catatan jujur dari hasil pengujian TrackCore saat manual ini ditulis:
 
-- **Protokol alat** (41 protokol) sudah diuji terhadap seluruh contoh data uji resmi dari proyek Traccar, tetapi **belum diverifikasi dengan alat fisik**. Uji coba dengan unit nyata Anda tetap disarankan sebelum migrasi penuh ([Bab 03](03-perangkat-gps.md), [Lampiran A](lampiran-a-protokol.md)).
+- **Protokol alat** (42 protokol) sudah diuji terhadap seluruh contoh data uji resmi dari proyek Traccar, tetapi **belum diverifikasi dengan alat fisik**. Uji coba dengan unit nyata Anda tetap disarankan sebelum migrasi penuh ([Bab 03](03-perangkat-gps.md), [Lampiran A](lampiran-a-protokol.md)).
 - **Kapasitas**: pada server uji laboratorium, target latensi (posisi tampil di layar < 1 detik untuk 95 % data) **tercapai untuk 100, 1.000 dan 5.000 perangkat**, tetapi **belum tercapai untuk 10.000 perangkat**. Untuk armada di atas ±5.000 unit diperlukan server basis data terpisah yang disetel khusus ([Bab 21](21-operasional.md)).
 - Ada **12 endpoint API Traccar** yang tidak didukung; daftarnya ada di [Bab 20](20-migrasi-traccar.md).
 

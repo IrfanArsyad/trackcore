@@ -303,7 +303,7 @@ Hal yang perlu diketahui:
 
 ![Halaman Protokol & port](img/19-protokol.png)
 
-*Gambar 3.10 — **Admin → Protokol & port** (khusus Administrator server): daftar 41 protokol (filter **Diimplementasikan**) dengan kolom **Protokol**, **Port**, **Transport**, **Aktif**, **Listener**, **Sesi** dan **Sumber**, serta tombol pensil untuk mengubah. Baris-baris teratas yang tampil di sini semuanya **Nonaktif** dengan sumber **Bawaan**.*
+*Gambar 3.10 — **Admin → Protokol & port** (khusus Administrator server): daftar 42 protokol (filter **Diimplementasikan**) dengan kolom **Protokol**, **Port**, **Transport**, **Aktif**, **Listener**, **Sesi** dan **Sumber**, serta tombol pensil untuk mengubah. Baris-baris teratas yang tampil di sini semuanya **Nonaktif** dengan sumber **Bawaan**.*
 
 Untuk mengaktifkan atau memindahkan port sebuah protokol, Administrator server mengklik ikon pensil di baris protokol tersebut, lalu mengatur sakelar **Aktif**, isian **Port** dan pilihan **Transport**, kemudian **Simpan**.
 
@@ -330,7 +330,7 @@ Ringkasan protokol yang paling umum dipakai:
 | `ruptela` | 5046 | TCP | Ruptela FM-Eco/FM-Pro |
 | `wialon` | 5039 | TCP, UDP | Alat berprotokol Wialon IPS |
 
-Daftar lengkap ke-41 protokol beserta perintah yang didukung ada di [Lampiran A](lampiran-a-protokol.md).
+Daftar lengkap ke-42 protokol beserta perintah yang didukung ada di [Lampiran A](lampiran-a-protokol.md).
 
 > **Perhatian:** Semua protokol telah diuji terhadap contoh data uji resmi proyek Traccar, tetapi **belum diverifikasi dengan alat fisik**. Sebelum memindahkan seluruh armada, uji dulu satu atau dua unit nyata dari setiap tipe alat Anda.
 

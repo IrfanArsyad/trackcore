@@ -543,6 +543,13 @@ func TestUnknownDevicesInMemory(t *testing.T) {
 	if !strings.Contains(string(b), `"uniqueId":"ghost"`) {
 		t.Fatalf("in-memory unknown %s", b)
 	}
+	// exact identifier filter (device form IMEI check)
+	if _, b := e.do("sa", "GET", "/admin/unknown-devices?uniqueId=ghost", nil); !strings.Contains(string(b), `"uniqueId":"ghost"`) {
+		t.Fatalf("filtered unknown %s", b)
+	}
+	if _, b := e.do("sa", "GET", "/admin/unknown-devices?uniqueId=gho", nil); strings.Contains(string(b), `"uniqueId":"ghost"`) {
+		t.Fatalf("prefix must not match %s", b)
+	}
 	if s, _ := e.do("sa", "DELETE", "/admin/unknown-devices/ghost", nil); s != 204 {
 		t.Fatal("delete")
 	}

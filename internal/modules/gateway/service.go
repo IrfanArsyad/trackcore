@@ -419,12 +419,14 @@ func (s *Service) Replay(ctx context.Context, req gw.ReplayRequest) (gw.ReplayRe
 
 // ListUnknown returns unknown identifiers (persisted attempts, plus
 // in-memory quarantine state when persistence is off).
-func (s *Service) ListUnknown(ctx context.Context, protocolID string, page httpx.Page) ([]UnknownDevice, error) {
+// ListUnknown lists unknown devices, optionally filtered by protocol and by
+// exact identifier (uniqueID, used by the device form's IMEI check).
+func (s *Service) ListUnknown(ctx context.Context, protocolID, uniqueID string, page httpx.Page) ([]UnknownDevice, error) {
 	if _, err := auth.RequireServerAdmin(ctx); err != nil {
 		return nil, err
 	}
 	if s.d.DB != nil {
-		return s.repo.listUnknown(ctx, protocolID, page.Limit+1, page.Offset)
+		return s.repo.listUnknown(ctx, protocolID, uniqueID, page.Limit+1, page.Offset)
 	}
 	var out []UnknownDevice
 	for _, e := range s.gw.P.Quarantine.Entries() {
@@ -432,7 +434,7 @@ func (s *Service) ListUnknown(ctx context.Context, protocolID string, page httpx
 			continue
 		}
 		proto, uid, _ := strings.Cut(e.Key, "|")
-		if protocolID != "" && proto != protocolID {
+		if (protocolID != "" && proto != protocolID) || (uniqueID != "" && uid != uniqueID) {
 			continue
 		}
 		u := UnknownDevice{UniqueID: uid, Protocol: proto, FirstSeen: e.FirstSeen, LastSeen: e.LastSeen, Count: int64(e.Count), Quarantined: e.Quarantined}

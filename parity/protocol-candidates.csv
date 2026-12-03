@@ -40,3 +40,4 @@ PR-037,jido,jido,planned,Traccar v6.17.0 @45ae7321 (pinned),FIXTURE-PARITY,5237,
 PR-038,armoli,armoli,planned,Traccar v6.17.0 @45ae7321 (pinned),FIXTURE-PARITY,5238,NOT VERIFIED ON PHYSICAL DEVICE,protocols/armoli/PARITY.md; tests/fixtures/protocols/armoli/,
 PR-039,teratrack,teratrack,planned,Traccar v6.17.0 @45ae7321 (pinned),FIXTURE-PARITY,5239,NOT VERIFIED ON PHYSICAL DEVICE,protocols/teratrack/PARITY.md; tests/fixtures/protocols/teratrack/,
 PR-040,envotech,envotech,planned,Traccar v6.17.0 @45ae7321 (pinned),FIXTURE-PARITY,5240,NOT VERIFIED ON PHYSICAL DEVICE,protocols/envotech/PARITY.md; tests/fixtures/protocols/envotech/,
+PR-041,startek,,additional,Traccar v6.17.0 @45ae7321 (pinned),FIXTURE-PARITY,5222,NOT VERIFIED ON PHYSICAL DEVICE,protocols/startek/PARITY.md; tests/fixtures/protocols/startek/,"additional adapter (iStartek devices), not a planning candidate"

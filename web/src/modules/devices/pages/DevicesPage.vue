@@ -29,13 +29,15 @@ import CategoryPicker from '@/modules/vehicles/CategoryPicker.vue'
 import VehicleIcon from '@/modules/vehicles/VehicleIcon.vue'
 import { categoryLabelKey } from '@/modules/vehicles/icons'
 import LinksDialog from '@/shared/crud/LinksDialog.vue'
-import type { FieldDef, FormModel, PropertyType } from '@/shared/crud/types'
+import type { FieldDef, FieldStatus, FormModel, PropertyType } from '@/shared/crud/types'
 import type { Column, MenuAction } from '@/shared/ui/types'
 import DeviceImportDialog from '../components/DeviceImportDialog.vue'
 import EffectiveAttributesDialog from '../components/EffectiveAttributesDialog.vue'
 import AccumulatorsDialog from '../components/AccumulatorsDialog.vue'
+import ImeiDetails from '../components/ImeiDetails.vue'
 import { ACCUMULATORS_CAP } from '../accumulators'
 import { deviceDefaults, deviceFromItem, devicePayload, isExpired, toPlain } from '../deviceForm'
+import { checkImei } from '../imei'
 
 /** Device registry (TC-05): CRUD, filters, connections, import/export. */
 const { t } = useI18n()
@@ -86,9 +88,23 @@ function categoryLabel(c?: string) {
 }
 
 // ---- form
+function imeiStatus(v: unknown): FieldStatus | undefined {
+  const c = checkImei(v)
+  switch (c?.kind) {
+    case 'valid':
+      return { tone: 'success', text: t('devices.imeiValid') }
+    case 'checksum':
+      return { tone: 'warning', text: t('devices.imeiChecksum', { expected: c.expected }) }
+    case 'missingCheckDigit':
+      return { tone: 'info', text: t('devices.imeiMissingCheckDigit', { full: c.full }) }
+    case 'notImei':
+      return { tone: 'info', text: t('devices.imeiNotImei') }
+  }
+  return undefined
+}
 const fields = computed<FieldDef[]>(() => [
   { key: 'name', label: t('devices.name'), type: 'text', required: true, autocomplete: 'off' },
-  { key: 'uniqueId', label: t('devices.uniqueId'), type: 'text', required: true, hint: t('devices.uniqueIdHint'), autocomplete: 'off', validate: (v) => (typeof v === 'string' && /\s/.test(v.trim()) ? t('devices.uniqueIdHint') : undefined) },
+  { key: 'uniqueId', label: t('devices.uniqueId'), type: 'text', required: true, full: true, hint: t('devices.uniqueIdHint'), autocomplete: 'off', validate: (v) => (typeof v === 'string' && /\s/.test(v.trim()) ? t('devices.uniqueIdHint') : undefined), status: imeiStatus },
   { key: 'groupId', label: t('devices.group'), type: 'entity', entity: 'groups' },
   { key: 'model', label: t('devices.model'), type: 'text' },
   { key: 'phone', label: t('devices.phone'), type: 'text', autocomplete: 'off' },
@@ -266,6 +282,9 @@ onMounted(() => {
       :submit="submit"
       @saved="onSaved"
     >
+      <template #field-uniqueId="{ value }">
+        <ImeiDetails :unique-id="value" :current-id="mode === 'edit' ? current?.id : null" />
+      </template>
       <template #default="{ form, set }">
         <CategoryPicker
           :model-value="String(form.category ?? 'default')"

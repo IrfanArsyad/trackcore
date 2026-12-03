@@ -128,6 +128,7 @@ Runtime packages are bundled into the embedded UI (`internal/webassets/dist`):
 | pinia | 3.0.4 | state | MIT |
 | vue-i18n | 11.4.24 | i18n (en/id) | MIT |
 | reka-ui | 2.11.0 | accessible UI primitives | MIT |
+| @internationalized/date | 3.12.4 | calendar date math for the date picker (also a reka-ui dependency) | Apache-2.0 |
 | @lucide/vue | 1.81.0 | icons | ISC |
 | maplibre-gl | 5.24.1 | maps (WebGL) | BSD-3-Clause |
 | @maplibre/maplibre-gl-style-spec | 24.10.0 | map style validation (dev/test of `public/map-styles/vivid.json`) | ISC |

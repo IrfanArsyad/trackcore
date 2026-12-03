@@ -38,6 +38,7 @@ import (
 	"trackcore/protocols/pt502"
 	"trackcore/protocols/ruptela"
 	"trackcore/protocols/skypatrol"
+	"trackcore/protocols/startek"
 	"trackcore/protocols/stb"
 	"trackcore/protocols/suntech"
 	"trackcore/protocols/techtocruz"
@@ -53,7 +54,7 @@ import (
 
 // Adapters returns fresh instances of all implemented adapters
 // (planning package PR-001..PR-040, plus naviset which upstream ships as a
-// separate protocol alongside navis).
+// separate protocol alongside navis, and the additional startek adapter).
 func Adapters() []any {
 	return []any{
 		gt06.New(),       // PR-001
@@ -97,6 +98,7 @@ func Adapters() []any {
 		armoli.New(),     // PR-038
 		teratrack.New(),  // PR-039
 		envotech.New(),   // PR-040
+		startek.New(),    // PR-041 (iStartek; additional)
 	}
 }
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, useSlots, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { isApiError } from '@/shared/api/client'
 import { errorDetail, errorMessage, errorRequestId } from '@/shared/composables/errors'
@@ -29,7 +29,14 @@ const props = withDefaults(
   { mode: 'create', size: 'lg' },
 )
 const emit = defineEmits<{ saved: [result: unknown] }>()
-defineSlots<{ default?: (p: { form: FormModel; set: (k: string, v: unknown) => void }) => unknown; footer?: () => unknown }>()
+defineSlots<{
+  default?: (p: { form: FormModel; set: (k: string, v: unknown) => void }) => unknown
+  footer?: () => unknown
+  /** Content rendered right below the field `<key>` (e.g. `#field-uniqueId`). */
+  [field: `field-${string}`]: ((p: { value: unknown; form: FormModel }) => unknown) | undefined
+}>()
+const slots = useSlots()
+const fieldSlots = computed(() => Object.keys(slots).filter((n) => n.startsWith('field-')) as `field-${string}`[])
 const { t } = useI18n()
 
 const form = ref<FormModel>({ ...props.initial })
@@ -101,6 +108,9 @@ async function onSubmit() {
       </div>
       <FormRenderer v-model="form" :fields="fields" :errors="errors" :mode="mode" :readonly="readonly">
         <slot :form="form" :set="set" />
+        <template v-for="name in fieldSlots" :key="name" #[name]="p">
+          <slot :name="name" v-bind="p" />
+        </template>
       </FormRenderer>
       <button type="submit" class="hidden" tabindex="-1" aria-hidden="true" />
     </form>

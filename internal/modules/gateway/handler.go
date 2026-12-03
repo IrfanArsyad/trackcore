@@ -136,7 +136,8 @@ func (h handler) listUnknown(w http.ResponseWriter, r *http.Request) {
 		httpx.WriteError(w, r, err)
 		return
 	}
-	items, err := h.s.ListUnknown(r.Context(), r.URL.Query().Get("protocol"), page)
+	q := r.URL.Query()
+	items, err := h.s.ListUnknown(r.Context(), q.Get("protocol"), strings.TrimSpace(q.Get("uniqueId")), page)
 	if err != nil {
 		httpx.WriteError(w, r, err)
 		return

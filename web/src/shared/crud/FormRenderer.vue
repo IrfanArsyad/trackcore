@@ -33,6 +33,11 @@ function get(key: string): never {
 function dis(f: FieldDef): boolean {
   return !!props.readonly || !!f.disabled?.(form.value, props.mode ?? 'create')
 }
+const statusTone = { success: 'text-success', warning: 'text-warning', info: 'text-info' } as const
+/** Live status of a field; hidden while the field shows a validation error. */
+function status(f: FieldDef) {
+  return props.errors?.[f.key] ? undefined : f.status?.(form.value[f.key], form.value)
+}
 function toggleMulti(key: string, value: string | number, on: boolean) {
   const cur = new Set(((get(key) ?? []) as (string | number)[]).map(String))
   if (on) cur.add(String(value))
@@ -166,6 +171,8 @@ function toggleMulti(key: string, value: string | number, on: boolean) {
           :disabled="dis(f)"
           @update:model-value="set(f.key, $event)"
         />
+        <p v-if="f.status" class="text-xs" :class="status(f) ? ['mt-1', statusTone[status(f)!.tone]] : ''" aria-live="polite" :data-testid="`field-status-${f.key}`">{{ status(f)?.text }}</p>
+        <slot :name="`field-${f.key}`" :value="form[f.key]" :form="form" />
       </div>
     </template>
     <slot />

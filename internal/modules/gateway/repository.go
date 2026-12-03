@@ -97,13 +97,13 @@ type UnknownDevice struct {
 	Quarantined      bool       `json:"quarantined"`
 }
 
-func (r repo) listUnknown(ctx context.Context, protocolID string, limit, offset int) ([]UnknownDevice, error) {
+func (r repo) listUnknown(ctx context.Context, protocolID, uniqueID string, limit, offset int) ([]UnknownDevice, error) {
 	var out []UnknownDevice
 	err := r.db.ReadTx(ctx, database.System(), func(tx pgx.Tx) error {
 		rows, err := tx.Query(ctx, `SELECT unique_id, protocol, remote, first_seen, last_seen, count, quarantined_until,
 			  coalesce(quarantined_until > now(), false)
-			FROM unknown_devices WHERE ($1 = '' OR protocol = $1)
-			ORDER BY last_seen DESC, unique_id, protocol LIMIT $2 OFFSET $3`, protocolID, limit, offset)
+			FROM unknown_devices WHERE ($1 = '' OR protocol = $1) AND ($4 = '' OR unique_id = $4)
+			ORDER BY last_seen DESC, unique_id, protocol LIMIT $2 OFFSET $3`, protocolID, limit, offset, uniqueID)
 		if err != nil {
 			return err
 		}

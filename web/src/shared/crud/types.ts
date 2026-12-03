@@ -19,6 +19,12 @@ export type FieldType =
 
 export type FormModel = Record<string, unknown>
 
+/** Live, non-blocking feedback shown under a field while typing. */
+export interface FieldStatus {
+  tone: 'success' | 'warning' | 'info'
+  text: string
+}
+
 export interface FieldDef {
   key: string
   label: string
@@ -44,6 +50,8 @@ export interface FieldDef {
   validate?: (value: unknown, form: FormModel) => string | undefined
   /** Also run `validate` for empty values (cross-field rules such as "device or group"). */
   validateEmpty?: boolean
+  /** Live feedback for text fields (does not block saving; hidden while the field has an error). */
+  status?: (value: unknown, form: FormModel) => FieldStatus | undefined
 }
 
 export function resolveOptions(f: FieldDef): SelectOption<string | number>[] {
