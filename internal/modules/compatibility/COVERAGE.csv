@@ -21,8 +21,8 @@ PUT,/api/devices/{id},putDevicesId,SUPPORTED,TestUpstreamContract/putDevicesId;T
 DELETE,/api/devices/{id},deleteDevicesId,SUPPORTED,TestUpstreamContract/deleteDevicesId;TestAuthenticationModes;tests/compat:TestCrossTenantDenied;tests/compat:TestImportTraccarDatabase,
 PUT,/api/devices/{id}/accumulators,putDevicesIdAccumulators,SUPPORTED,TestUpstreamContract/putDevicesIdAccumulators,native PUT /positions/accumulators/{id}
 POST,/api/devices/{id}/image,postDevicesIdImage,UNSUPPORTED,TestUnsupportedRoutes,device images are not stored (no device image store; use /api/v1/media)
-POST,/api/share/device,postShareDevice,UNSUPPORTED,TestUnsupportedRoutes,upstream share tokens are login tokens for a temporary user; TrackCore shares are public links (/api/v1/shares)
-POST,/api/share/group,postShareGroup,UNSUPPORTED,TestUnsupportedRoutes,upstream share tokens are login tokens for a temporary user; TrackCore shares are public links (/api/v1/shares)
+POST,/api/share/device,postShareDevice,SUPPORTED,TestUpstreamContract/postShareDevice,native public share (POST /shares); the web UI opens /?token=<share token> as the public share page; read-only (no commands or reports)
+POST,/api/share/group,postShareGroup,SUPPORTED,TestUpstreamContract/postShareGroup,native public share (POST /shares) of the group; same token handling as postShareDevice
 GET,/api/groups,getGroups,SUPPORTED,TestUpstreamContract/getGroups;tests/compat:TestDifferentialReference,
 POST,/api/groups,postGroups,SUPPORTED,TestUpstreamContract/postGroups;tests/compat:TestManagerLoginFlow;tests/compat:TestDifferentialReference,
 GET,/api/groups/{id},getGroupsId,SUPPORTED,TestUpstreamContract/getGroupsId;tests/compat:TestImportTraccarDatabase;tests/compat:TestDifferentialImport,

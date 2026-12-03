@@ -34,7 +34,10 @@ type Config struct {
 	ReadBuffer      int
 	IdleTimeout     time.Duration
 	IdentifyTimeout time.Duration
-	WriteTimeout    time.Duration
+	// FrameTimeout closes a connection whose frame stays incomplete over
+	// several transmissions (see stallDetector); 0 disables the check.
+	FrameTimeout time.Duration
+	WriteTimeout time.Duration
 	// MaxDecodeErrors closes a connection after this many consecutive
 	// undecodable frames (default 16).
 	MaxDecodeErrors int
@@ -244,6 +247,7 @@ func (s *Server) serve(c *conn) string {
 	buf := make([]byte, 0, bufCap)
 	decodeErrors := 0
 	lastActivity := time.Now()
+	stall := newStallDetector(s.cfg.FrameTimeout)
 	for {
 		if s.draining.Load() {
 			return "drain"
@@ -276,9 +280,19 @@ func (s *Server) serve(c *conn) string {
 			lastActivity = time.Now()
 			sess.Touch(s.p.Now())
 			var reason string
+			received := len(buf)
 			buf, decodeErrors, reason = s.process(c, buf, decodeErrors)
 			if reason != "" {
 				return reason
+			}
+			// process may block on ingest backpressure: use the arrival time
+			if stall.observe(lastActivity, len(buf), len(buf) < received) {
+				counters.FrameTimeouts.Add(1)
+				s.p.Metrics.Frame(s.cfg.Protocol, "error")
+				s.p.Metrics.Error(s.cfg.Protocol, session.KindFrameTimeout)
+				s.p.RecordIn(sess, buf, "frame timeout: incomplete frame")
+				sess.CountError()
+				return "frame timeout"
 			}
 		}
 		if rerr != nil {

@@ -602,3 +602,47 @@ func TestTCPWithTLS(t *testing.T) {
 	}
 	_ = g2.Stop(context.Background())
 }
+
+// A connection stuck on an incomplete frame is closed although data keeps
+// arriving (which resets the idle timeout), so the device can reconnect.
+func TestTCPFrameTimeout(t *testing.T) {
+	e := newEnv(t, func(gc *config.GatewayConfig) { gc.FrameTimeout = config.Duration{Duration: 300 * time.Millisecond} }, nil)
+	c := e.dial()
+	c.send("LOGIN,dev1\n")
+	c.line()
+	for i := 0; i < 5; i++ { // 150 bytes without a delimiter (MaxFrame 256)
+		c.send(strings.Repeat("A", 30))
+		time.Sleep(100 * time.Millisecond)
+	}
+	c.expectClosed()
+	if n := e.g.Stats().Counters[gatewaytest.LineID].FrameTimeouts; n != 1 {
+		t.Fatalf("frame timeouts %d", n)
+	}
+	waitFor(t, "offline", func() bool { return e.statusCount("dev1", contracts.StatusOffline) == 1 })
+	c = e.dial()
+	c.send("LOGIN,dev1\nPOS,1,2,7\n")
+	if c.line() != "OK" || c.line() != "ACK,7" {
+		t.Fatal("device must recover after reconnecting")
+	}
+}
+
+// Malformed identifiers close the connection and never reach the device
+// lookup, the unknown-device store or the quarantine.
+func TestTCPInvalidIdentifier(t *testing.T) {
+	e := newEnv(t, nil, nil)
+	for _, id := range []string{"dev\x001", "dev\xff1", "dev\x1b1"} {
+		for i := 0; i < 4; i++ { // QuarantineAfter is 3
+			c := e.dial()
+			c.send("LOGIN," + id + "\n")
+			c.expectClosed()
+		}
+	}
+	if n := len(e.unknowns.list()); n != 0 {
+		t.Fatalf("%d malformed identifiers recorded", n)
+	}
+	c := e.dial()
+	c.send("LOGIN,dev1\n")
+	if c.line() != "OK" {
+		t.Fatal("valid device blocked after malformed identifiers")
+	}
+}

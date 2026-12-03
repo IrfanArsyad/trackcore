@@ -22,6 +22,8 @@ const (
 	KindLimit        = "connection_limit"
 	KindIdentTimeout = "identify_timeout"
 	KindIdle         = "idle_timeout"
+	KindFrameTimeout = "frame_timeout"
+	KindInvalidID    = "invalid_identifier"
 	KindTooLarge     = "frame_too_large"
 	KindDropped      = "dropped"
 	KindRateLimited  = "rate_limited"
@@ -46,6 +48,7 @@ type Counters struct {
 	Dropped       atomic.Uint64
 	IdentTimeouts atomic.Uint64
 	IdleTimeouts  atomic.Uint64
+	FrameTimeouts atomic.Uint64
 }
 
 // CounterSnapshot is the JSON view of Counters.
@@ -67,6 +70,7 @@ type CounterSnapshot struct {
 	Dropped       uint64 `json:"dropped"`
 	IdentTimeouts uint64 `json:"identifyTimeouts"`
 	IdleTimeouts  uint64 `json:"idleTimeouts"`
+	FrameTimeouts uint64 `json:"frameTimeouts"`
 }
 
 func (c *Counters) snapshot() CounterSnapshot {
@@ -75,7 +79,8 @@ func (c *Counters) snapshot() CounterSnapshot {
 		BytesOut: c.BytesOut.Load(), Positions: c.Positions.Load(), IngestOK: c.IngestOK.Load(),
 		IngestFailed: c.IngestFailed.Load(), AcksSent: c.AcksSent.Load(), AcksWithheld: c.AcksWithheld.Load(),
 		Unknown: c.Unknown.Load(), Quarantined: c.Quarantined.Load(), Dropped: c.Dropped.Load(),
-		IdentTimeouts: c.IdentTimeouts.Load(), IdleTimeouts: c.IdleTimeouts.Load()}
+		IdentTimeouts: c.IdentTimeouts.Load(), IdleTimeouts: c.IdleTimeouts.Load(),
+		FrameTimeouts: c.FrameTimeouts.Load()}
 }
 
 // Metrics adapts the shared Prometheus collectors (optional) and keeps

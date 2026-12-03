@@ -27,6 +27,12 @@ func TestConvertJEXLTable(t *testing.T) {
 		want any
 	}{
 		{"ignition ? speed > 5 : false", TypeBoolean, true},
+		// samplePos: 12.5 m/s = 24.298 kn, previous 1 m/s = 1.94384 kn
+		{"speed > 24 && speed < 25", TypeBoolean, true},
+		{"lastSpeed > 1.9 && lastSpeed < 2", TypeBoolean, true},
+		{"lastSpeed != null && speed - lastSpeed > 22", TypeBoolean, true},
+		{"lastSpeed ?? 0", TypeNumber, 1.94384},
+		{"knots(speed) > 24 && knots(speed) < 25", TypeBoolean, true},
 		{"fuel * 0.5", TypeNumber, 20.0},
 		{"adc1 / 1000.0", TypeNumber, 12.345},
 		{"adc1 / 1000", TypeNumber, 12.345},
@@ -62,6 +68,9 @@ func TestConvertJEXLTable(t *testing.T) {
 		{"empty(alarm)", TypeBoolean, false},
 		{"size(alarm) == 3", TypeBoolean, true},
 		{"missing ?: 7", TypeNumber, 7.0},
+		{"missing ? 1 : 0", TypeNumber, 0.0},
+		{"ignition ? 1 : 0", TypeNumber, 1.0},
+		{"lastSpeed ? 1 : 0", TypeNumber, 1.0},
 		{"fuel ?? 7", TypeNumber, 40.0},
 		{"10 % 4", TypeNumber, 2.0},
 		{"10L * 2.5d", TypeNumber, 25.0},
@@ -94,6 +103,39 @@ func TestConvertJEXLTable(t *testing.T) {
 		if r.Value != c.want {
 			t.Errorf("%q → %q: got %#v want %#v", c.jexl, conv.CEL, r.Value, c.want)
 		}
+	}
+}
+
+// Upstream speeds are knots: converted thresholds and results must keep
+// their meaning, and converting the output again must not scale twice.
+func TestConvertJEXLSpeedUnits(t *testing.T) {
+	e, check := checker(t)
+	for _, c := range []struct{ jexl, attribute, want string }{
+		{"speed > 50", "fast", "knots(speed) > 50.0"},
+		{"lastSpeed", "prev", "knots(last.speed)"},
+		{"speed * 2", "speed", "fromKnots(knots(speed) * 2.0)"},
+		{"obdSpeed / 1.852", "speed", "fromKnots(attributes.obdSpeed / 1.852)"},
+		{"knots(last.speed) > 5", "x", "knots(last.speed) > 5.0"},
+	} {
+		conv := ConvertJEXLFor(c.jexl, c.attribute, check)
+		if !conv.Supported || conv.CEL != c.want {
+			t.Errorf("%q: got %q %+v, want %q", c.jexl, conv.CEL, conv.Diagnostics, c.want)
+		}
+	}
+	for _, attribute := range []string{"fast", "speed"} {
+		once := ConvertJEXLFor("speed > 50 ? speed + 1 : knots(speed + 1)", attribute, check)
+		twice := ConvertJEXLFor(once.CEL, attribute, check)
+		if !once.Supported || once.CEL != twice.CEL {
+			t.Errorf("%s: not idempotent: %q then %q", attribute, once.CEL, twice.CEL)
+		}
+	}
+	conv := ConvertJEXLFor("50", "speed", check) // 50 kn = 25.7223 m/s
+	v, err := eval(t, e, conv.CEL, TypeNumber, Input{Position: samplePos()})
+	if f, ok := v.(float64); err != nil || !ok || f < 25.72 || f > 25.73 {
+		t.Fatalf("%q = %v, %v", conv.CEL, v, err)
+	}
+	if _, err := eval(t, e, "knots(attributes.alarm)", TypeNumber, Input{Position: samplePos()}); err == nil {
+		t.Fatal("knots() must reject strings")
 	}
 }
 

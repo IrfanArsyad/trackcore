@@ -29,6 +29,7 @@ export default {
     reports: 'Laporan',
     settings: 'Pengaturan',
     admin: 'Admin',
+    guide: 'Panduan',
     collapse: 'Ciutkan sidebar',
     expand: 'Bentangkan sidebar',
     openMenu: 'Buka navigasi',

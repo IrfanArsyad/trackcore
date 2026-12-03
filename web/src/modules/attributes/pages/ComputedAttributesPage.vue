@@ -60,7 +60,7 @@ const toPayload = (f: FormModel) => ({ ...f, priority: typeof f.priority === 'nu
       <code class="line-clamp-1 font-mono text-xs">{{ (row as ComputedAttribute).expression }}</code>
     </template>
     <template #form-extra="{ form, set }">
-      <ExpressionTools :expression="String(form.expression ?? '')" :type="String(form.type ?? 'number')" :disabled="!canWrite" @apply="set('expression', $event)" />
+      <ExpressionTools :expression="String(form.expression ?? '')" :type="String(form.type ?? 'number')" :attribute="String(form.attribute ?? '')" :disabled="!canWrite" @apply="set('expression', $event)" />
     </template>
   </ResourcePage>
   <AssignOwnersDialog

@@ -519,3 +519,28 @@ func TestStatusAndStats(t *testing.T) {
 		t.Fatal("unknown protocol running")
 	}
 }
+
+// tracking.registerUnknownRegex: only identifiers matching the whole pattern
+// are auto-registered (upstream default \w{3,15}).
+func TestRegisterUnknownFilter(t *testing.T) {
+	// rejected identifiers count towards the per-IP quarantine (3 in tests)
+	e := newEnv(t, func(gc *config.GatewayConfig) { gc.QuarantineAfter = 100 }, nil, func(d *Deps) {
+		d.Tracking.RegisterUnknown = true
+		d.Tracking.DefaultTenant = "11111111-1111-4111-8111-111111111111"
+		d.Tracking.RegisterUnknownRegex = `\w{3,15}`
+	})
+	e.dev.AllowRegister = true
+	for _, id := range []string{"ab", "toolong-identifier-x", "1234567890123456"} {
+		c := e.dial()
+		c.send("LOGIN," + id + "\n")
+		c.expectClosed()
+	}
+	if n := len(e.dev.Registered()); n != 0 {
+		t.Fatalf("%d devices registered outside the filter", n)
+	}
+	c := e.dial()
+	c.send("LOGIN,newdev123\n")
+	if c.line() != "OK" || len(e.dev.Registered()) != 1 {
+		t.Fatal("matching identifier not registered")
+	}
+}

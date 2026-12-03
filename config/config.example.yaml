@@ -66,6 +66,9 @@ tracking:
   maxPageSize: 5000
   registerUnknown: false        # auto-create unknown devices in defaultTenant
   defaultTenant: ""             # tenant UUID for registerUnknown
+  registerUnknownRegex: '\w{3,15}'   # identifiers that may be auto-registered (whole match, RE2)
+  registerUnknownCategory: ""   # icon category of auto-registered devices
+  registerUnknownGroup: ""      # group of auto-registered devices: UUID or upstream numeric id
   invalidFixPolicy: store       # store | reject | useLast
   useDeviceOdometer: false
   ignitionHours: true           # derive engine hours from ignition
@@ -98,6 +101,7 @@ gateway:
   idleTimeout: 10m
   writeTimeout: 10s
   identifyTimeout: 2m           # connection must identify a device within this time
+  frameTimeout: 2m              # close TCP connections stuck on an incomplete frame (0s = off)
   udpPeerTtl: 5m
   udpMaxPeers: 50000
   ingestWorkers: 8

@@ -17,7 +17,7 @@ Bab ini ditujukan untuk **administrator sistem**. Perintah dijalankan di termina
 
 Hasil pengujian yang tercatat saat manual ini ditulis (lihat `docs/RELEASE-GATE.md`):
 
-- **105 dari 117** operasi API Traccar 6.17.0 didukung; **12** dijawab "tidak didukung" (daftarnya di bawah).
+- **107 dari 117** operasi API Traccar 6.17.0 didukung; **10** dijawab "tidak didukung" (daftarnya di bawah).
 - Uji perbandingan langsung terhadap Traccar 6.17.0 asli: **0 perbedaan terbuka** (perbedaan yang tersisa sudah dinilai dapat diterima, misalnya selisih jarak tingkat sentimeter).
 - Impor dari basis data Traccar asli di **PostgreSQL 18** dan **MySQL 8.4**: 0 perbedaan terbuka. Satu perbedaan yang diterima: perangkat hasil impor berstatus **Tidak diketahui** sampai alatnya mengirim data ke TrackCore.
 
@@ -287,7 +287,8 @@ Cara autentikasi yang diterima API kompatibel:
 API kompatibel meniru Traccar, termasuk satuannya: kecepatan dalam **knot**, durasi laporan dalam milidetik, dan ID angka. Perbedaan yang tersisa:
 
 - Administrator melihat **semua** objek di tenant-nya pada daftar API (Traccar hanya menampilkan objek yang tertaut kecuali `all=true`).
-- Atribut terhitung dikembalikan dalam bentuk **CEL** yang tersimpan, bukan JEXL. Ekspresi JEXL yang dikirim ke API dikonversi ke CEL; bila tidak dapat dikonversi, permintaan ditolak dengan penjelasan.
+- Atribut terhitung dikembalikan dalam bentuk **CEL** yang tersimpan, bukan JEXL. Ekspresi JEXL yang dikirim ke API dikonversi ke CEL; bila tidak dapat dikonversi, permintaan ditolak dengan penjelasan. Satuan kecepatan tetap knot (`knots(speed)`), dan hasil rumus dibandingkan langsung dengan Traccar 6.17.0 asli pada posisi yang sama.
+- Berbagi perangkat/grup (`/api/share/device`, `/api/share/group`) membuat tautan **Berbagi lokasi** TrackCore (hanya baca, tanpa perintah dan laporan), bukan pengguna sementara. Tautan `/?token=…` yang dibuat aplikasi Traccar langsung membuka halaman berbagi publik.
 - Laporan via email (`/api/reports/*/mail`) dijawab "tidak didukung"; unduhan XLSX didukung.
 - `/api/statistics` tidak menghitung pengguna aktif, permintaan, email, SMS, dan geocoder (nilainya 0).
 - Penguncian setelah terlalu banyak gagal masuk mengikuti kebijakan TrackCore ([Bab 02](02-akun-preferensi.md#bila-masuk-gagal)).
@@ -296,22 +297,20 @@ API kompatibel meniru Traccar, termasuk satuannya: kecepatan dalam **knot**, dur
 
 ## Endpoint API Traccar yang tidak didukung
 
-Dua belas operasi berikut dijawab dengan HTTP **501** dan teks `Unsupported by TrackCore: <alasan>`:
+Sepuluh operasi berikut dijawab dengan HTTP **501** dan teks `Unsupported by TrackCore: <alasan>`:
 
 | No | Metode | Alamat | Alasan / alternatif |
 |---|---|---|---|
 | 1 | `POST` | `/api/devices/{id}/image` | Gambar perangkat tidak disimpan. Gunakan fitur **Media** ([Bab 17](17-berbagi-penerusan-media.md)). |
-| 2 | `POST` | `/api/share/device` | Berbagi Traccar memakai token masuk untuk pengguna sementara. TrackCore memakai tautan publik **Berbagi lokasi** ([Bab 17](17-berbagi-penerusan-media.md)). |
-| 3 | `POST` | `/api/share/group` | Sama seperti di atas. |
-| 4 | `POST` | `/api/server/file/{path}` | Operasi pemeliharaan server Java; tidak ada padanannya. |
-| 5 | `GET` | `/api/server/gc` | Operasi pemeliharaan server Java; tidak ada padanannya. |
-| 6 | `GET` | `/api/server/cache` | Operasi pemeliharaan server Java; tidak ada padanannya. |
-| 7 | `POST` | `/api/server/reboot` | Operasi pemeliharaan server Java; tidak ada padanannya. |
-| 8 | `GET` | `/api/session/{id}` | Administrator tidak dapat masuk sebagai pengguna lain (*impersonation*). Gunakan token API per pengguna. |
-| 9 | `POST` | `/api/notifications/send/{notificator}` | Pengiriman pesan bebas ke pengguna lewat saluran notifikasi tidak tersedia. |
-| 10 | `GET` | `/api/reports/devices/{type}` | Laporan daftar perangkat (spreadsheet) tidak ada. Gunakan ekspor perangkat ([Bab 03](03-perangkat-gps.md)). |
-| 11 | `GET` | `/api/stream/{deviceId}/{channel}/live.m3u8` | Siaran video langsung (HLS) belum tersedia. |
-| 12 | `GET` | `/api/stream/{deviceId}/{channel}/{index}.ts` | Siaran video langsung (HLS) belum tersedia. |
+| 2 | `POST` | `/api/server/file/{path}` | Operasi pemeliharaan server Java; tidak ada padanannya. |
+| 3 | `GET` | `/api/server/gc` | Operasi pemeliharaan server Java; tidak ada padanannya. |
+| 4 | `GET` | `/api/server/cache` | Operasi pemeliharaan server Java; tidak ada padanannya. |
+| 5 | `POST` | `/api/server/reboot` | Operasi pemeliharaan server Java; tidak ada padanannya. |
+| 6 | `GET` | `/api/session/{id}` | Administrator tidak dapat masuk sebagai pengguna lain (*impersonation*). Gunakan token API per pengguna. |
+| 7 | `POST` | `/api/notifications/send/{notificator}` | Pengiriman pesan bebas ke pengguna lewat saluran notifikasi tidak tersedia. |
+| 8 | `GET` | `/api/reports/devices/{type}` | Laporan daftar perangkat (spreadsheet) tidak ada. Gunakan ekspor perangkat ([Bab 03](03-perangkat-gps.md)). |
+| 9 | `GET` | `/api/stream/{deviceId}/{channel}/live.m3u8` | Siaran video langsung (HLS) belum tersedia. |
+| 10 | `GET` | `/api/stream/{deviceId}/{channel}/{index}.ts` | Siaran video langsung (HLS) belum tersedia. |
 
 Selain itu, varian **email** dari laporan Traccar (`/api/reports/*/mail`) juga dijawab 501, walaupun operasi laporannya sendiri didukung.
 
@@ -379,7 +378,7 @@ Pilih waktu sepi, misalnya Minggu dini hari WIB.
 - `trackcore import-traccar` dengan urutan `plan` → `run` → (`resume`) → `reconcile`; `rollback` membatalkan per batch. Sumber hanya dibaca.
 - Kata sandi lama tetap berlaku (`--credentials preserve`); 2FA, token, laporan terjadwal, antrean perintah, dan log audit tidak dibawa.
 - Posisi lebih tua dari `tracking.retentionDays` (bawaan 30 hari) dilewati; atur sebelum impor.
-- Traccar Manager, Traccar Client, dan skrip API Traccar tetap dapat dipakai lewat `/api` dan `/api/socket`; 12 operasi tidak didukung.
+- Traccar Manager, Traccar Client, dan skrip API Traccar tetap dapat dipakai lewat `/api` dan `/api/socket`; 10 operasi tidak didukung.
 - Jalankan uji coba paralel dengan beberapa alat nyata sebelum memindahkan seluruh armada.
 
 ## Lihat juga

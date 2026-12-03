@@ -117,9 +117,9 @@ Perbedaan penting yang harus Anda periksa setelah konversi:
 
 | Hal | Traccar (JEXL) | TrackCore (CEL) |
 |---|---|---|
-| Satuan kecepatan | knot | **m/detik**. Rumus yang membandingkan `speed` dengan angka knot harus disesuaikan (1 knot = 0,514 m/detik). |
+| Satuan kecepatan | knot | **m/detik**. Konverter menyesuaikannya otomatis: `speed > 50` menjadi `knots(speed) > 50.0`, dan rumus yang mengisi atribut `speed` dibungkus `fromKnots(...)`. Rumus yang Anda tulis langsung dalam CEL tetap memakai m/detik. Rumus yang **sudah** diimpor atau dikonversi sebelum versi ini tidak berubah; periksa angka batasnya. |
 | Atribut perangkat | nama langsung, mis. `fuelCapacity` | harus ditulis `device.fuelCapacity`. Konverter selalu menganggap nama langsung sebagai atribut posisi (`attributes.fuelCapacity`), jadi ubah manual. |
-| Nilai posisi sebelumnya | `lastSpeed`, `lastFuel` | `last.speed`, `last.fuel` |
+| Nilai posisi sebelumnya | `lastSpeed`, `lastFuel` | `knots(last.speed)`, `last.fuel` |
 | Pembagian | bilangan bulat bisa menghasilkan pembagian bulat | selalu pembagian desimal |
 | `math:round` | Java `Math.round` | `math.round` membulatkan setengah menjauhi nol (beda untuk angka negatif) |
 | Prioritas negatif | dijalankan di tahap awal | dijalankan paling akhir (satu tahap saja) |

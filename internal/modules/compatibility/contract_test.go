@@ -55,6 +55,9 @@ func (h *harness) stdNative() {
 		return 200, httpx.NewList([]obj{{"channel": "web"}, {"channel": "mail"}}, "")
 	})
 	n.on(http.MethodPost, "/notifications/test", func(r *http.Request, _ obj) (int, any) { return 204, nil })
+	n.on(http.MethodPost, "/shares", func(r *http.Request, _ obj) (int, any) {
+		return 201, obj{"id": "77777777-7777-4777-8777-777777777777", "token": "share-token-1"}
+	})
 	n.on(http.MethodPost, "/attributes/computed/convert-jexl", func(r *http.Request, b obj) (int, any) {
 		e := strOf(b["expression"])
 		if strings.Contains(e, "new(") {
@@ -206,6 +209,26 @@ func (h *harness) reseed() {
 // contractCases lists one case per supported upstream operation.
 func contractCases() []contractCase {
 	return []contractCase{
+		// ---- share (native public shares)
+		{op: "postShareDevice", method: "POST", path: "/api/share/device", body: "deviceId=10&expiration=2030-01-01T00%3A00%3A00.000Z", status: 200,
+			check: func(t *testing.T, h *harness, b []byte) {
+				if string(b) != "share-token-1" {
+					t.Fatalf("token %q", b)
+				}
+				in := bodyOf(t, h.nat.last("POST", "/shares"))
+				ids, _ := in["deviceIds"].([]any)
+				if len(ids) != 1 || ids[0] != h.dev.String() || in["expiresAt"] != "2030-01-01T00:00:00Z" || in["groupIds"] != nil {
+					t.Fatalf("native share %v", in)
+				}
+			}},
+		{op: "postShareGroup", method: "POST", path: "/api/share/group", body: "groupId=20", status: 200,
+			check: func(t *testing.T, h *harness, b []byte) {
+				in := bodyOf(t, h.nat.last("POST", "/shares"))
+				ids, _ := in["groupIds"].([]any)
+				if string(b) != "share-token-1" || len(ids) != 1 || ids[0] != h.grp.String() || in["expiresAt"] != nil {
+					t.Fatalf("token %q, native share %v", b, in)
+				}
+			}},
 		// ---- session
 		{op: "postSession", method: "POST", path: "/api/session", body: "email=admin%40example.com&password=secret-pass", hdr: []string{"token", ""}, status: 200,
 			check: func(t *testing.T, h *harness, b []byte) {

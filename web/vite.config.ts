@@ -3,7 +3,7 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath, URL } from 'node:url'
 import { brotliCompressSync, constants as zlib, gzipSync } from 'node:zlib'
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, searchForWorkspaceRoot, type Plugin } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
 
@@ -83,6 +83,8 @@ export default defineConfig({
   server: {
     // E2E runs disable HMR so file edits never reload a page mid-test.
     hmr: process.env.TRACKCORE_E2E ? false : undefined,
+    // the in-app user guide imports ../docs/manual (Markdown and screenshots)
+    fs: { allow: [searchForWorkspaceRoot(process.cwd()), fileURLToPath(new URL('../docs/manual', import.meta.url))] },
     proxy: {
       '/api': { target: backend, changeOrigin: false },
       '/ws': { target: backend.replace(/^http/, 'ws'), ws: true },

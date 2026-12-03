@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter } from 'vue-router'
 import { BellRing, CircleAlert, History, Info, TriangleAlert } from '@lucide/vue'
 import type { Event } from '@/shared/api/types'
 import { useCursorList } from '@/shared/composables/useQuery'
@@ -80,9 +81,28 @@ function showPending() {
 const detailOpen = ref(false)
 const selected = ref<Event | null>(null)
 function openDetail(e: Event) {
+  linkedId.value = null
   selected.value = e
   detailOpen.value = true
 }
+
+// /event/<id> links from e-mail and push notifications open that event
+const route = useRoute()
+const router = useRouter()
+const linkedId = ref<string | null>(null)
+watch(
+  () => route.query.event,
+  (id) => {
+    if (typeof id !== 'string' || !/^[0-9a-f-]{36}$/i.test(id)) return
+    selected.value = null
+    linkedId.value = id
+    detailOpen.value = true
+  },
+  { immediate: true },
+)
+watch(detailOpen, (o) => {
+  if (!o && route.query.event) void router.replace({ query: { ...route.query, event: undefined } })
+})
 </script>
 
 <template>
@@ -131,6 +151,6 @@ function openDetail(e: Event) {
       </template>
     </DataTable>
 
-    <EventDetailDialog v-model:open="detailOpen" :event-id="selected?.id ?? null" :preview="selected" />
+    <EventDetailDialog v-model:open="detailOpen" :event-id="selected?.id ?? linkedId" :preview="selected" />
   </div>
 </template>

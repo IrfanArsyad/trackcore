@@ -1,6 +1,6 @@
 # Differential report — TrackCore adapter vs Traccar 6.17.0
 
-Generated 2026-11-26T15:57:46Z against `traccar/traccar:6.17.0` (http://127.0.0.1:18082, isolated container, synthetic data).
+Generated 2026-12-02T06:04:01Z against `traccar/traccar:6.17.0` (http://127.0.0.1:18092, isolated container, synthetic data).
 
 Exchanges: 30. Differences: 50 (accepted 50).
 
@@ -94,4 +94,4 @@ Classes: **bug** = must be fixed (fails the test); **open** = open gap; **accept
 | accepted | GET /api/reports/trips | `[0].averageSpeed` | `16.19008` | `16.19004` | centimetre precision of TrackCore distances: averageSpeed = distance / duration (e.g. 3997.87961 m vs 3997.87 m over 480 s → 16.19008 vs 16.19004 kn) |
 | accepted | GET /api/reports/trips | `[0].distance` | `3997.87961` | `3997.87` | centimetre precision of TrackCore distances |
 | accepted | GET /api/reports/trips | `[0].endOdometer` | `3997.87961` | `3997.87` | centimetre precision of TrackCore distances |
-| accepted | GET /api/devices/{unknown} | `` | `{"message":"Not Found","status":"404","url":"http://127.0.0.1:18082/api/devices/987654"}` | `null` | both 404; upstream body is the Jetty error page, TrackCore sends an empty body |
+| accepted | GET /api/devices/{unknown} | `` | `{"message":"Not Found","status":"404","url":"http://127.0.0.1:18092/api/devices/987654"}` | `null` | both 404; upstream body is the Jetty error page, TrackCore sends an empty body |

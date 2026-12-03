@@ -370,7 +370,7 @@ func copyMap(m map[string]any) map[string]any {
 }
 
 // ConvertJEXL converts an upstream JEXL expression to CEL (TC-12-006).
-func (s *Service) ConvertJEXL(ctx context.Context, expr string) (Conversion, error) {
+func (s *Service) ConvertJEXL(ctx context.Context, expr, attribute string) (Conversion, error) {
 	if _, err := auth.Require(ctx); err != nil {
 		return Conversion{}, err
 	}
@@ -380,7 +380,7 @@ func (s *Service) ConvertJEXL(ctx context.Context, expr string) (Conversion, err
 	if len(expr) > MaxJEXLLength {
 		return Conversion{}, httpx.Invalid("expression", "too long")
 	}
-	return ConvertJEXL(expr, func(celSrc string) error {
+	return ConvertJEXLFor(expr, attribute, func(celSrc string) error {
 		_, err := s.engine.compile(celSrc, TypeString)
 		return err
 	}), nil

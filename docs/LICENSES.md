@@ -132,6 +132,7 @@ Runtime packages are bundled into the embedded UI (`internal/webassets/dist`):
 | @lucide/vue | 1.81.0 | icons | ISC |
 | maplibre-gl | 5.24.1 | maps (WebGL) | BSD-3-Clause |
 | @maplibre/maplibre-gl-style-spec | 24.10.0 | map style validation (dev/test of `public/map-styles/vivid.json`) | ISC |
+| marked | 18.3.0 | Markdown rendering of the in-app user guide (docs/manual) | MIT |
 | echarts | 6.1.0 | charts | Apache-2.0 (ships its own NOTICE, reproduced in the bundle notice) |
 | @fontsource-variable/inter | 5.3.0 | font (self-hosted, no CDN) | OFL-1.1 |
 

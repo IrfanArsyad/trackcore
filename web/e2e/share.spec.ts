@@ -58,4 +58,16 @@ test.describe('public share page', () => {
     await page.getByRole('button', { name: 'Retry' }).click()
     await expect(page.getByTestId('share-empty')).toBeVisible()
   })
+
+  test('opens links created by Traccar clients (/?token=<share token>) without a session', async ({ page }) => {
+    const token = 'A'.repeat(21) + '-_' + 'b'.repeat(20) // 43 base64url characters
+    const mock = new MockApi({ loggedIn: false })
+    await mock.install(page)
+    mock.on('GET', new RegExp(`^/public/share/${token}$`), () => ({
+      body: [{ name: 'Toyota Hilux', latitude: -6.2, longitude: 106.82, speed: 0, course: 0, fixTime: new Date().toISOString(), status: 'online' }],
+    }))
+    await page.goto(`/?token=${token}`)
+    await expect(page).toHaveURL(new RegExp(`/share/${token}$`))
+    await expect(page.getByTestId('share-list')).toContainText('Toyota Hilux')
+  })
 })

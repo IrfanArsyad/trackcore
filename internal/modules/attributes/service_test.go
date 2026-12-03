@@ -357,7 +357,7 @@ func TestPermissions(t *testing.T) {
 	if _, err := h.svc.Get(context.Background(), a.ID); !errors.Is(err, httpx.ErrUnauthenticated) {
 		t.Fatalf("anonymous: %v", err)
 	}
-	if _, err := h.svc.ConvertJEXL(context.Background(), "1"); !errors.Is(err, httpx.ErrUnauthenticated) {
+	if _, err := h.svc.ConvertJEXL(context.Background(), "1", ""); !errors.Is(err, httpx.ErrUnauthenticated) {
 		t.Fatalf("anonymous convert: %v", err)
 	}
 	// cross-tenant admin

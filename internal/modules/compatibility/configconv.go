@@ -242,9 +242,9 @@ var keyRules = map[string]keyRule{
 	"database.saveEmpty":                       unsupported("positions without location are always stored"),
 	"database.throttleUnknown":                 unsupported("unknown identifiers are rate limited (gateway.unknownRateLimit)"),
 	"database.registerUnknown":                 mapped("tracking.registerUnknown", cBool),
-	"database.registerUnknown.defaultCategory": unsupported("auto-registered devices use the default category"),
-	"database.registerUnknown.defaultGroupId":  unsupported("auto-registered devices are created without group"),
-	"database.registerUnknown.regex":           unsupported("identifier filtering for auto-registration is not implemented"),
+	"database.registerUnknown.defaultCategory": mapped("tracking.registerUnknownCategory", cStr),
+	"database.registerUnknown.defaultGroupId":  mapped("tracking.registerUnknownGroup", cStr), // legacy ids are kept by the importer
+	"database.registerUnknown.regex":           mapped("tracking.registerUnknownRegex", cStr),
 	"database.positionPeriod":                  unsupported("position retention: tracking.retentionDays (days)"),
 	"database.positionBatchInterval":           unsupported("positions are inserted per frame in pipelined batches"),
 	"database.positionBatchSize":               unsupported("positions are inserted per frame in pipelined batches"),

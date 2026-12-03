@@ -47,6 +47,15 @@ const MaxJEXLLength = 4096
 // ConvertJEXL converts a JEXL expression to CEL source. When check is non-nil
 // the converted output is compiled with it and failures become diagnostics.
 func ConvertJEXL(src string, check func(string) error) Conversion {
+	return ConvertJEXLFor(src, "", check)
+}
+
+// ConvertJEXLFor converts the expression of a computed attribute whose target
+// is attribute. Upstream speeds are knots and TrackCore's are m/s: speed
+// inputs become knots(speed) and a result stored in the speed field is
+// wrapped in fromKnots(). Both calls are recognised in the input, so
+// converting an already converted expression never scales twice.
+func ConvertJEXLFor(src, attribute string, check func(string) error) Conversion {
 	c := &converter{src: src}
 	conv := Conversion{Diagnostics: []Diagnostic{}}
 	if strings.TrimSpace(src) == "" {
@@ -72,6 +81,10 @@ func ConvertJEXL(src string, check func(string) error) Conversion {
 	conv.Diagnostics = append(conv.Diagnostics, c.diags...)
 	if c.hasError() {
 		return conv
+	}
+	if call, ok := node.(*jCall); attribute == "speed" && !(ok && call.ns == "" && call.name == "fromKnots") {
+		out.code = "fromKnots(" + out.code + ")"
+		conv.Diagnostics = append(conv.Diagnostics, Diagnostic{SeverityInfo, "the result is converted from knots to m/s with fromKnots()", 0})
 	}
 	conv.CEL = out.code
 	if check != nil {
@@ -770,6 +783,20 @@ type converter struct {
 	src         string
 	diags       []Diagnostic
 	warnedSpeed bool
+	// rawSpeed is set inside knots(...), whose argument is already m/s.
+	rawSpeed bool
+}
+
+// speedRef converts a reference to a stored speed (m/s) to upstream knots.
+func (c *converter) speedRef(at int, code string) string {
+	if c.rawSpeed {
+		return code
+	}
+	if !c.warnedSpeed {
+		c.warnedSpeed = true
+		c.diags = append(c.diags, Diagnostic{SeverityInfo, "speed is stored in m/s; converted with knots() to keep the upstream values in knots", at})
+	}
+	return "knots(" + code + ")"
 }
 
 func (c *converter) errorf(at int, format string, args ...any) {
@@ -909,6 +936,12 @@ func (c *converter) emit(n jnode) emitted {
 		a := c.emit(x.a)
 		b := c.emit(x.b)
 		cc := c.truthy(x.c.pos(), cond)
+		if _, bare := x.c.(*jIdent); bare && cond.path != "" {
+			// JEXL protects a bare variable used as ternary condition: an
+			// undefined attribute selects the else branch instead of failing
+			// (verified against Traccar 6.17.0, tests/compat EVAL exchanges).
+			cc = "has(" + cond.path + ") && " + paren(cc)
+		}
 		kind := a.kind
 		if a.kind != b.kind {
 			kind = kDyn
@@ -921,6 +954,9 @@ func (c *converter) emit(n jnode) emitted {
 	case *jMethod:
 		return c.emitMethod(x)
 	case *jMember:
+		if id, ok := x.x.(*jIdent); ok && c.rawSpeed && id.name == "last" && x.name == "speed" && !x.nullSafe {
+			return emitted{code: "last.speed", kind: kDyn, path: "last.speed"}
+		}
 		v := c.emit(x.x)
 		if x.nullSafe {
 			c.errorf(x.at, "null-safe navigation (?.) is not supported")
@@ -964,19 +1000,18 @@ func paren(s string) string {
 	return "(" + s + ")"
 }
 
-var simpleRef = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*|\['(?:[^'\\]|\\.)*'\])*$|^-?[0-9.]+(e[+-]?[0-9]+)?$|^'(?:[^'\\]|\\.)*'$`)
+var simpleRef = regexp.MustCompile(`^knots\([A-Za-z.]+\)$|^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*|\['(?:[^'\\]|\\.)*'\])*$|^-?[0-9.]+(e[+-]?[0-9]+)?$|^'(?:[^'\\]|\\.)*'$`)
 
 func isSimpleRef(s string) bool { return simpleRef.MatchString(s) }
 
 func (c *converter) emitIdent(x *jIdent) emitted {
 	if k, ok := fieldKind(x.name); ok {
-		if x.name == "speed" && !c.warnedSpeed {
-			c.warnedSpeed = true
-			c.diags = append(c.diags, Diagnostic{SeverityInfo, "speed is in m/s in TrackCore (upstream Traccar uses knots); adjust thresholds (1 knot = 0.514444 m/s)", x.at})
-		}
 		code := x.name
-		if x.name == "id" {
+		switch x.name {
+		case "id":
 			code = "double(id)"
+		case "speed":
+			code = c.speedRef(x.at, code)
 		}
 		return emitted{code: code, kind: k, field: x.name}
 	}
@@ -985,6 +1020,9 @@ func (c *converter) emitIdent(x *jIdent) emitted {
 		if unicode.IsUpper(r) {
 			key := string(unicode.ToLower(r)) + x.name[4+utf8.RuneLen(r):]
 			p := mapRef("last", key)
+			if key == "speed" {
+				return emitted{code: c.speedRef(x.at, p), kind: kNum, path: p}
+			}
 			return emitted{code: p, kind: kDyn, path: p}
 		}
 	}
@@ -1119,13 +1157,13 @@ func (c *converter) emitBinary(x *jBinary) emitted {
 	case "?:":
 		if l.path != "" {
 			c.warnf(x.at, "elvis operator converted to presence check; JEXL also treats false/0/empty values as missing")
-			return emitted{code: "has(" + l.path + ") ? " + l.path + " : " + paren(r.code), kind: kDyn}
+			return emitted{code: "has(" + l.path + ") ? " + l.code + " : " + paren(r.code), kind: kDyn}
 		}
 		c.warnf(x.at, "elvis operator on a non-attribute value always yields the left operand")
 		return l
 	case "??":
 		if l.path != "" {
-			return emitted{code: "has(" + l.path + ") ? " + l.path + " : " + paren(r.code), kind: kDyn}
+			return emitted{code: "has(" + l.path + ") ? " + l.code + " : " + paren(r.code), kind: kDyn}
 		}
 		return l
 	}
@@ -1145,10 +1183,13 @@ func (c *converter) asString(at int, v emitted) string {
 func (c *converter) asInt(v emitted) string { return "int(" + v.code + ")" }
 
 func (c *converter) emitCall(x *jCall) emitted {
+	outerRaw := c.rawSpeed
+	c.rawSpeed = x.ns == "" && x.name == "knots"
 	args := make([]emitted, len(x.args))
 	for i, a := range x.args {
 		args[i] = c.emit(a)
 	}
+	c.rawSpeed = outerRaw
 	want := func(n int) bool {
 		if len(args) != n {
 			c.errorf(x.at, "%s expects %d argument(s), got %d", x.name, n, len(args))
@@ -1158,6 +1199,11 @@ func (c *converter) emitCall(x *jCall) emitted {
 	}
 	if x.ns == "" {
 		switch x.name {
+		case "knots", "fromKnots":
+			if !want(1) {
+				return emitted{code: "0.0", kind: kNum}
+			}
+			return emitted{code: x.name + "(" + args[0].code + ")", kind: kNum}
 		case "empty":
 			if !want(1) {
 				return emitted{code: "false", kind: kBool}

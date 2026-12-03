@@ -58,7 +58,10 @@ Defaults (upstream-compatible):
 
 The full upstream port list is in `parity/upstream/ports.csv`.
 
-To enable a protocol:
+The setup wizard (`-protocols name:port,...`) writes the ports that
+`compose.yaml` does not publish to `compose.override.yaml`, which Docker
+Compose loads automatically. It never replaces an override file you wrote
+yourself. To enable a protocol later:
 
 1. `config.yaml`: `protocols.<id>: {enabled: true, port: <p>, transports: [tcp|udp]}`
    — the loader rejects port collisions with the web port or other

@@ -64,6 +64,8 @@ type TestResult struct {
 // ConvertInput is the body of POST /attributes/computed/convert-jexl.
 type ConvertInput struct {
 	Expression string `json:"expression"`
+	// Attribute is the optional target; results for "speed" are converted.
+	Attribute string `json:"attribute"`
 }
 
 // ListFilter filters attribute listings.

@@ -764,7 +764,7 @@ func (m *Module) attributeTest(w http.ResponseWriter, r *http.Request) {
 		m.fail(w, r, KindDevice, err)
 		return
 	}
-	cel, err := m.convertJEXL(r, strOf(u["expression"]))
+	cel, _, err := m.convertJEXL(r, strOf(u["expression"]), "")
 	if err != nil {
 		m.fail(w, r, KindAttribute, err)
 		return

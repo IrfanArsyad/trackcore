@@ -21,6 +21,8 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/prometheus/client_golang/prometheus"
 
+	"gopkg.in/yaml.v3"
+
 	"trackcore/internal/core/config"
 	"trackcore/internal/core/eventbus"
 	"trackcore/internal/core/metrics"
@@ -450,6 +452,85 @@ func TestWizardWriteFiles(t *testing.T) {
 	}
 	if _, err := config.Load(cfgPath); err != nil {
 		t.Fatalf("written config does not load: %v", err)
+	}
+}
+
+func TestWizardComposeOverride(t *testing.T) {
+	gen := func(protos map[string]int, tr map[string][]string) WizardOutput {
+		t.Helper()
+		out, err := Generate(WizardInput{PublicURL: "https://x.org", Protocols: protos, Transports: tr}, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return out
+	}
+	defaults := gen(map[string]int{"gt06": 5023, "teltonika": 5027, "osmand": 5055},
+		map[string][]string{"gt06": {"tcp"}, "teltonika": {"tcp", "udp"}, "osmand": {"http"}})
+	if defaults.Override != nil {
+		t.Fatalf("override not needed: %s", defaults.Override)
+	}
+	extra := gen(map[string]int{"gt06": 6023, "h02": 5013}, map[string][]string{"gt06": {"tcp"}, "h02": {"tcp", "udp"}})
+	var c composeFile
+	if err := yaml.Unmarshal(extra.Override, &c); err != nil {
+		t.Fatal(err)
+	}
+	if got := strings.Join(c.Services["trackcore"].Ports, ","); got != "6023:6023/tcp,5013:5013/tcp,5013:5013/udp" {
+		t.Fatalf("ports %s", got)
+	}
+
+	// the constant must match what compose.yaml really publishes
+	var base composeFile
+	if err := yaml.Unmarshal(readFile(t, "compose.yaml"), &base); err != nil {
+		t.Fatal(err)
+	}
+	published := 0
+	for _, p := range base.Services["trackcore"].Ports {
+		if strings.Contains(p, "TRACKCORE_HTTP_PORT") {
+			continue
+		}
+		published++
+		if _, port, _ := strings.Cut(p, ":"); !composePorts[port] {
+			t.Errorf("compose.yaml publishes %s, missing in composePorts", p)
+		}
+	}
+	if published != len(composePorts) {
+		t.Errorf("compose.yaml publishes %d device ports, composePorts has %d", published, len(composePorts))
+	}
+
+	// generated files are replaced only with overwrite, emptied when stale
+	dir := t.TempDir()
+	path := filepath.Join(dir, "compose.override.yaml")
+	if _, _, err := WriteFiles(dir, extra, false); err != nil {
+		t.Fatal(err)
+	}
+	if b, _ := os.ReadFile(path); !bytes.Equal(b, extra.Override) {
+		t.Fatalf("override %s", b)
+	}
+	if _, _, err := WriteFiles(dir, defaults, true); err != nil {
+		t.Fatal(err)
+	}
+	if b, _ := os.ReadFile(path); strings.Contains(string(b), "5013") || !strings.HasPrefix(string(b), overrideHeader) {
+		t.Fatalf("stale ports kept: %s", b)
+	}
+
+	// the operator's own file is never replaced and nothing else is written
+	own := t.TempDir()
+	path = filepath.Join(own, "compose.override.yaml")
+	custom := []byte("services: {db: {mem_limit: 4g}}\n")
+	if err := os.WriteFile(path, custom, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := WriteFiles(own, extra, true); !errors.Is(err, ErrCustomOverride) {
+		t.Fatalf("custom override: %v", err)
+	}
+	if entries, _ := os.ReadDir(own); len(entries) != 1 {
+		t.Fatalf("files written despite the conflict: %v", entries)
+	}
+	if _, _, err := WriteFiles(own, defaults, true); err != nil {
+		t.Fatal(err)
+	}
+	if b, _ := os.ReadFile(path); !bytes.Equal(b, custom) {
+		t.Fatalf("custom override changed: %s", b)
 	}
 }
 
