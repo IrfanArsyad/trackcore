@@ -533,7 +533,7 @@ func (imp *importer) plan(ctx context.Context) error {
 	}
 	// computed attributes: JEXL conversion diagnostics
 	for _, r := range imp.rows["attribute"] {
-		if _, err := imp.convertJEXL(ctx, r.str("expression")); err != nil {
+		if _, err := imp.convertJEXL(ctx, r); err != nil {
 			imp.rep.issue("attribute", r.ID, "error", "%v", err)
 		}
 	}
@@ -646,9 +646,15 @@ func (imp *importer) credentialPlan(r SrcRow) string {
 	return "reissue"
 }
 
-func (imp *importer) convertJEXL(ctx context.Context, expr string) (string, error) {
+// convertJEXL converts a computed attribute row and reports every converter
+// message, so changed semantics can be reviewed in the plan and run reports.
+func (imp *importer) convertJEXL(ctx context.Context, row SrcRow) (string, error) {
 	r, _ := http.NewRequestWithContext(imp.ctx(ctx), http.MethodPost, "/", nil)
-	return imp.m.convertJEXL(r, expr)
+	cel, diags, err := imp.m.convertJEXL(r, row.str("expression"), row.str("attribute"))
+	for _, d := range diags {
+		imp.rep.issue("attribute", row.ID, d.Severity, "%s", d.Message)
+	}
+	return cel, err
 }
 
 // ---------------------------------------------------------------- batches
@@ -1131,7 +1137,7 @@ func (imp *importer) importOne(ctx context.Context, x *xf, name string, r SrcRow
 		}
 		mode = imp.credentialPlan(r)
 	case "attribute":
-		cel, err := imp.convertJEXL(ctx, r.str("expression"))
+		cel, err := imp.convertJEXL(ctx, r)
 		if err != nil {
 			ent.Skipped++
 			imp.rep.issue(name, r.ID, "error", "%v (original: %s)", err, r.str("expression"))

@@ -401,7 +401,7 @@
       "reference": {
         "message": "Not Found",
         "status": "404",
-        "url": "http://127.0.0.1:18082/api/devices/987654"
+        "url": "http://127.0.0.1:18092/api/devices/987654"
       },
       "trackcore": null,
       "class": "accepted",
@@ -409,8 +409,8 @@
     }
   ],
   "exchanges": 30,
-  "generatedAt": "2026-11-26T15:57:46Z",
-  "reference": "traccar/traccar:6.17.0 at http://127.0.0.1:18082",
+  "generatedAt": "2026-12-02T06:04:01Z",
+  "reference": "traccar/traccar:6.17.0 at http://127.0.0.1:18092",
   "results": [
     {
       "endpoint": "POST /api/session",
@@ -504,15 +504,15 @@
           "readonly": false,
           "registration": false,
           "storageSpace": [
-            994158600192,
+            984904110080,
             1081101176832,
-            994158600192,
+            984904110080,
             1081101176832,
-            994158600192,
+            984904110080,
             1081101176832,
-            994158600192,
+            984904110080,
             1081101176832,
-            994158600192,
+            984904110080,
             1081101176832
           ],
           "textEnabled": false,
@@ -567,7 +567,7 @@
         "body": {
           "attributes": {},
           "groupId": 0,
-          "id": 9,
+          "id": 1,
           "name": "Diff group"
         }
       },
@@ -594,15 +594,15 @@
           "contact": null,
           "disabled": false,
           "expirationTime": null,
-          "groupId": 9,
-          "id": 9,
+          "groupId": 1,
+          "id": 1,
           "lastUpdate": null,
           "model": null,
           "name": "Diff device",
           "phone": null,
           "positionId": 0,
           "status": "offline",
-          "uniqueId": "diff-243158644"
+          "uniqueId": "diff-638696683"
         }
       },
       "trackcore": {
@@ -624,7 +624,7 @@
           "phone": null,
           "positionId": 0,
           "status": "unknown",
-          "uniqueId": "diff-243158644"
+          "uniqueId": "diff-638696683"
         }
       }
     },
@@ -637,7 +637,7 @@
           "attributes": {},
           "calendarId": 0,
           "description": null,
-          "id": 9,
+          "id": 1,
           "name": "Diff zone"
         }
       },
@@ -669,7 +669,7 @@
         "body": {
           "attributes": {},
           "data": "QkVHSU46VkNBTEVOREFSDQpWRVJTSU9OOjIuMA0KUFJPRElEOi0vL2RpZmYvL0VODQpCRUdJTjpWRVZFTlQNClVJRDpkaWZmDQpEVFNUQVJUOjIwMjUwMTA2VDA4MDAwMFoNCkRURU5EOjIwMjUwMTA2VDE3MDAwMFoNClJSVUxFOkZSRVE9REFJTFkNCkVORDpWRVZFTlQNCkVORDpWQ0FMRU5EQVINCg==",
-          "id": 9,
+          "id": 1,
           "name": "Diff cal"
         }
       },
@@ -689,9 +689,9 @@
         "status": 200,
         "body": {
           "attributes": {},
-          "id": 9,
+          "id": 1,
           "name": "Diff driver",
-          "uniqueId": "diff-243158644-drv"
+          "uniqueId": "diff-638696683-drv"
         }
       },
       "trackcore": {
@@ -700,7 +700,7 @@
           "attributes": {},
           "id": 1,
           "name": "Diff driver",
-          "uniqueId": "diff-243158644-drv"
+          "uniqueId": "diff-638696683-drv"
         }
       }
     },
@@ -710,7 +710,7 @@
         "status": 200,
         "body": {
           "attributes": {},
-          "id": 9,
+          "id": 1,
           "name": "Oil",
           "period": 1000.0,
           "start": 0.0,
@@ -745,16 +745,16 @@
               "totalDistance": 0.0
             },
             "course": 225.0,
-            "deviceId": 9,
-            "deviceTime": "2026-11-26T15:42:32.000+00:00",
-            "fixTime": "2026-11-26T15:42:32.000+00:00",
+            "deviceId": 1,
+            "deviceTime": "2026-12-02T05:48:48.000+00:00",
+            "fixTime": "2026-12-02T05:48:48.000+00:00",
             "geofenceIds": null,
-            "id": 73,
+            "id": 1,
             "latitude": 48.86,
             "longitude": 2.36,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:32.074+00:00",
+            "serverTime": "2026-12-02T06:03:48.911+00:00",
             "speed": 5.0,
             "valid": true
           },
@@ -769,16 +769,16 @@
               "totalDistance": 666.263005862621
             },
             "course": 225.0,
-            "deviceId": 9,
-            "deviceTime": "2026-11-26T15:43:32.000+00:00",
-            "fixTime": "2026-11-26T15:43:32.000+00:00",
+            "deviceId": 1,
+            "deviceTime": "2026-12-02T05:49:48.000+00:00",
+            "fixTime": "2026-12-02T05:49:48.000+00:00",
             "geofenceIds": null,
-            "id": 74,
+            "id": 2,
             "latitude": 48.855,
             "longitude": 2.355,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:32.550+00:00",
+            "serverTime": "2026-12-02T06:03:49.121+00:00",
             "speed": 10.0,
             "valid": true
           },
@@ -793,18 +793,18 @@
               "totalDistance": 1319.2202574711328
             },
             "course": 225.0,
-            "deviceId": 9,
-            "deviceTime": "2026-11-26T15:44:32.000+00:00",
-            "fixTime": "2026-11-26T15:44:32.000+00:00",
+            "deviceId": 1,
+            "deviceTime": "2026-12-02T05:50:48.000+00:00",
+            "fixTime": "2026-12-02T05:50:48.000+00:00",
             "geofenceIds": [
-              9
+              1
             ],
-            "id": 75,
+            "id": 3,
             "latitude": 48.8501,
             "longitude": 2.3501,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:32.788+00:00",
+            "serverTime": "2026-12-02T06:03:49.302+00:00",
             "speed": 12.0,
             "valid": true
           },
@@ -819,18 +819,18 @@
               "totalDistance": 1332.5461167224048
             },
             "course": 225.0,
-            "deviceId": 9,
-            "deviceTime": "2026-11-26T15:45:32.000+00:00",
-            "fixTime": "2026-11-26T15:45:32.000+00:00",
+            "deviceId": 1,
+            "deviceTime": "2026-12-02T05:51:48.000+00:00",
+            "fixTime": "2026-12-02T05:51:48.000+00:00",
             "geofenceIds": [
-              9
+              1
             ],
-            "id": 76,
+            "id": 4,
             "latitude": 48.85,
             "longitude": 2.35,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:32.963+00:00",
+            "serverTime": "2026-12-02T06:03:49.467+00:00",
             "speed": 8.0,
             "valid": true
           },
@@ -845,16 +845,16 @@
               "totalDistance": 1998.849332408116
             },
             "course": 225.0,
-            "deviceId": 9,
-            "deviceTime": "2026-11-26T15:46:32.000+00:00",
-            "fixTime": "2026-11-26T15:46:32.000+00:00",
+            "deviceId": 1,
+            "deviceTime": "2026-12-02T05:52:48.000+00:00",
+            "fixTime": "2026-12-02T05:52:48.000+00:00",
             "geofenceIds": null,
-            "id": 77,
+            "id": 5,
             "latitude": 48.845,
             "longitude": 2.345,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:33.171+00:00",
+            "serverTime": "2026-12-02T06:03:49.630+00:00",
             "speed": 40.0,
             "valid": true
           },
@@ -869,16 +869,16 @@
               "totalDistance": 2665.172652806253
             },
             "course": 225.0,
-            "deviceId": 9,
-            "deviceTime": "2026-11-26T15:47:32.000+00:00",
-            "fixTime": "2026-11-26T15:47:32.000+00:00",
+            "deviceId": 1,
+            "deviceTime": "2026-12-02T05:53:48.000+00:00",
+            "fixTime": "2026-12-02T05:53:48.000+00:00",
             "geofenceIds": null,
-            "id": 78,
+            "id": 6,
             "latitude": 48.84,
             "longitude": 2.34,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:33.456+00:00",
+            "serverTime": "2026-12-02T06:03:49.809+00:00",
             "speed": 45.0,
             "valid": true
           },
@@ -893,16 +893,16 @@
               "totalDistance": 3331.5160777849837
             },
             "course": 225.0,
-            "deviceId": 9,
-            "deviceTime": "2026-11-26T15:48:32.000+00:00",
-            "fixTime": "2026-11-26T15:48:32.000+00:00",
+            "deviceId": 1,
+            "deviceTime": "2026-12-02T05:54:48.000+00:00",
+            "fixTime": "2026-12-02T05:54:48.000+00:00",
             "geofenceIds": null,
-            "id": 79,
+            "id": 7,
             "latitude": 48.835,
             "longitude": 2.335,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:33.711+00:00",
+            "serverTime": "2026-12-02T06:03:49.991+00:00",
             "speed": 42.0,
             "valid": true
           },
@@ -917,16 +917,16 @@
               "totalDistance": 3997.8796072099467
             },
             "course": 225.0,
-            "deviceId": 9,
-            "deviceTime": "2026-11-26T15:49:32.000+00:00",
-            "fixTime": "2026-11-26T15:49:32.000+00:00",
+            "deviceId": 1,
+            "deviceTime": "2026-12-02T05:55:48.000+00:00",
+            "fixTime": "2026-12-02T05:55:48.000+00:00",
             "geofenceIds": null,
-            "id": 80,
+            "id": 8,
             "latitude": 48.83,
             "longitude": 2.33,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:33.895+00:00",
+            "serverTime": "2026-12-02T06:03:50.179+00:00",
             "speed": 0.0,
             "valid": true
           },
@@ -941,16 +941,16 @@
               "totalDistance": 3997.8796072099467
             },
             "course": 225.0,
-            "deviceId": 9,
-            "deviceTime": "2026-11-26T15:50:32.000+00:00",
-            "fixTime": "2026-11-26T15:50:32.000+00:00",
+            "deviceId": 1,
+            "deviceTime": "2026-12-02T05:56:48.000+00:00",
+            "fixTime": "2026-12-02T05:56:48.000+00:00",
             "geofenceIds": null,
-            "id": 81,
+            "id": 9,
             "latitude": 48.83,
             "longitude": 2.33,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:34.094+00:00",
+            "serverTime": "2026-12-02T06:03:50.341+00:00",
             "speed": 0.0,
             "valid": true
           }
@@ -971,15 +971,15 @@
             },
             "course": 225,
             "deviceId": 1,
-            "deviceTime": "2026-11-26T15:42:32.000+00:00",
-            "fixTime": "2026-11-26T15:42:32.000+00:00",
+            "deviceTime": "2026-12-02T05:48:48.000+00:00",
+            "fixTime": "2026-12-02T05:48:48.000+00:00",
             "geofenceIds": null,
             "id": 1,
             "latitude": 48.86,
             "longitude": 2.36,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:32.136+00:00",
+            "serverTime": "2026-12-02T06:03:48.933+00:00",
             "speed": 5,
             "valid": true
           },
@@ -995,15 +995,15 @@
             },
             "course": 225,
             "deviceId": 1,
-            "deviceTime": "2026-11-26T15:43:32.000+00:00",
-            "fixTime": "2026-11-26T15:43:32.000+00:00",
+            "deviceTime": "2026-12-02T05:49:48.000+00:00",
+            "fixTime": "2026-12-02T05:49:48.000+00:00",
             "geofenceIds": null,
             "id": 2,
             "latitude": 48.855,
             "longitude": 2.355,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:32.560+00:00",
+            "serverTime": "2026-12-02T06:03:49.123+00:00",
             "speed": 10,
             "valid": true
           },
@@ -1019,8 +1019,8 @@
             },
             "course": 225,
             "deviceId": 1,
-            "deviceTime": "2026-11-26T15:44:32.000+00:00",
-            "fixTime": "2026-11-26T15:44:32.000+00:00",
+            "deviceTime": "2026-12-02T05:50:48.000+00:00",
+            "fixTime": "2026-12-02T05:50:48.000+00:00",
             "geofenceIds": [
               1
             ],
@@ -1029,7 +1029,7 @@
             "longitude": 2.3501,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:32.792+00:00",
+            "serverTime": "2026-12-02T06:03:49.304+00:00",
             "speed": 12,
             "valid": true
           },
@@ -1045,8 +1045,8 @@
             },
             "course": 225,
             "deviceId": 1,
-            "deviceTime": "2026-11-26T15:45:32.000+00:00",
-            "fixTime": "2026-11-26T15:45:32.000+00:00",
+            "deviceTime": "2026-12-02T05:51:48.000+00:00",
+            "fixTime": "2026-12-02T05:51:48.000+00:00",
             "geofenceIds": [
               1
             ],
@@ -1055,7 +1055,7 @@
             "longitude": 2.35,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:32.966+00:00",
+            "serverTime": "2026-12-02T06:03:49.469+00:00",
             "speed": 7.999999999999999,
             "valid": true
           },
@@ -1071,15 +1071,15 @@
             },
             "course": 225,
             "deviceId": 1,
-            "deviceTime": "2026-11-26T15:46:32.000+00:00",
-            "fixTime": "2026-11-26T15:46:32.000+00:00",
+            "deviceTime": "2026-12-02T05:52:48.000+00:00",
+            "fixTime": "2026-12-02T05:52:48.000+00:00",
             "geofenceIds": null,
             "id": 5,
             "latitude": 48.845,
             "longitude": 2.345,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:33.176+00:00",
+            "serverTime": "2026-12-02T06:03:49.632+00:00",
             "speed": 40,
             "valid": true
           },
@@ -1095,15 +1095,15 @@
             },
             "course": 225,
             "deviceId": 1,
-            "deviceTime": "2026-11-26T15:47:32.000+00:00",
-            "fixTime": "2026-11-26T15:47:32.000+00:00",
+            "deviceTime": "2026-12-02T05:53:48.000+00:00",
+            "fixTime": "2026-12-02T05:53:48.000+00:00",
             "geofenceIds": null,
             "id": 6,
             "latitude": 48.84,
             "longitude": 2.34,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:33.463+00:00",
+            "serverTime": "2026-12-02T06:03:49.811+00:00",
             "speed": 45,
             "valid": true
           },
@@ -1119,15 +1119,15 @@
             },
             "course": 225,
             "deviceId": 1,
-            "deviceTime": "2026-11-26T15:48:32.000+00:00",
-            "fixTime": "2026-11-26T15:48:32.000+00:00",
+            "deviceTime": "2026-12-02T05:54:48.000+00:00",
+            "fixTime": "2026-12-02T05:54:48.000+00:00",
             "geofenceIds": null,
             "id": 7,
             "latitude": 48.835,
             "longitude": 2.335,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:33.725+00:00",
+            "serverTime": "2026-12-02T06:03:49.994+00:00",
             "speed": 42,
             "valid": true
           },
@@ -1143,15 +1143,15 @@
             },
             "course": 225,
             "deviceId": 1,
-            "deviceTime": "2026-11-26T15:49:32.000+00:00",
-            "fixTime": "2026-11-26T15:49:32.000+00:00",
+            "deviceTime": "2026-12-02T05:55:48.000+00:00",
+            "fixTime": "2026-12-02T05:55:48.000+00:00",
             "geofenceIds": null,
             "id": 8,
             "latitude": 48.83,
             "longitude": 2.33,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:33.898+00:00",
+            "serverTime": "2026-12-02T06:03:50.180+00:00",
             "speed": 0,
             "valid": true
           },
@@ -1167,15 +1167,15 @@
             },
             "course": 225,
             "deviceId": 1,
-            "deviceTime": "2026-11-26T15:50:32.000+00:00",
-            "fixTime": "2026-11-26T15:50:32.000+00:00",
+            "deviceTime": "2026-12-02T05:56:48.000+00:00",
+            "fixTime": "2026-12-02T05:56:48.000+00:00",
             "geofenceIds": null,
             "id": 9,
             "latitude": 48.83,
             "longitude": 2.33,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:34.099+00:00",
+            "serverTime": "2026-12-02T06:03:50.342+00:00",
             "speed": 0,
             "valid": true
           }
@@ -1195,15 +1195,15 @@
           "contact": null,
           "disabled": false,
           "expirationTime": null,
-          "groupId": 9,
-          "id": 9,
-          "lastUpdate": "2026-11-26T15:57:34.098+00:00",
+          "groupId": 1,
+          "id": 1,
+          "lastUpdate": "2026-12-02T06:03:50.342+00:00",
           "model": null,
           "name": "Diff device",
           "phone": null,
-          "positionId": 81,
+          "positionId": 9,
           "status": "online",
-          "uniqueId": "diff-243158644"
+          "uniqueId": "diff-638696683"
         }
       },
       "trackcore": {
@@ -1219,13 +1219,13 @@
           "expirationTime": null,
           "groupId": 1,
           "id": 1,
-          "lastUpdate": "2026-11-26T15:57:34.099+00:00",
+          "lastUpdate": "2026-12-02T06:03:50.342+00:00",
           "model": null,
           "name": "Diff device",
           "phone": null,
           "positionId": 9,
           "status": "online",
-          "uniqueId": "diff-243158644"
+          "uniqueId": "diff-638696683"
         }
       }
     },
@@ -1245,165 +1245,13 @@
             "expirationTime": null,
             "groupId": 1,
             "id": 1,
-            "lastUpdate": "2026-11-26T15:05:05.697+00:00",
+            "lastUpdate": "2026-12-02T06:03:50.342+00:00",
             "model": null,
             "name": "Diff device",
             "phone": null,
             "positionId": 9,
-            "status": "offline",
-            "uniqueId": "diff-83705251"
-          },
-          {
-            "attributes": {
-              "speedLimit": 30
-            },
-            "calendarId": 0,
-            "category": "car",
-            "contact": null,
-            "disabled": false,
-            "expirationTime": null,
-            "groupId": 2,
-            "id": 2,
-            "lastUpdate": "2026-11-26T15:06:53.138+00:00",
-            "model": null,
-            "name": "Diff device",
-            "phone": null,
-            "positionId": 18,
-            "status": "offline",
-            "uniqueId": "diff-399600996"
-          },
-          {
-            "attributes": {
-              "speedLimit": 30
-            },
-            "calendarId": 0,
-            "category": "car",
-            "contact": null,
-            "disabled": false,
-            "expirationTime": null,
-            "groupId": 3,
-            "id": 3,
-            "lastUpdate": "2026-11-26T15:07:39.214+00:00",
-            "model": null,
-            "name": "Diff device",
-            "phone": null,
-            "positionId": 27,
-            "status": "offline",
-            "uniqueId": "diff-939951608"
-          },
-          {
-            "attributes": {
-              "speedLimit": 30
-            },
-            "calendarId": 0,
-            "category": "car",
-            "contact": null,
-            "disabled": false,
-            "expirationTime": null,
-            "groupId": 4,
-            "id": 4,
-            "lastUpdate": "2026-11-26T15:16:24.823+00:00",
-            "model": null,
-            "name": "Diff device",
-            "phone": null,
-            "positionId": 36,
-            "status": "offline",
-            "uniqueId": "diff-719127589"
-          },
-          {
-            "attributes": {
-              "speedLimit": 30
-            },
-            "calendarId": 0,
-            "category": "car",
-            "contact": null,
-            "disabled": false,
-            "expirationTime": null,
-            "groupId": 5,
-            "id": 5,
-            "lastUpdate": "2026-11-26T15:46:53.334+00:00",
-            "model": null,
-            "name": "Diff device",
-            "phone": null,
-            "positionId": 45,
-            "status": "unknown",
-            "uniqueId": "diff-558063395"
-          },
-          {
-            "attributes": {
-              "speedLimit": 30
-            },
-            "calendarId": 0,
-            "category": "car",
-            "contact": null,
-            "disabled": false,
-            "expirationTime": null,
-            "groupId": 6,
-            "id": 6,
-            "lastUpdate": "2026-11-26T15:50:17.230+00:00",
-            "model": null,
-            "name": "Diff device",
-            "phone": null,
-            "positionId": 54,
             "status": "online",
-            "uniqueId": "diff-738070691"
-          },
-          {
-            "attributes": {
-              "speedLimit": 30
-            },
-            "calendarId": 0,
-            "category": "car",
-            "contact": null,
-            "disabled": false,
-            "expirationTime": null,
-            "groupId": 7,
-            "id": 7,
-            "lastUpdate": "2026-11-26T15:52:06.318+00:00",
-            "model": null,
-            "name": "Diff device",
-            "phone": null,
-            "positionId": 63,
-            "status": "online",
-            "uniqueId": "diff-822732645"
-          },
-          {
-            "attributes": {
-              "speedLimit": 30
-            },
-            "calendarId": 0,
-            "category": "car",
-            "contact": null,
-            "disabled": false,
-            "expirationTime": null,
-            "groupId": 8,
-            "id": 8,
-            "lastUpdate": "2026-11-26T15:54:46.020+00:00",
-            "model": null,
-            "name": "Diff device",
-            "phone": null,
-            "positionId": 72,
-            "status": "online",
-            "uniqueId": "diff-443676785"
-          },
-          {
-            "attributes": {
-              "speedLimit": 30
-            },
-            "calendarId": 0,
-            "category": "car",
-            "contact": null,
-            "disabled": false,
-            "expirationTime": null,
-            "groupId": 9,
-            "id": 9,
-            "lastUpdate": "2026-11-26T15:57:34.098+00:00",
-            "model": null,
-            "name": "Diff device",
-            "phone": null,
-            "positionId": 81,
-            "status": "online",
-            "uniqueId": "diff-243158644"
+            "uniqueId": "diff-638696683"
           }
         ]
       },
@@ -1421,13 +1269,13 @@
             "expirationTime": null,
             "groupId": 1,
             "id": 1,
-            "lastUpdate": "2026-11-26T15:57:34.099+00:00",
+            "lastUpdate": "2026-12-02T06:03:50.342+00:00",
             "model": null,
             "name": "Diff device",
             "phone": null,
             "positionId": 9,
             "status": "online",
-            "uniqueId": "diff-243158644"
+            "uniqueId": "diff-638696683"
           }
         ]
       }
@@ -1441,54 +1289,6 @@
             "attributes": {},
             "groupId": 0,
             "id": 1,
-            "name": "Diff group"
-          },
-          {
-            "attributes": {},
-            "groupId": 0,
-            "id": 2,
-            "name": "Diff group"
-          },
-          {
-            "attributes": {},
-            "groupId": 0,
-            "id": 3,
-            "name": "Diff group"
-          },
-          {
-            "attributes": {},
-            "groupId": 0,
-            "id": 4,
-            "name": "Diff group"
-          },
-          {
-            "attributes": {},
-            "groupId": 0,
-            "id": 5,
-            "name": "Diff group"
-          },
-          {
-            "attributes": {},
-            "groupId": 0,
-            "id": 6,
-            "name": "Diff group"
-          },
-          {
-            "attributes": {},
-            "groupId": 0,
-            "id": 7,
-            "name": "Diff group"
-          },
-          {
-            "attributes": {},
-            "groupId": 0,
-            "id": 8,
-            "name": "Diff group"
-          },
-          {
-            "attributes": {},
-            "groupId": 0,
-            "id": 9,
             "name": "Diff group"
           }
         ]
@@ -1517,70 +1317,6 @@
             "description": null,
             "id": 1,
             "name": "Diff zone"
-          },
-          {
-            "area": "CIRCLE (48.85 2.35, 250)",
-            "attributes": {},
-            "calendarId": 0,
-            "description": null,
-            "id": 2,
-            "name": "Diff zone"
-          },
-          {
-            "area": "CIRCLE (48.85 2.35, 250)",
-            "attributes": {},
-            "calendarId": 0,
-            "description": null,
-            "id": 3,
-            "name": "Diff zone"
-          },
-          {
-            "area": "CIRCLE (48.85 2.35, 250)",
-            "attributes": {},
-            "calendarId": 0,
-            "description": null,
-            "id": 4,
-            "name": "Diff zone"
-          },
-          {
-            "area": "CIRCLE (48.85 2.35, 250)",
-            "attributes": {},
-            "calendarId": 0,
-            "description": null,
-            "id": 5,
-            "name": "Diff zone"
-          },
-          {
-            "area": "CIRCLE (48.85 2.35, 250)",
-            "attributes": {},
-            "calendarId": 0,
-            "description": null,
-            "id": 6,
-            "name": "Diff zone"
-          },
-          {
-            "area": "CIRCLE (48.85 2.35, 250)",
-            "attributes": {},
-            "calendarId": 0,
-            "description": null,
-            "id": 7,
-            "name": "Diff zone"
-          },
-          {
-            "area": "CIRCLE (48.85 2.35, 250)",
-            "attributes": {},
-            "calendarId": 0,
-            "description": null,
-            "id": 8,
-            "name": "Diff zone"
-          },
-          {
-            "area": "CIRCLE (48.85 2.35, 250)",
-            "attributes": {},
-            "calendarId": 0,
-            "description": null,
-            "id": 9,
-            "name": "Diff zone"
           }
         ]
       },
@@ -1608,54 +1344,6 @@
             "data": "QkVHSU46VkNBTEVOREFSDQpWRVJTSU9OOjIuMA0KUFJPRElEOi0vL2RpZmYvL0VODQpCRUdJTjpWRVZFTlQNClVJRDpkaWZmDQpEVFNUQVJUOjIwMjUwMTA2VDA4MDAwMFoNCkRURU5EOjIwMjUwMTA2VDE3MDAwMFoNClJSVUxFOkZSRVE9REFJTFkNCkVORDpWRVZFTlQNCkVORDpWQ0FMRU5EQVINCg==",
             "id": 1,
             "name": "Diff cal"
-          },
-          {
-            "attributes": {},
-            "data": "QkVHSU46VkNBTEVOREFSDQpWRVJTSU9OOjIuMA0KUFJPRElEOi0vL2RpZmYvL0VODQpCRUdJTjpWRVZFTlQNClVJRDpkaWZmDQpEVFNUQVJUOjIwMjUwMTA2VDA4MDAwMFoNCkRURU5EOjIwMjUwMTA2VDE3MDAwMFoNClJSVUxFOkZSRVE9REFJTFkNCkVORDpWRVZFTlQNCkVORDpWQ0FMRU5EQVINCg==",
-            "id": 2,
-            "name": "Diff cal"
-          },
-          {
-            "attributes": {},
-            "data": "QkVHSU46VkNBTEVOREFSDQpWRVJTSU9OOjIuMA0KUFJPRElEOi0vL2RpZmYvL0VODQpCRUdJTjpWRVZFTlQNClVJRDpkaWZmDQpEVFNUQVJUOjIwMjUwMTA2VDA4MDAwMFoNCkRURU5EOjIwMjUwMTA2VDE3MDAwMFoNClJSVUxFOkZSRVE9REFJTFkNCkVORDpWRVZFTlQNCkVORDpWQ0FMRU5EQVINCg==",
-            "id": 3,
-            "name": "Diff cal"
-          },
-          {
-            "attributes": {},
-            "data": "QkVHSU46VkNBTEVOREFSDQpWRVJTSU9OOjIuMA0KUFJPRElEOi0vL2RpZmYvL0VODQpCRUdJTjpWRVZFTlQNClVJRDpkaWZmDQpEVFNUQVJUOjIwMjUwMTA2VDA4MDAwMFoNCkRURU5EOjIwMjUwMTA2VDE3MDAwMFoNClJSVUxFOkZSRVE9REFJTFkNCkVORDpWRVZFTlQNCkVORDpWQ0FMRU5EQVINCg==",
-            "id": 4,
-            "name": "Diff cal"
-          },
-          {
-            "attributes": {},
-            "data": "QkVHSU46VkNBTEVOREFSDQpWRVJTSU9OOjIuMA0KUFJPRElEOi0vL2RpZmYvL0VODQpCRUdJTjpWRVZFTlQNClVJRDpkaWZmDQpEVFNUQVJUOjIwMjUwMTA2VDA4MDAwMFoNCkRURU5EOjIwMjUwMTA2VDE3MDAwMFoNClJSVUxFOkZSRVE9REFJTFkNCkVORDpWRVZFTlQNCkVORDpWQ0FMRU5EQVINCg==",
-            "id": 5,
-            "name": "Diff cal"
-          },
-          {
-            "attributes": {},
-            "data": "QkVHSU46VkNBTEVOREFSDQpWRVJTSU9OOjIuMA0KUFJPRElEOi0vL2RpZmYvL0VODQpCRUdJTjpWRVZFTlQNClVJRDpkaWZmDQpEVFNUQVJUOjIwMjUwMTA2VDA4MDAwMFoNCkRURU5EOjIwMjUwMTA2VDE3MDAwMFoNClJSVUxFOkZSRVE9REFJTFkNCkVORDpWRVZFTlQNCkVORDpWQ0FMRU5EQVINCg==",
-            "id": 6,
-            "name": "Diff cal"
-          },
-          {
-            "attributes": {},
-            "data": "QkVHSU46VkNBTEVOREFSDQpWRVJTSU9OOjIuMA0KUFJPRElEOi0vL2RpZmYvL0VODQpCRUdJTjpWRVZFTlQNClVJRDpkaWZmDQpEVFNUQVJUOjIwMjUwMTA2VDA4MDAwMFoNCkRURU5EOjIwMjUwMTA2VDE3MDAwMFoNClJSVUxFOkZSRVE9REFJTFkNCkVORDpWRVZFTlQNCkVORDpWQ0FMRU5EQVINCg==",
-            "id": 7,
-            "name": "Diff cal"
-          },
-          {
-            "attributes": {},
-            "data": "QkVHSU46VkNBTEVOREFSDQpWRVJTSU9OOjIuMA0KUFJPRElEOi0vL2RpZmYvL0VODQpCRUdJTjpWRVZFTlQNClVJRDpkaWZmDQpEVFNUQVJUOjIwMjUwMTA2VDA4MDAwMFoNCkRURU5EOjIwMjUwMTA2VDE3MDAwMFoNClJSVUxFOkZSRVE9REFJTFkNCkVORDpWRVZFTlQNCkVORDpWQ0FMRU5EQVINCg==",
-            "id": 8,
-            "name": "Diff cal"
-          },
-          {
-            "attributes": {},
-            "data": "QkVHSU46VkNBTEVOREFSDQpWRVJTSU9OOjIuMA0KUFJPRElEOi0vL2RpZmYvL0VODQpCRUdJTjpWRVZFTlQNClVJRDpkaWZmDQpEVFNUQVJUOjIwMjUwMTA2VDA4MDAwMFoNCkRURU5EOjIwMjUwMTA2VDE3MDAwMFoNClJSVUxFOkZSRVE9REFJTFkNCkVORDpWRVZFTlQNCkVORDpWQ0FMRU5EQVINCg==",
-            "id": 9,
-            "name": "Diff cal"
           }
         ]
       },
@@ -1680,55 +1368,7 @@
             "attributes": {},
             "id": 1,
             "name": "Diff driver",
-            "uniqueId": "diff-83705251-drv"
-          },
-          {
-            "attributes": {},
-            "id": 2,
-            "name": "Diff driver",
-            "uniqueId": "diff-399600996-drv"
-          },
-          {
-            "attributes": {},
-            "id": 3,
-            "name": "Diff driver",
-            "uniqueId": "diff-939951608-drv"
-          },
-          {
-            "attributes": {},
-            "id": 4,
-            "name": "Diff driver",
-            "uniqueId": "diff-719127589-drv"
-          },
-          {
-            "attributes": {},
-            "id": 5,
-            "name": "Diff driver",
-            "uniqueId": "diff-558063395-drv"
-          },
-          {
-            "attributes": {},
-            "id": 6,
-            "name": "Diff driver",
-            "uniqueId": "diff-738070691-drv"
-          },
-          {
-            "attributes": {},
-            "id": 7,
-            "name": "Diff driver",
-            "uniqueId": "diff-822732645-drv"
-          },
-          {
-            "attributes": {},
-            "id": 8,
-            "name": "Diff driver",
-            "uniqueId": "diff-443676785-drv"
-          },
-          {
-            "attributes": {},
-            "id": 9,
-            "name": "Diff driver",
-            "uniqueId": "diff-243158644-drv"
+            "uniqueId": "diff-638696683-drv"
           }
         ]
       },
@@ -1739,7 +1379,7 @@
             "attributes": {},
             "id": 1,
             "name": "Diff driver",
-            "uniqueId": "diff-243158644-drv"
+            "uniqueId": "diff-638696683-drv"
           }
         ]
       }
@@ -1752,70 +1392,6 @@
           {
             "attributes": {},
             "id": 1,
-            "name": "Oil",
-            "period": 1000.0,
-            "start": 0.0,
-            "type": "totalDistance"
-          },
-          {
-            "attributes": {},
-            "id": 2,
-            "name": "Oil",
-            "period": 1000.0,
-            "start": 0.0,
-            "type": "totalDistance"
-          },
-          {
-            "attributes": {},
-            "id": 3,
-            "name": "Oil",
-            "period": 1000.0,
-            "start": 0.0,
-            "type": "totalDistance"
-          },
-          {
-            "attributes": {},
-            "id": 4,
-            "name": "Oil",
-            "period": 1000.0,
-            "start": 0.0,
-            "type": "totalDistance"
-          },
-          {
-            "attributes": {},
-            "id": 5,
-            "name": "Oil",
-            "period": 1000.0,
-            "start": 0.0,
-            "type": "totalDistance"
-          },
-          {
-            "attributes": {},
-            "id": 6,
-            "name": "Oil",
-            "period": 1000.0,
-            "start": 0.0,
-            "type": "totalDistance"
-          },
-          {
-            "attributes": {},
-            "id": 7,
-            "name": "Oil",
-            "period": 1000.0,
-            "start": 0.0,
-            "type": "totalDistance"
-          },
-          {
-            "attributes": {},
-            "id": 8,
-            "name": "Oil",
-            "period": 1000.0,
-            "start": 0.0,
-            "type": "totalDistance"
-          },
-          {
-            "attributes": {},
-            "id": 9,
             "name": "Oil",
             "period": 1000.0,
             "start": 0.0,
@@ -2003,13 +1579,13 @@
         "status": 200,
         "body": [
           {
-            "type": "web"
+            "type": "mail"
           },
           {
             "type": "command"
           },
           {
-            "type": "mail"
+            "type": "web"
           }
         ]
       },
@@ -2087,16 +1663,16 @@
               "totalDistance": 0.0
             },
             "course": 225.0,
-            "deviceId": 9,
-            "deviceTime": "2026-11-26T15:42:32.000+00:00",
-            "fixTime": "2026-11-26T15:42:32.000+00:00",
+            "deviceId": 1,
+            "deviceTime": "2026-12-02T05:48:48.000+00:00",
+            "fixTime": "2026-12-02T05:48:48.000+00:00",
             "geofenceIds": null,
-            "id": 73,
+            "id": 1,
             "latitude": 48.86,
             "longitude": 2.36,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:32.074+00:00",
+            "serverTime": "2026-12-02T06:03:48.911+00:00",
             "speed": 5.0,
             "valid": true
           },
@@ -2111,16 +1687,16 @@
               "totalDistance": 666.263005862621
             },
             "course": 225.0,
-            "deviceId": 9,
-            "deviceTime": "2026-11-26T15:43:32.000+00:00",
-            "fixTime": "2026-11-26T15:43:32.000+00:00",
+            "deviceId": 1,
+            "deviceTime": "2026-12-02T05:49:48.000+00:00",
+            "fixTime": "2026-12-02T05:49:48.000+00:00",
             "geofenceIds": null,
-            "id": 74,
+            "id": 2,
             "latitude": 48.855,
             "longitude": 2.355,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:32.550+00:00",
+            "serverTime": "2026-12-02T06:03:49.121+00:00",
             "speed": 10.0,
             "valid": true
           },
@@ -2135,18 +1711,18 @@
               "totalDistance": 1319.2202574711328
             },
             "course": 225.0,
-            "deviceId": 9,
-            "deviceTime": "2026-11-26T15:44:32.000+00:00",
-            "fixTime": "2026-11-26T15:44:32.000+00:00",
+            "deviceId": 1,
+            "deviceTime": "2026-12-02T05:50:48.000+00:00",
+            "fixTime": "2026-12-02T05:50:48.000+00:00",
             "geofenceIds": [
-              9
+              1
             ],
-            "id": 75,
+            "id": 3,
             "latitude": 48.8501,
             "longitude": 2.3501,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:32.788+00:00",
+            "serverTime": "2026-12-02T06:03:49.302+00:00",
             "speed": 12.0,
             "valid": true
           },
@@ -2161,18 +1737,18 @@
               "totalDistance": 1332.5461167224048
             },
             "course": 225.0,
-            "deviceId": 9,
-            "deviceTime": "2026-11-26T15:45:32.000+00:00",
-            "fixTime": "2026-11-26T15:45:32.000+00:00",
+            "deviceId": 1,
+            "deviceTime": "2026-12-02T05:51:48.000+00:00",
+            "fixTime": "2026-12-02T05:51:48.000+00:00",
             "geofenceIds": [
-              9
+              1
             ],
-            "id": 76,
+            "id": 4,
             "latitude": 48.85,
             "longitude": 2.35,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:32.963+00:00",
+            "serverTime": "2026-12-02T06:03:49.467+00:00",
             "speed": 8.0,
             "valid": true
           },
@@ -2187,16 +1763,16 @@
               "totalDistance": 1998.849332408116
             },
             "course": 225.0,
-            "deviceId": 9,
-            "deviceTime": "2026-11-26T15:46:32.000+00:00",
-            "fixTime": "2026-11-26T15:46:32.000+00:00",
+            "deviceId": 1,
+            "deviceTime": "2026-12-02T05:52:48.000+00:00",
+            "fixTime": "2026-12-02T05:52:48.000+00:00",
             "geofenceIds": null,
-            "id": 77,
+            "id": 5,
             "latitude": 48.845,
             "longitude": 2.345,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:33.171+00:00",
+            "serverTime": "2026-12-02T06:03:49.630+00:00",
             "speed": 40.0,
             "valid": true
           },
@@ -2211,16 +1787,16 @@
               "totalDistance": 2665.172652806253
             },
             "course": 225.0,
-            "deviceId": 9,
-            "deviceTime": "2026-11-26T15:47:32.000+00:00",
-            "fixTime": "2026-11-26T15:47:32.000+00:00",
+            "deviceId": 1,
+            "deviceTime": "2026-12-02T05:53:48.000+00:00",
+            "fixTime": "2026-12-02T05:53:48.000+00:00",
             "geofenceIds": null,
-            "id": 78,
+            "id": 6,
             "latitude": 48.84,
             "longitude": 2.34,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:33.456+00:00",
+            "serverTime": "2026-12-02T06:03:49.809+00:00",
             "speed": 45.0,
             "valid": true
           },
@@ -2235,16 +1811,16 @@
               "totalDistance": 3331.5160777849837
             },
             "course": 225.0,
-            "deviceId": 9,
-            "deviceTime": "2026-11-26T15:48:32.000+00:00",
-            "fixTime": "2026-11-26T15:48:32.000+00:00",
+            "deviceId": 1,
+            "deviceTime": "2026-12-02T05:54:48.000+00:00",
+            "fixTime": "2026-12-02T05:54:48.000+00:00",
             "geofenceIds": null,
-            "id": 79,
+            "id": 7,
             "latitude": 48.835,
             "longitude": 2.335,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:33.711+00:00",
+            "serverTime": "2026-12-02T06:03:49.991+00:00",
             "speed": 42.0,
             "valid": true
           },
@@ -2259,16 +1835,16 @@
               "totalDistance": 3997.8796072099467
             },
             "course": 225.0,
-            "deviceId": 9,
-            "deviceTime": "2026-11-26T15:49:32.000+00:00",
-            "fixTime": "2026-11-26T15:49:32.000+00:00",
+            "deviceId": 1,
+            "deviceTime": "2026-12-02T05:55:48.000+00:00",
+            "fixTime": "2026-12-02T05:55:48.000+00:00",
             "geofenceIds": null,
-            "id": 80,
+            "id": 8,
             "latitude": 48.83,
             "longitude": 2.33,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:33.895+00:00",
+            "serverTime": "2026-12-02T06:03:50.179+00:00",
             "speed": 0.0,
             "valid": true
           },
@@ -2283,16 +1859,16 @@
               "totalDistance": 3997.8796072099467
             },
             "course": 225.0,
-            "deviceId": 9,
-            "deviceTime": "2026-11-26T15:50:32.000+00:00",
-            "fixTime": "2026-11-26T15:50:32.000+00:00",
+            "deviceId": 1,
+            "deviceTime": "2026-12-02T05:56:48.000+00:00",
+            "fixTime": "2026-12-02T05:56:48.000+00:00",
             "geofenceIds": null,
-            "id": 81,
+            "id": 9,
             "latitude": 48.83,
             "longitude": 2.33,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:34.094+00:00",
+            "serverTime": "2026-12-02T06:03:50.341+00:00",
             "speed": 0.0,
             "valid": true
           }
@@ -2313,15 +1889,15 @@
             },
             "course": 225,
             "deviceId": 1,
-            "deviceTime": "2026-11-26T15:42:32.000+00:00",
-            "fixTime": "2026-11-26T15:42:32.000+00:00",
+            "deviceTime": "2026-12-02T05:48:48.000+00:00",
+            "fixTime": "2026-12-02T05:48:48.000+00:00",
             "geofenceIds": null,
             "id": 1,
             "latitude": 48.86,
             "longitude": 2.36,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:32.136+00:00",
+            "serverTime": "2026-12-02T06:03:48.933+00:00",
             "speed": 5,
             "valid": true
           },
@@ -2337,15 +1913,15 @@
             },
             "course": 225,
             "deviceId": 1,
-            "deviceTime": "2026-11-26T15:43:32.000+00:00",
-            "fixTime": "2026-11-26T15:43:32.000+00:00",
+            "deviceTime": "2026-12-02T05:49:48.000+00:00",
+            "fixTime": "2026-12-02T05:49:48.000+00:00",
             "geofenceIds": null,
             "id": 2,
             "latitude": 48.855,
             "longitude": 2.355,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:32.560+00:00",
+            "serverTime": "2026-12-02T06:03:49.123+00:00",
             "speed": 10,
             "valid": true
           },
@@ -2361,8 +1937,8 @@
             },
             "course": 225,
             "deviceId": 1,
-            "deviceTime": "2026-11-26T15:44:32.000+00:00",
-            "fixTime": "2026-11-26T15:44:32.000+00:00",
+            "deviceTime": "2026-12-02T05:50:48.000+00:00",
+            "fixTime": "2026-12-02T05:50:48.000+00:00",
             "geofenceIds": [
               1
             ],
@@ -2371,7 +1947,7 @@
             "longitude": 2.3501,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:32.792+00:00",
+            "serverTime": "2026-12-02T06:03:49.304+00:00",
             "speed": 12,
             "valid": true
           },
@@ -2387,8 +1963,8 @@
             },
             "course": 225,
             "deviceId": 1,
-            "deviceTime": "2026-11-26T15:45:32.000+00:00",
-            "fixTime": "2026-11-26T15:45:32.000+00:00",
+            "deviceTime": "2026-12-02T05:51:48.000+00:00",
+            "fixTime": "2026-12-02T05:51:48.000+00:00",
             "geofenceIds": [
               1
             ],
@@ -2397,7 +1973,7 @@
             "longitude": 2.35,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:32.966+00:00",
+            "serverTime": "2026-12-02T06:03:49.469+00:00",
             "speed": 7.999999999999999,
             "valid": true
           },
@@ -2413,15 +1989,15 @@
             },
             "course": 225,
             "deviceId": 1,
-            "deviceTime": "2026-11-26T15:46:32.000+00:00",
-            "fixTime": "2026-11-26T15:46:32.000+00:00",
+            "deviceTime": "2026-12-02T05:52:48.000+00:00",
+            "fixTime": "2026-12-02T05:52:48.000+00:00",
             "geofenceIds": null,
             "id": 5,
             "latitude": 48.845,
             "longitude": 2.345,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:33.176+00:00",
+            "serverTime": "2026-12-02T06:03:49.632+00:00",
             "speed": 40,
             "valid": true
           },
@@ -2437,15 +2013,15 @@
             },
             "course": 225,
             "deviceId": 1,
-            "deviceTime": "2026-11-26T15:47:32.000+00:00",
-            "fixTime": "2026-11-26T15:47:32.000+00:00",
+            "deviceTime": "2026-12-02T05:53:48.000+00:00",
+            "fixTime": "2026-12-02T05:53:48.000+00:00",
             "geofenceIds": null,
             "id": 6,
             "latitude": 48.84,
             "longitude": 2.34,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:33.463+00:00",
+            "serverTime": "2026-12-02T06:03:49.811+00:00",
             "speed": 45,
             "valid": true
           },
@@ -2461,15 +2037,15 @@
             },
             "course": 225,
             "deviceId": 1,
-            "deviceTime": "2026-11-26T15:48:32.000+00:00",
-            "fixTime": "2026-11-26T15:48:32.000+00:00",
+            "deviceTime": "2026-12-02T05:54:48.000+00:00",
+            "fixTime": "2026-12-02T05:54:48.000+00:00",
             "geofenceIds": null,
             "id": 7,
             "latitude": 48.835,
             "longitude": 2.335,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:33.725+00:00",
+            "serverTime": "2026-12-02T06:03:49.994+00:00",
             "speed": 42,
             "valid": true
           },
@@ -2485,15 +2061,15 @@
             },
             "course": 225,
             "deviceId": 1,
-            "deviceTime": "2026-11-26T15:49:32.000+00:00",
-            "fixTime": "2026-11-26T15:49:32.000+00:00",
+            "deviceTime": "2026-12-02T05:55:48.000+00:00",
+            "fixTime": "2026-12-02T05:55:48.000+00:00",
             "geofenceIds": null,
             "id": 8,
             "latitude": 48.83,
             "longitude": 2.33,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:33.898+00:00",
+            "serverTime": "2026-12-02T06:03:50.180+00:00",
             "speed": 0,
             "valid": true
           },
@@ -2509,15 +2085,15 @@
             },
             "course": 225,
             "deviceId": 1,
-            "deviceTime": "2026-11-26T15:50:32.000+00:00",
-            "fixTime": "2026-11-26T15:50:32.000+00:00",
+            "deviceTime": "2026-12-02T05:56:48.000+00:00",
+            "fixTime": "2026-12-02T05:56:48.000+00:00",
             "geofenceIds": null,
             "id": 9,
             "latitude": 48.83,
             "longitude": 2.33,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:34.099+00:00",
+            "serverTime": "2026-12-02T06:03:50.342+00:00",
             "speed": 0,
             "valid": true
           }
@@ -2531,22 +2107,22 @@
         "body": [
           {
             "attributes": {},
-            "deviceId": 9,
-            "eventTime": "2026-11-26T15:43:32.000+00:00",
+            "deviceId": 1,
+            "eventTime": "2026-12-02T05:49:48.000+00:00",
             "geofenceId": 0,
-            "id": 33,
+            "id": 1,
             "maintenanceId": 0,
-            "positionId": 74,
+            "positionId": 2,
             "type": "deviceMoving"
           },
           {
             "attributes": {},
-            "deviceId": 9,
-            "eventTime": "2026-11-26T15:44:32.000+00:00",
-            "geofenceId": 9,
-            "id": 34,
+            "deviceId": 1,
+            "eventTime": "2026-12-02T05:50:48.000+00:00",
+            "geofenceId": 1,
+            "id": 2,
             "maintenanceId": 0,
-            "positionId": 75,
+            "positionId": 3,
             "type": "geofenceEnter"
           },
           {
@@ -2554,22 +2130,22 @@
               "speed": 40.0,
               "speedLimit": 30.0
             },
-            "deviceId": 9,
-            "eventTime": "2026-11-26T15:46:32.000+00:00",
+            "deviceId": 1,
+            "eventTime": "2026-12-02T05:52:48.000+00:00",
             "geofenceId": 0,
-            "id": 35,
+            "id": 3,
             "maintenanceId": 0,
-            "positionId": 77,
+            "positionId": 5,
             "type": "deviceOverspeed"
           },
           {
             "attributes": {},
-            "deviceId": 9,
-            "eventTime": "2026-11-26T15:46:32.000+00:00",
-            "geofenceId": 9,
-            "id": 36,
+            "deviceId": 1,
+            "eventTime": "2026-12-02T05:52:48.000+00:00",
+            "geofenceId": 1,
+            "id": 4,
             "maintenanceId": 0,
-            "positionId": 77,
+            "positionId": 5,
             "type": "geofenceExit"
           }
         ]
@@ -2580,7 +2156,7 @@
           {
             "attributes": {},
             "deviceId": 1,
-            "eventTime": "2026-11-26T15:43:32.000+00:00",
+            "eventTime": "2026-12-02T05:49:48.000+00:00",
             "geofenceId": 0,
             "id": 1,
             "maintenanceId": 0,
@@ -2592,7 +2168,7 @@
               "geofenceName": "Diff zone"
             },
             "deviceId": 1,
-            "eventTime": "2026-11-26T15:44:32.000+00:00",
+            "eventTime": "2026-12-02T05:50:48.000+00:00",
             "geofenceId": 1,
             "id": 2,
             "maintenanceId": 0,
@@ -2601,30 +2177,30 @@
           },
           {
             "attributes": {
+              "duration": 120,
+              "enterTime": "2026-12-02T05:50:48Z",
+              "geofenceName": "Diff zone"
+            },
+            "deviceId": 1,
+            "eventTime": "2026-12-02T05:52:48.000+00:00",
+            "geofenceId": 1,
+            "id": 3,
+            "maintenanceId": 0,
+            "positionId": 5,
+            "type": "geofenceExit"
+          },
+          {
+            "attributes": {
               "speed": 20.577825335418552,
               "speedLimit": 15.433369001563914
             },
             "deviceId": 1,
-            "eventTime": "2026-11-26T15:46:32.000+00:00",
+            "eventTime": "2026-12-02T05:52:48.000+00:00",
             "geofenceId": 0,
-            "id": 3,
-            "maintenanceId": 0,
-            "positionId": 5,
-            "type": "deviceOverspeed"
-          },
-          {
-            "attributes": {
-              "duration": 120,
-              "enterTime": "2026-11-26T15:44:32Z",
-              "geofenceName": "Diff zone"
-            },
-            "deviceId": 1,
-            "eventTime": "2026-11-26T15:46:32.000+00:00",
-            "geofenceId": 1,
             "id": 4,
             "maintenanceId": 0,
             "positionId": 5,
-            "type": "geofenceExit"
+            "type": "deviceOverspeed"
           }
         ]
       }
@@ -2636,18 +2212,18 @@
         "body": [
           {
             "averageSpeed": 0.0,
-            "deviceId": 9,
+            "deviceId": 1,
             "deviceName": "Diff device",
             "distance": 3997.8796072099467,
             "endHours": 0,
             "endOdometer": 3997.8796072099467,
-            "endTime": "2026-11-26T15:50:32.000+00:00",
+            "endTime": "2026-12-02T05:56:48.000+00:00",
             "engineHours": 0,
             "maxSpeed": 45.0,
             "spentFuel": 0.0,
             "startHours": 0,
             "startOdometer": 0.0,
-            "startTime": "2026-11-26T15:42:32.000+00:00"
+            "startTime": "2026-12-02T05:48:48.000+00:00"
           }
         ]
       },
@@ -2661,13 +2237,13 @@
             "distance": 3997.87,
             "endHours": 0,
             "endOdometer": 3997.87,
-            "endTime": "2026-11-26T15:50:32.000+00:00",
+            "endTime": "2026-12-02T05:56:48.000+00:00",
             "engineHours": 0,
             "maxSpeed": 45,
             "spentFuel": 0,
             "startHours": 0,
             "startOdometer": 0,
-            "startTime": "2026-11-26T15:42:32.000+00:00"
+            "startTime": "2026-12-02T05:48:48.000+00:00"
           }
         ]
       }
@@ -2680,7 +2256,7 @@
           {
             "averageSpeed": 16.190079782664547,
             "business": false,
-            "deviceId": 9,
+            "deviceId": 1,
             "deviceName": "Diff device",
             "distance": 3997.8796072099467,
             "driverName": null,
@@ -2690,16 +2266,16 @@
             "endLat": 48.83,
             "endLon": 2.33,
             "endOdometer": 3997.8796072099467,
-            "endPositionId": 81,
-            "endTime": "2026-11-26T15:50:32.000+00:00",
+            "endPositionId": 9,
+            "endTime": "2026-12-02T05:56:48.000+00:00",
             "maxSpeed": 45.0,
             "spentFuel": 0.0,
             "startAddress": null,
             "startLat": 48.86,
             "startLon": 2.36,
             "startOdometer": 0.0,
-            "startPositionId": 73,
-            "startTime": "2026-11-26T15:42:32.000+00:00"
+            "startPositionId": 1,
+            "startTime": "2026-12-02T05:48:48.000+00:00"
           }
         ]
       },
@@ -2720,7 +2296,7 @@
             "endLon": 2.33,
             "endOdometer": 3997.87,
             "endPositionId": 9,
-            "endTime": "2026-11-26T15:50:32.000+00:00",
+            "endTime": "2026-12-02T05:56:48.000+00:00",
             "maxSpeed": 45,
             "spentFuel": 0,
             "startAddress": null,
@@ -2728,7 +2304,7 @@
             "startLon": 2.36,
             "startOdometer": 0,
             "startPositionId": 1,
-            "startTime": "2026-11-26T15:42:32.000+00:00"
+            "startTime": "2026-12-02T05:48:48.000+00:00"
           }
         ]
       }
@@ -2762,7 +2338,7 @@
         "body": {
           "message": "Not Found",
           "status": "404",
-          "url": "http://127.0.0.1:18082/api/devices/987654"
+          "url": "http://127.0.0.1:18092/api/devices/987654"
         }
       },
       "trackcore": {

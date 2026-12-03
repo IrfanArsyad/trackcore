@@ -355,7 +355,7 @@ func (m *Module) jexlHook(r *http.Request, x *xf, u, prev, body obj) error {
 		body["expression"] = expr
 		return nil
 	}
-	cel, err := m.convertJEXL(r, expr)
+	cel, _, err := m.convertJEXL(r, expr, strOf(body["attribute"]))
 	if err != nil {
 		return err
 	}
@@ -363,28 +363,34 @@ func (m *Module) jexlHook(r *http.Request, x *xf, u, prev, body obj) error {
 	return nil
 }
 
-// convertJEXL calls the native converter.
-func (m *Module) convertJEXL(r *http.Request, expr string) (string, error) {
+// jexlDiagnostic is a converter message.
+type jexlDiagnostic struct {
+	Severity string `json:"severity"`
+	Message  string `json:"message"`
+	Position int    `json:"position"`
+}
+
+// convertJEXL calls the native converter. attribute is the target of the
+// computed attribute ("" when the result is not stored); the diagnostics of
+// a successful conversion describe changed semantics.
+func (m *Module) convertJEXL(r *http.Request, expr, attribute string) (string, []jexlDiagnostic, error) {
 	var conv struct {
-		CEL         string `json:"cel"`
-		Supported   bool   `json:"supported"`
-		Diagnostics []struct {
-			Severity string `json:"severity"`
-			Message  string `json:"message"`
-			Position int    `json:"position"`
-		} `json:"diagnostics"`
+		CEL         string           `json:"cel"`
+		Supported   bool             `json:"supported"`
+		Diagnostics []jexlDiagnostic `json:"diagnostics"`
 	}
-	if _, err := m.jsonCall(r.Context(), r, http.MethodPost, "/attributes/computed/convert-jexl", nil, obj{"expression": expr}, &conv); err != nil {
-		return "", err
+	if _, err := m.jsonCall(r.Context(), r, http.MethodPost, "/attributes/computed/convert-jexl", nil,
+		obj{"expression": expr, "attribute": attribute}, &conv); err != nil {
+		return "", nil, err
 	}
 	if !conv.Supported || conv.CEL == "" {
 		var parts []string
 		for _, d := range conv.Diagnostics {
 			parts = append(parts, d.Severity+" at "+strconv.Itoa(d.Position)+": "+d.Message)
 		}
-		return "", badRequest("Unsupported JEXL expression: " + strings.Join(parts, "; "))
+		return "", nil, badRequest("Unsupported JEXL expression: " + strings.Join(parts, "; "))
 	}
-	return conv.CEL, nil
+	return conv.CEL, conv.Diagnostics, nil
 }
 
 // mountEntity registers the five CRUD routes of a resource.

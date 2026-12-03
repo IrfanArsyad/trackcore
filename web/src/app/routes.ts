@@ -1,6 +1,11 @@
 import type { RouteRecordRaw } from 'vue-router'
 import type { Capability } from '@/shared/session/permissions'
 
+/** Native share tokens: 32 random bytes, base64url without padding (API tokens start with "tct_"). */
+export function isShareToken(v: unknown): v is string {
+  return typeof v === 'string' && /^[A-Za-z0-9_-]{43}$/.test(v)
+}
+
 declare module 'vue-router' {
   interface RouteMeta {
     /** i18n key of the page title (header + document.title). */
@@ -73,11 +78,14 @@ export const routes: RouteRecordRaw[] = [
     component: () => import('@/app/layout/AppShell.vue'),
     meta: { layout: 'app' },
     children: [
-      { path: '', redirect: { name: 'fleet' } },
+      // "/?token=<share token>": links created by Traccar clients (POST /api/share/device)
+      { path: '', redirect: (to) => (isShareToken(to.query.token) ? { name: 'public-share', params: { token: to.query.token }, query: {} } : { name: 'fleet' }) },
       { path: 'fleet', name: 'fleet', component: () => import('@/modules/tracking/pages/FleetPage.vue'), meta: { titleKey: 'nav.fleet', liveToggle: true, fullBleed: true } },
       { path: 'history', name: 'history', component: () => import('@/modules/history/pages/HistoryPage.vue'), meta: { titleKey: 'nav.history', liveToggle: true, fullBleed: true } },
       { path: 'trips', name: 'trips', component: () => import('@/modules/trips/pages/TripsPage.vue'), meta: { titleKey: 'nav.trips' } },
       { path: 'activity', name: 'activity', component: () => import('@/modules/events/pages/ActivityPage.vue'), meta: { titleKey: 'nav.activity' } },
+      // e-mail and push links (notifications: <publicUrl>/event/<id>)
+      { path: 'event/:id', redirect: (to) => ({ name: 'activity', query: { event: String(to.params.id) } }) },
       { path: 'devices', name: 'devices', component: () => import('@/modules/devices/pages/DevicesPage.vue'), meta: { titleKey: 'nav.devices' } },
       { path: 'groups', name: 'groups', component: () => import('@/modules/devices/pages/GroupsPage.vue'), meta: { titleKey: 'nav.groups' } },
       { path: 'drivers', name: 'drivers', component: () => import('@/modules/drivers/pages/DriversPage.vue'), meta: { titleKey: 'nav.drivers' } },
@@ -100,6 +108,7 @@ export const routes: RouteRecordRaw[] = [
         meta: { titleKey: 'nav.admin', caps: ['audit'] },
         children: adminChildren,
       },
+      { path: 'guide/:slug?', name: 'guide', component: () => import('@/modules/guide/pages/GuidePage.vue'), meta: { titleKey: 'nav.guide' } },
       { path: '403', name: 'forbidden', component: () => import('@/app/pages/ForbiddenPage.vue'), meta: { titleKey: 'states.forbidden' } },
       { path: ':pathMatch(.*)*', name: 'not-found', component: () => import('@/app/pages/NotFoundPage.vue'), meta: { titleKey: 'states.notFound' } },
     ],

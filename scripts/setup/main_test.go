@@ -40,6 +40,24 @@ func TestWizardCLIWritesFiles(t *testing.T) {
 	}
 }
 
+func TestWizardCLIExtraProtocolPorts(t *testing.T) {
+	dir := t.TempDir()
+	var out bytes.Buffer
+	if err := run([]string{"-public-url", "https://x.org", "-protocols", "gt06:5023,h02:5013", "-out", dir}, nil, &out); err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(filepath.Join(dir, "compose.override.yaml"))
+	if err != nil || !strings.Contains(string(b), `"5013:5013/tcp"`) || !strings.Contains(string(b), `"5013:5013/udp"`) ||
+		strings.Contains(string(b), "5023") {
+		t.Fatalf("override %v: %s", err, b)
+	}
+	for _, name := range []string{"nosuch", "watch"} { // unknown and candidate-only protocols
+		if err := run([]string{"-public-url", "https://x.org", "-protocols", name + ":5093", "-out", t.TempDir()}, nil, &out); err == nil {
+			t.Fatalf("unsupported protocol %s accepted", name)
+		}
+	}
+}
+
 func TestWizardCLIInteractiveAndErrors(t *testing.T) {
 	dir := t.TempDir()
 	var out bytes.Buffer

@@ -21,7 +21,29 @@ import (
 	"strings"
 
 	"trackcore/internal/modules/operations"
+	"trackcore/internal/protocol"
+	"trackcore/protocols/all"
 )
+
+// transports looks up the transports of every protocol, so a typo or a
+// protocol without an adapter fails here and not when the server starts.
+func transports(protos map[string]int) (map[string][]string, error) {
+	reg, err := all.NewRegistry()
+	if err != nil {
+		return nil, err
+	}
+	out := map[string][]string{}
+	for name := range protos {
+		m, ok := reg.Manifest(name)
+		if !ok || m.Status == protocol.StatusCandidate {
+			return nil, fmt.Errorf("protocol %q is not supported (see docs/manual/lampiran-a-protokol.md)", name)
+		}
+		for _, t := range m.Transports {
+			out[name] = append(out[name], string(t))
+		}
+	}
+	return out, nil
+}
 
 func parseProtocols(s string) (map[string]int, error) {
 	out := map[string]int{}
@@ -96,8 +118,12 @@ func run(args []string, stdin io.Reader, stdout io.Writer) error {
 	if err != nil {
 		return err
 	}
+	trans, err := transports(protos)
+	if err != nil {
+		return err
+	}
 	res, err := operations.Generate(operations.WizardInput{PublicURL: *publicURL, HTTPPort: *port, BehindProxy: *proxy,
-		Protocols: protos, Language: *lang}, nil)
+		Protocols: protos, Transports: trans, Language: *lang}, nil)
 	if err != nil {
 		return err
 	}
@@ -106,6 +132,9 @@ func run(args []string, stdin io.Reader, stdout io.Writer) error {
 		return err
 	}
 	fmt.Fprintf(stdout, "wrote %s and %s (mode 0600; keep it secret, never commit it)\n", cfgPath, envPath)
+	if res.Override != nil {
+		fmt.Fprintln(stdout, "wrote compose.override.yaml: publishes the extra device ports (open them in the firewall too)")
+	}
 	fmt.Fprintln(stdout, "next steps:")
 	fmt.Fprintln(stdout, "  1. docker compose up -d")
 	fmt.Fprintln(stdout, "  2. open the public URL and create the first administrator with the setup token")

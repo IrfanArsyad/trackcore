@@ -66,7 +66,7 @@ Bagian-bagian layar:
   - **Armada**: **Perangkat**, **Grup**, **Pengemudi**;
   - **Lokasi**: **Geofence**, **Titik lokasi (POI)**;
   - **Operasional**: **Perawatan**, **Pesanan**, **Laporan**;
-  - **Sistem**: **Pengaturan** dan **Admin** (hanya untuk administrator).
+  - **Sistem**: **Pengaturan**, **Admin** (hanya untuk administrator) dan **Panduan** (buku manual ini, untuk semua pengguna).
   Bila administrator mengaktifkan Asisten AI, menu asisten juga tampil di sidebar ([Bab 23](23-asisten-ai.md)). Di bagian paling bawah sidebar terdapat **menu akun** (nama organisasi atau nama Anda, beserta peran Anda) untuk membuka **Pengaturan akun**, mengganti **Tema** dan **Bahasa**, serta **Keluar**. Sidebar dapat diciutkan dengan tombol **Ciutkan sidebar**. Menu yang tidak boleh Anda buka otomatis disembunyikan.
 - **Header** (atas) berisi judul halaman, sakelar **Langsung** / **Riwayat** di halaman peta, **lonceng notifikasi** dengan daftar notifikasi terbaru ([Bab 10](10-notifikasi.md)), dan tombol **Asisten AI** bila asisten diaktifkan ([Bab 23](23-asisten-ai.md)).
 - **Area kerja** — isi halaman yang sedang dibuka.
@@ -78,6 +78,26 @@ Tombol **Tambah** di sidebar adalah jalan pintas untuk membuat data baru: **Pera
 *Gambar 0.2 — Menu cepat tombol **Tambah**.*
 
 > **Tips:** Di ponsel, sidebar disembunyikan. Ketuk ikon menu (**Buka navigasi**) di kiri atas untuk membukanya. Lihat [Bab 04](04-tampilan-armada.md) bagian tampilan ponsel.
+
+### Membaca panduan di aplikasi
+
+Buku manual ini juga tersedia langsung di TrackCore lewat menu **Sistem → Panduan**, tanpa koneksi internet. Isinya selalu sesuai dengan versi server yang terpasang.
+
+- Kolom kiri berisi **Daftar isi** dan seluruh bab, dikelompokkan per bagian seperti di [daftar isi buku](README.md). Di layar sempit, daftar bab tampil sebagai pilihan tarik-turun.
+- Kolom kanan **Di halaman ini** (layar lebar) berisi subjudul bab yang sedang dibuka; klik untuk melompat ke bagian tersebut.
+- Tautan antar-bab langsung membuka bab tujuan, dan tombol **Sebelumnya** / **Berikutnya** di bawah setiap bab mengikuti urutan buku. Klik gambar layar untuk membukanya dalam ukuran penuh di tab baru.
+
+![Halaman Panduan di aplikasi](img/00-panduan.png)
+
+*Gambar 0.3 — Menu **Panduan**: daftar bab per bagian di kiri, isi bab di tengah, dan **Di halaman ini** di kanan.*
+
+**Mencari di panduan:** ketik minimal 2 karakter di kolom **Cari di panduan**. Daftar bab berganti menjadi hasil pencarian: bab yang judulnya cocok tampil paling atas, disertai jumlah kecocokan dan cuplikan teks. Klik hasil untuk membuka bab tersebut; setiap kata yang dicari ditandai dan halaman bergulir ke kecocokan pertama. Tekan **Esc** atau tombol silang untuk kembali ke daftar bab.
+
+![Pencarian di halaman Panduan](img/00-panduan-cari.png)
+
+*Gambar 0.4 — Hasil pencarian "telegram": bab yang cocok beserta jumlah kecocokan dan cuplikan teks; kata yang dicari ditandai di dalam bab.*
+
+> **Catatan:** Panduan ditulis dalam Bahasa Indonesia. Bila bahasa antarmuka Anda English, halaman **Panduan** menampilkan catatan tersebut di atas isi bab.
 
 ### Arti warna di layar
 
@@ -101,7 +121,7 @@ Di bawah blok organisasi pada sidebar, dan di halaman masuk, tampil tautan **Did
 
 ![Kredit studiolab.id di sidebar](img/00-kredit.png)
 
-*Gambar 0.3 — Tautan kredit **Didukung oleh studiolab.id**.*
+*Gambar 0.5 — Tautan kredit **Didukung oleh studiolab.id**.*
 
 ## Peran pengguna dan hak akses
 
@@ -178,7 +198,7 @@ Supaya ekspektasi tim tepat, berikut catatan jujur dari hasil pengujian TrackCor
 
 - **Protokol alat** (41 protokol) sudah diuji terhadap seluruh contoh data uji resmi dari proyek Traccar, tetapi **belum diverifikasi dengan alat fisik**. Uji coba dengan unit nyata Anda tetap disarankan sebelum migrasi penuh ([Bab 03](03-perangkat-gps.md), [Lampiran A](lampiran-a-protokol.md)).
 - **Kapasitas**: pada server uji laboratorium, target latensi (posisi tampil di layar < 1 detik untuk 95 % data) **tercapai untuk 100, 1.000 dan 5.000 perangkat**, tetapi **belum tercapai untuk 10.000 perangkat**. Untuk armada di atas ±5.000 unit diperlukan server basis data terpisah yang disetel khusus ([Bab 21](21-operasional.md)).
-- Ada **12 endpoint API Traccar** yang tidak didukung; daftarnya ada di [Bab 20](20-migrasi-traccar.md).
+- Ada **10 endpoint API Traccar** yang tidak didukung; daftarnya ada di [Bab 20](20-migrasi-traccar.md).
 
 ## Cara membaca manual ini
 

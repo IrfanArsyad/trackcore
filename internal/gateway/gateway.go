@@ -18,6 +18,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -122,9 +123,17 @@ func New(d Deps) (*Gateway, error) {
 	if d.Tracking.RegisterUnknown && tenant == uuid.Nil {
 		return nil, errors.New("gateway: tracking.registerUnknown requires tracking.defaultTenant")
 	}
+	var registerRe *regexp.Regexp
+	if d.Tracking.RegisterUnknown && d.Tracking.RegisterUnknownRegex != "" {
+		re, err := regexp.Compile(`^(?:` + d.Tracking.RegisterUnknownRegex + `)$`)
+		if err != nil {
+			return nil, fmt.Errorf("gateway: tracking.registerUnknownRegex: %w", err)
+		}
+		registerRe = re
+	}
 	gm := session.NewMetrics(d.Metrics)
 	p := session.NewPipeline(&session.Pipeline{
-		Cfg: session.Config{RegisterUnknown: d.Tracking.RegisterUnknown, DefaultTenant: tenant,
+		Cfg: session.Config{RegisterUnknown: d.Tracking.RegisterUnknown, RegisterFilter: registerRe, DefaultTenant: tenant,
 			WriteTimeout: gc.WriteTimeout.Duration},
 		Ingestor: d.Ingestor, Devices: d.Devices, Unknowns: d.Unknowns,
 		Limiter: session.NewLimiter(gc.MaxConnections, gc.MaxConnectionsPerIP),
@@ -392,8 +401,9 @@ func (g *Gateway) bind(sp Spec) (*instance, error) {
 			}
 			in.tcp, err = tcp.Listen(tcp.Config{Protocol: sp.Protocol, Address: sp.Address(), Adapter: a,
 				MaxFrame: gc.MaxFrameBytes, ReadBuffer: gc.ReadBufferBytes, IdleTimeout: idle(sp, gc),
-				IdentifyTimeout: gc.IdentifyTimeout.Duration, WriteTimeout: gc.WriteTimeout.Duration,
-				Options: sp.Options, TLS: tlsCfg}, g.P)
+				IdentifyTimeout: gc.IdentifyTimeout.Duration, FrameTimeout: gc.FrameTimeout.Duration,
+				WriteTimeout: gc.WriteTimeout.Duration,
+				Options:      sp.Options, TLS: tlsCfg}, g.P)
 		case protocol.UDP:
 			a, ok := g.d.Registry.Adapter(sp.Protocol)
 			if !ok {

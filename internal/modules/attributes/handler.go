@@ -131,7 +131,7 @@ func (h handler) convert(w http.ResponseWriter, r *http.Request) {
 		httpx.WriteError(w, r, err)
 		return
 	}
-	res, err := h.s.ConvertJEXL(r.Context(), in.Expression)
+	res, err := h.s.ConvertJEXL(r.Context(), in.Expression, in.Attribute)
 	if err != nil {
 		httpx.WriteError(w, r, err)
 		return

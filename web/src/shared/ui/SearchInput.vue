@@ -13,7 +13,7 @@ const { t } = useI18n()
     <input
       v-model="model"
       type="search"
-      class="tc-input !pl-8 !pr-8"
+      class="tc-input tc-search !pl-8 !pr-8"
       :aria-label="label"
       :placeholder="placeholder ?? label"
       autocomplete="off"
@@ -30,3 +30,12 @@ const { t } = useI18n()
     </button>
   </div>
 </template>
+
+<style scoped>
+/* the component has its own clear button; hide the browser's second one */
+.tc-search::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+</style>

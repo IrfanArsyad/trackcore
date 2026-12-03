@@ -1,6 +1,7 @@
 import type { Component } from 'vue'
 import {
   Activity,
+  BookOpen,
   ClipboardList,
   FileText,
   FolderTree,
@@ -71,6 +72,7 @@ export const NAV: NavGroup[] = [
     items: [
       { to: '/settings', name: 'settings', labelKey: 'nav.settings', icon: Settings },
       { to: '/admin', name: 'admin', labelKey: 'nav.admin', icon: ShieldCheck, anyCaps: ['serverAdmin', 'audit'] },
+      { to: '/guide', name: 'guide', labelKey: 'nav.guide', icon: BookOpen },
     ],
   },
 ]

@@ -65,6 +65,9 @@ Lampiran ini merangkum kunci-kunci terpenting di berkas `config.yaml`, variabel 
 | `tracking.maxQueryRange` | `744h` | Rentang maksimum satu kueri riwayat posisi (31 hari). |
 | `tracking.registerUnknown` | `false` | Bila `true`, alat tak dikenal didaftarkan otomatis ke tenant `tracking.defaultTenant`. |
 | `tracking.defaultTenant` | kosong | UUID tenant untuk pendaftaran otomatis di atas. |
+| `tracking.registerUnknownRegex` | `\w{3,15}` | Hanya identitas yang **seluruhnya** cocok dengan pola ini yang didaftarkan otomatis (sama dengan Traccar). Mencegah data sampah dari port yang terbuka menjadi alat baru. Sintaks RE2. |
+| `tracking.registerUnknownCategory` | kosong | Kategori ikon untuk alat yang didaftarkan otomatis (misalnya `truck`). |
+| `tracking.registerUnknownGroup` | kosong | Grup untuk alat yang didaftarkan otomatis: UUID grup atau ID angka dari Traccar (dipertahankan saat impor). Grup yang tidak ditemukan diabaikan dengan peringatan di log. |
 | `tracking.invalidFixPolicy` | `store` | Perlakuan posisi tanpa *fix* GPS valid: `store` (simpan), `reject` (tolak), `useLast` (pakai posisi terakhir). |
 | `tracking.useDeviceOdometer` | `false` | Pakai odometer dari alat. |
 | `tracking.ignitionHours` | `true` | Hitung jam mesin dari status kunci kontak. |
@@ -86,6 +89,7 @@ Setiap protokol diaktifkan di bawah `protocols.<id>`. Semua protokol mati secara
 | `gateway.maxConnectionsPerIp` | `200` | Koneksi maksimum per alamat IP. |
 | `gateway.idleTimeout` | `10m` | Koneksi tanpa data ditutup setelah ini. |
 | `gateway.identifyTimeout` | `2m` | Koneksi harus mengidentifikasi alatnya dalam waktu ini. |
+| `gateway.frameTimeout` | `2m` | Koneksi TCP yang macet pada paket tidak lengkap (misalnya karena data rusak) ditutup agar alat menyambung ulang dan mengirim ulang datanya. Baru berlaku setelah paket tertahan minimal 3 kiriman dan 64 byte. `0s` = nonaktif. |
 | `gateway.ingestWorkers` / `ingestQueue` | `8` / `10000` | Jumlah pekerja dan panjang antrean pemrosesan data masuk. |
 | `gateway.unknownRateLimit` | `1` | Frame per detik untuk identitas tak dikenal. |
 | `gateway.quarantineAfter` / `quarantineDuration` | `20` / `15m` | Identitas tak dikenal dikarantina setelah 20 percobaan selama 15 menit. |

@@ -29,6 +29,7 @@ export default {
     reports: 'Reports',
     settings: 'Settings',
     admin: 'Admin',
+    guide: 'User guide',
     collapse: 'Collapse sidebar',
     expand: 'Expand sidebar',
     openMenu: 'Open navigation',

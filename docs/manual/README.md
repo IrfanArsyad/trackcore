@@ -75,6 +75,8 @@ Buku ini ditulis untuk tim operasional: **operator dan dispatcher**, **manajer a
 
 ## Cara membaca buku ini
 
+Buku ini dapat dibaca langsung di TrackCore lewat menu **Sistem → Panduan**, lengkap dengan pencarian teks (lihat [Bab 00](00-pendahuluan.md#membaca-panduan-di-aplikasi)).
+
 **Jalur belajar yang disarankan:**
 
 - **Operator / dispatcher**: Bab 00 → 02 → 04 → 05 → 06 → 07 → 08 → 09 → 10 → 24.

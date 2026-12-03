@@ -14,7 +14,7 @@ import { displayValue, expressionErrors, normalizeConvertResult, normalizeTestRe
  * (`POST /attributes/computed/test`) and convert JEXL to CEL
  * (`POST /attributes/computed/convert-jexl`).
  */
-const props = defineProps<{ expression: string; type: string; disabled?: boolean }>()
+const props = defineProps<{ expression: string; type: string; attribute?: string; disabled?: boolean }>()
 const emit = defineEmits<{ apply: [expression: string] }>()
 const { t } = useI18n()
 
@@ -53,7 +53,7 @@ async function runConvert() {
   if (!jexl.value.trim()) return
   converting.value = true
   try {
-    conv.value = normalizeConvertResult(await api.post('/attributes/computed/convert-jexl', { expression: jexl.value }))
+    conv.value = normalizeConvertResult(await api.post('/attributes/computed/convert-jexl', { expression: jexl.value, attribute: props.attribute || undefined }))
   } catch (e) {
     convErr.value = e
   } finally {

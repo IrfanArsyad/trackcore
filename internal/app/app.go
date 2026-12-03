@@ -180,7 +180,8 @@ func (a *App) assemble(ctx context.Context) error {
 	a.Identity = identity.New(identity.Deps{DB: db, Config: cfg, Bus: a.Bus, Links: a.Links, Mailer: mail, Settings: settings,
 		Version: a.Build.Version, Log: log, Now: now})
 	idSvc := a.Identity.Service
-	a.Devices = devices.New(devices.Deps{DB: db, Access: idSvc, Outbox: a.Outbox, Bus: a.Bus, Settings: settings, Log: log, Now: now})
+	a.Devices = devices.New(devices.Deps{DB: db, Access: idSvc, Outbox: a.Outbox, Bus: a.Bus, Settings: settings, Log: log, Now: now,
+		RegisterCategory: cfg.Tracking.RegisterUnknownCategory, RegisterGroup: cfg.Tracking.RegisterUnknownGroup})
 	devSvc := a.Devices.Service
 	dir := devSvc.Directory()
 	idSvc.SetDeviceAccess(devSvc)

@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -27,8 +28,12 @@ type Deps struct {
 	Outbox   *outbox.Outbox     // optional (device.status durable fan-out)
 	Bus      *eventbus.Bus      // optional (live updates)
 	Settings contracts.Settings // optional (server default attributes)
-	Log      *slog.Logger
-	Now      func() time.Time
+	// RegisterCategory and RegisterGroup (UUID or legacy numeric id) are
+	// applied to auto-registered devices (tracking.registerUnknown*).
+	RegisterCategory string
+	RegisterGroup    string
+	Log              *slog.Logger
+	Now              func() time.Time
 }
 
 // Service implements device/group management, contracts.DeviceDirectory and
@@ -875,7 +880,14 @@ func (s *Service) RegisterUnknown(ctx context.Context, tenant uuid.UUID, uniqueI
 	var d *Device
 	err := s.d.DB.Tx(ctx, database.Tenant(tenant), func(tx pgx.Tx) error {
 		var err error
-		d, err = s.repo.insertDevice(ctx, tx, &Device{TenantID: tenant, UniqueID: uniqueID, Name: name, Attributes: map[string]any{}})
+		dev := &Device{TenantID: tenant, UniqueID: uniqueID, Name: name, Attributes: map[string]any{}}
+		if c := s.d.RegisterCategory; c != "" && validCategory(c) {
+			dev.Category = c
+		}
+		if s.d.RegisterGroup != "" {
+			dev.GroupID = s.registerGroup(ctx, tx, tenant)
+		}
+		d, err = s.repo.insertDevice(ctx, tx, dev)
 		if err != nil {
 			return mapUnique(err)
 		}
@@ -889,6 +901,25 @@ func (s *Service) RegisterUnknown(ctx context.Context, tenant uuid.UUID, uniqueI
 	s.invalidate(uniqueID)
 	s.publishChanged(tenant, d.ID, "create")
 	return d.Ref(s.d.Now()), nil
+}
+
+// registerGroup resolves Deps.RegisterGroup (UUID or legacy id) in tenant;
+// an unknown group is logged and ignored, as upstream ignores missing ids.
+func (s *Service) registerGroup(ctx context.Context, tx pgx.Tx, tenant uuid.UUID) *uuid.UUID {
+	var id uuid.UUID
+	var err error
+	if u, perr := uuid.Parse(s.d.RegisterGroup); perr == nil {
+		err = tx.QueryRow(ctx, `SELECT id FROM device_groups WHERE tenant_id=$1 AND id=$2`, tenant, u).Scan(&id)
+	} else if n, perr := strconv.ParseInt(s.d.RegisterGroup, 10, 64); perr == nil {
+		err = tx.QueryRow(ctx, `SELECT id FROM device_groups WHERE tenant_id=$1 AND legacy_id=$2`, tenant, n).Scan(&id)
+	} else {
+		err = errors.New("not a UUID or numeric id")
+	}
+	if err != nil {
+		s.d.Log.Warn("devices: tracking.registerUnknownGroup not found; device registered without group", "group", s.d.RegisterGroup, "err", err)
+		return nil
+	}
+	return &id
 }
 
 func (s *Service) publishChanged(tenant, id uuid.UUID, op string) {

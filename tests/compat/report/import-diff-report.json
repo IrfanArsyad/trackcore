@@ -1,10 +1,74 @@
 {
   "counts": {
-    "accepted": 1
+    "accepted": 9
   },
   "differences": [
     {
-      "endpoint": "GET /api/devices/4",
+      "endpoint": "GET /api/attributes/computed/32",
+      "path": ".expression",
+      "reference": "speed \u003e 50",
+      "trackcore": "knots(speed) \u003e 50.0",
+      "class": "accepted",
+      "reason": "TrackCore stores the converted CEL expression; equivalence is checked by the EVAL exchanges"
+    },
+    {
+      "endpoint": "GET /api/attributes/computed/33",
+      "path": ".expression",
+      "reference": "ignition ? 1 : 0",
+      "trackcore": "(has(attributes.ignition) \u0026\u0026 attributes.ignition) ? 1.0 : 0.0",
+      "class": "accepted",
+      "reason": "TrackCore stores the converted CEL expression; equivalence is checked by the EVAL exchanges"
+    },
+    {
+      "endpoint": "GET /api/attributes/computed/34",
+      "path": ".expression",
+      "reference": "batteryLevel * 2 + 1",
+      "trackcore": "(attributes.batteryLevel * 2.0) + 1.0",
+      "class": "accepted",
+      "reason": "TrackCore stores the converted CEL expression; equivalence is checked by the EVAL exchanges"
+    },
+    {
+      "endpoint": "GET /api/attributes/computed/35",
+      "path": ".expression",
+      "reference": "motion \u0026\u0026 speed \u003e= 10",
+      "trackcore": "attributes.motion \u0026\u0026 (knots(speed) \u003e= 10.0)",
+      "class": "accepted",
+      "reason": "TrackCore stores the converted CEL expression; equivalence is checked by the EVAL exchanges"
+    },
+    {
+      "endpoint": "GET /api/attributes/computed/37",
+      "path": ".expression",
+      "reference": "speed \u003e 9 \u0026\u0026 speed \u003c 10",
+      "trackcore": "(knots(speed) \u003e 9.0) \u0026\u0026 (knots(speed) \u003c 10.0)",
+      "class": "accepted",
+      "reason": "TrackCore stores the converted CEL expression; equivalence is checked by the EVAL exchanges"
+    },
+    {
+      "endpoint": "GET /api/attributes/computed/38",
+      "path": ".expression",
+      "reference": "speed * 2",
+      "trackcore": "knots(speed) * 2.0",
+      "class": "accepted",
+      "reason": "TrackCore stores the converted CEL expression; equivalence is checked by the EVAL exchanges"
+    },
+    {
+      "endpoint": "GET /api/attributes/computed/39",
+      "path": ".expression",
+      "reference": "speed \u003e 9.6",
+      "trackcore": "knots(speed) \u003e 9.6",
+      "class": "accepted",
+      "reason": "TrackCore stores the converted CEL expression; equivalence is checked by the EVAL exchanges"
+    },
+    {
+      "endpoint": "EVAL empty(missingAttr) ? 1 : 0",
+      "path": "status",
+      "reference": 400,
+      "trackcore": 200,
+      "class": "accepted",
+      "reason": "empty() of a missing attribute is true in TrackCore; upstream JEXL strict mode fails (JEXL-COMPAT.md)"
+    },
+    {
+      "endpoint": "GET /api/devices/6",
       "path": ".status",
       "reference": "online",
       "trackcore": "unknown",
@@ -12,10 +76,734 @@
       "reason": "imported devices have not reported to TrackCore yet (status unknown)"
     }
   ],
-  "reference": "http://127.0.0.1:18083",
+  "reference": "http://127.0.0.1:18093",
   "results": [
     {
-      "endpoint": "GET /api/devices/4",
+      "endpoint": "GET /api/groups/12",
+      "reference": {
+        "status": 200,
+        "body": {
+          "attributes": {},
+          "groupId": 11,
+          "id": 12,
+          "name": "Imported subgroup"
+        }
+      },
+      "trackcore": {
+        "status": 200,
+        "body": {
+          "attributes": {},
+          "groupId": 11,
+          "id": 12,
+          "name": "Imported subgroup"
+        }
+      }
+    },
+    {
+      "endpoint": "GET /api/calendars/6",
+      "reference": {
+        "status": 200,
+        "body": {
+          "attributes": {},
+          "data": "QkVHSU46VkNBTEVOREFSDQpWRVJTSU9OOjIuMA0KUFJPRElEOi0vL3Rlc3QvL0VODQpCRUdJTjpWRVZFTlQNClVJRDp3b3JrQHRlc3QNCkRUU1RBUlQ6MjAyNTAxMDZUMDgwMDAwWg0KRFRFTkQ6MjAyNTAxMDZUMTcwMDAwWg0KUlJVTEU6RlJFUT1XRUVLTFk7QllEQVk9TU8sVFUsV0UsVEgsRlINClNVTU1BUlk6V29yaw0KRU5EOlZFVkVOVA0KRU5EOlZDQUxFTkRBUg0K",
+          "id": 6,
+          "name": "Imported calendar"
+        }
+      },
+      "trackcore": {
+        "status": 200,
+        "body": {
+          "attributes": {},
+          "data": "QkVHSU46VkNBTEVOREFSDQpWRVJTSU9OOjIuMA0KUFJPRElEOi0vL3Rlc3QvL0VODQpCRUdJTjpWRVZFTlQNClVJRDp3b3JrQHRlc3QNCkRUU1RBUlQ6MjAyNTAxMDZUMDgwMDAwWg0KRFRFTkQ6MjAyNTAxMDZUMTcwMDAwWg0KUlJVTEU6RlJFUT1XRUVLTFk7QllEQVk9TU8sVFUsV0UsVEgsRlINClNVTU1BUlk6V29yaw0KRU5EOlZFVkVOVA0KRU5EOlZDQUxFTkRBUg0K",
+          "id": 6,
+          "name": "Imported calendar"
+        }
+      }
+    },
+    {
+      "endpoint": "GET /api/commands/6",
+      "reference": {
+        "status": 200,
+        "body": {
+          "attributes": {
+            "data": "ping"
+          },
+          "description": "Imported command",
+          "deviceId": 0,
+          "id": 6,
+          "textChannel": false,
+          "type": "custom"
+        }
+      },
+      "trackcore": {
+        "status": 200,
+        "body": {
+          "attributes": {
+            "data": "ping"
+          },
+          "description": "Imported command",
+          "deviceId": 0,
+          "id": 6,
+          "textChannel": false,
+          "type": "custom"
+        }
+      }
+    },
+    {
+      "endpoint": "GET /api/maintenance/6",
+      "reference": {
+        "status": 200,
+        "body": {
+          "attributes": {},
+          "id": 6,
+          "name": "Imported service",
+          "period": 1.0E7,
+          "start": 1000.0,
+          "type": "totalDistance"
+        }
+      },
+      "trackcore": {
+        "status": 200,
+        "body": {
+          "attributes": {},
+          "id": 6,
+          "name": "Imported service",
+          "period": 10000000,
+          "start": 1000,
+          "type": "totalDistance"
+        }
+      }
+    },
+    {
+      "endpoint": "GET /api/orders/6",
+      "reference": {
+        "status": 200,
+        "body": {
+          "attributes": {},
+          "description": "Box",
+          "fromAddress": "A",
+          "id": 6,
+          "toAddress": "B",
+          "uniqueId": "imp-725181410-o"
+        }
+      },
+      "trackcore": {
+        "status": 200,
+        "body": {
+          "attributes": {},
+          "description": "Box",
+          "fromAddress": "A",
+          "id": 6,
+          "toAddress": "B",
+          "uniqueId": "imp-725181410-o"
+        }
+      }
+    },
+    {
+      "endpoint": "GET /api/drivers/6",
+      "reference": {
+        "status": 200,
+        "body": {
+          "attributes": {},
+          "id": 6,
+          "name": "Imported driver",
+          "uniqueId": "imp-725181410-d"
+        }
+      },
+      "trackcore": {
+        "status": 200,
+        "body": {
+          "attributes": {},
+          "id": 6,
+          "name": "Imported driver",
+          "uniqueId": "imp-725181410-d"
+        }
+      }
+    },
+    {
+      "endpoint": "GET /api/notifications/11",
+      "reference": {
+        "status": 200,
+        "body": {
+          "always": false,
+          "attributes": {},
+          "calendarId": 6,
+          "commandId": 0,
+          "description": "Imported alert",
+          "id": 11,
+          "notificators": "web,mail",
+          "type": "geofenceEnter"
+        }
+      },
+      "trackcore": {
+        "status": 200,
+        "body": {
+          "always": false,
+          "attributes": {},
+          "calendarId": 6,
+          "commandId": 0,
+          "description": "Imported alert",
+          "id": 11,
+          "notificators": "web,mail",
+          "type": "geofenceEnter"
+        }
+      }
+    },
+    {
+      "endpoint": "GET /api/notifications/12",
+      "reference": {
+        "status": 200,
+        "body": {
+          "always": true,
+          "attributes": {
+            "alarms": "sos,powerCut"
+          },
+          "calendarId": 0,
+          "commandId": 6,
+          "description": null,
+          "id": 12,
+          "notificators": "command,web",
+          "type": "alarm"
+        }
+      },
+      "trackcore": {
+        "status": 200,
+        "body": {
+          "always": true,
+          "attributes": {
+            "alarms": "sos,powerCut"
+          },
+          "calendarId": 0,
+          "commandId": 6,
+          "description": null,
+          "id": 12,
+          "notificators": "command,web",
+          "type": "alarm"
+        }
+      }
+    },
+    {
+      "endpoint": "GET /api/attributes/computed/32",
+      "reference": {
+        "status": 200,
+        "body": {
+          "attribute": "calc0",
+          "description": "Imported 0",
+          "expression": "speed \u003e 50",
+          "id": 32,
+          "priority": 0,
+          "type": "boolean"
+        }
+      },
+      "trackcore": {
+        "status": 200,
+        "body": {
+          "attribute": "calc0",
+          "description": "Imported 0",
+          "expression": "knots(speed) \u003e 50.0",
+          "id": 32,
+          "priority": 0,
+          "type": "boolean"
+        }
+      }
+    },
+    {
+      "endpoint": "GET /api/attributes/computed/33",
+      "reference": {
+        "status": 200,
+        "body": {
+          "attribute": "calc1",
+          "description": "Imported 1",
+          "expression": "ignition ? 1 : 0",
+          "id": 33,
+          "priority": 1,
+          "type": "number"
+        }
+      },
+      "trackcore": {
+        "status": 200,
+        "body": {
+          "attribute": "calc1",
+          "description": "Imported 1",
+          "expression": "(has(attributes.ignition) \u0026\u0026 attributes.ignition) ? 1.0 : 0.0",
+          "id": 33,
+          "priority": 1,
+          "type": "number"
+        }
+      }
+    },
+    {
+      "endpoint": "GET /api/attributes/computed/34",
+      "reference": {
+        "status": 200,
+        "body": {
+          "attribute": "calc2",
+          "description": "Imported 2",
+          "expression": "batteryLevel * 2 + 1",
+          "id": 34,
+          "priority": 2,
+          "type": "number"
+        }
+      },
+      "trackcore": {
+        "status": 200,
+        "body": {
+          "attribute": "calc2",
+          "description": "Imported 2",
+          "expression": "(attributes.batteryLevel * 2.0) + 1.0",
+          "id": 34,
+          "priority": 2,
+          "type": "number"
+        }
+      }
+    },
+    {
+      "endpoint": "GET /api/attributes/computed/35",
+      "reference": {
+        "status": 200,
+        "body": {
+          "attribute": "calc3",
+          "description": "Imported 3",
+          "expression": "motion \u0026\u0026 speed \u003e= 10",
+          "id": 35,
+          "priority": 3,
+          "type": "boolean"
+        }
+      },
+      "trackcore": {
+        "status": 200,
+        "body": {
+          "attribute": "calc3",
+          "description": "Imported 3",
+          "expression": "attributes.motion \u0026\u0026 (knots(speed) \u003e= 10.0)",
+          "id": 35,
+          "priority": 3,
+          "type": "boolean"
+        }
+      }
+    },
+    {
+      "endpoint": "GET /api/attributes/computed/36",
+      "reference": {
+        "status": 200,
+        "body": {
+          "attribute": "calc4",
+          "description": "Imported 4",
+          "expression": "'unit-' + protocol",
+          "id": 36,
+          "priority": 4,
+          "type": "string"
+        }
+      },
+      "trackcore": {
+        "status": 200,
+        "body": {
+          "attribute": "calc4",
+          "description": "Imported 4",
+          "expression": "'unit-' + protocol",
+          "id": 36,
+          "priority": 4,
+          "type": "string"
+        }
+      }
+    },
+    {
+      "endpoint": "GET /api/attributes/computed/37",
+      "reference": {
+        "status": 200,
+        "body": {
+          "attribute": "calc5",
+          "description": "Imported 5",
+          "expression": "speed \u003e 9 \u0026\u0026 speed \u003c 10",
+          "id": 37,
+          "priority": 5,
+          "type": "boolean"
+        }
+      },
+      "trackcore": {
+        "status": 200,
+        "body": {
+          "attribute": "calc5",
+          "description": "Imported 5",
+          "expression": "(knots(speed) \u003e 9.0) \u0026\u0026 (knots(speed) \u003c 10.0)",
+          "id": 37,
+          "priority": 5,
+          "type": "boolean"
+        }
+      }
+    },
+    {
+      "endpoint": "GET /api/attributes/computed/38",
+      "reference": {
+        "status": 200,
+        "body": {
+          "attribute": "calc6",
+          "description": "Imported 6",
+          "expression": "speed * 2",
+          "id": 38,
+          "priority": 6,
+          "type": "number"
+        }
+      },
+      "trackcore": {
+        "status": 200,
+        "body": {
+          "attribute": "calc6",
+          "description": "Imported 6",
+          "expression": "knots(speed) * 2.0",
+          "id": 38,
+          "priority": 6,
+          "type": "number"
+        }
+      }
+    },
+    {
+      "endpoint": "GET /api/attributes/computed/39",
+      "reference": {
+        "status": 200,
+        "body": {
+          "attribute": "calc7",
+          "description": "Imported 7",
+          "expression": "speed \u003e 9.6",
+          "id": 39,
+          "priority": 7,
+          "type": "boolean"
+        }
+      },
+      "trackcore": {
+        "status": 200,
+        "body": {
+          "attribute": "calc7",
+          "description": "Imported 7",
+          "expression": "knots(speed) \u003e 9.6",
+          "id": 39,
+          "priority": 7,
+          "type": "boolean"
+        }
+      }
+    },
+    {
+      "endpoint": "LINKS /api/notifications?deviceId=6",
+      "reference": {
+        "status": 200,
+        "body": "11"
+      },
+      "trackcore": {
+        "status": 200,
+        "body": "11"
+      }
+    },
+    {
+      "endpoint": "LINKS /api/maintenance?deviceId=6",
+      "reference": {
+        "status": 200,
+        "body": "6"
+      },
+      "trackcore": {
+        "status": 200,
+        "body": "6"
+      }
+    },
+    {
+      "endpoint": "LINKS /api/commands?deviceId=6",
+      "reference": {
+        "status": 200,
+        "body": "6"
+      },
+      "trackcore": {
+        "status": 200,
+        "body": "6"
+      }
+    },
+    {
+      "endpoint": "LINKS /api/attributes/computed?deviceId=6",
+      "reference": {
+        "status": 200,
+        "body": "32,33,34,35,36,37,38,39"
+      },
+      "trackcore": {
+        "status": 200,
+        "body": "32,33,34,35,36,37,38,39"
+      }
+    },
+    {
+      "endpoint": "LINKS /api/drivers?deviceId=6",
+      "reference": {
+        "status": 200,
+        "body": "6"
+      },
+      "trackcore": {
+        "status": 200,
+        "body": "6"
+      }
+    },
+    {
+      "endpoint": "LINKS /api/geofences?deviceId=6",
+      "reference": {
+        "status": 200,
+        "body": "6"
+      },
+      "trackcore": {
+        "status": 200,
+        "body": "6"
+      }
+    },
+    {
+      "endpoint": "EVAL speed \u003e 50",
+      "reference": {
+        "status": 200,
+        "body": false
+      },
+      "trackcore": {
+        "status": 200,
+        "body": false
+      }
+    },
+    {
+      "endpoint": "EVAL ignition ? 1 : 0",
+      "reference": {
+        "status": 200,
+        "body": 0
+      },
+      "trackcore": {
+        "status": 200,
+        "body": 0
+      }
+    },
+    {
+      "endpoint": "EVAL batteryLevel * 2 + 1",
+      "reference": {
+        "status": 200,
+        "body": 139.0
+      },
+      "trackcore": {
+        "status": 200,
+        "body": 139
+      }
+    },
+    {
+      "endpoint": "EVAL motion \u0026\u0026 speed \u003e= 10",
+      "reference": {
+        "status": 200,
+        "body": false
+      },
+      "trackcore": {
+        "status": 200,
+        "body": false
+      }
+    },
+    {
+      "endpoint": "EVAL 'unit-' + protocol",
+      "reference": {
+        "status": 200,
+        "raw": "unit-osmand"
+      },
+      "trackcore": {
+        "status": 200,
+        "body": "unit-osmand"
+      }
+    },
+    {
+      "endpoint": "EVAL speed \u003e 9 \u0026\u0026 speed \u003c 10",
+      "reference": {
+        "status": 200,
+        "body": true
+      },
+      "trackcore": {
+        "status": 200,
+        "body": true
+      }
+    },
+    {
+      "endpoint": "EVAL speed * 2",
+      "reference": {
+        "status": 200,
+        "body": 19.0
+      },
+      "trackcore": {
+        "status": 200,
+        "body": 19
+      }
+    },
+    {
+      "endpoint": "EVAL speed \u003e 9.6",
+      "reference": {
+        "status": 200,
+        "body": false
+      },
+      "trackcore": {
+        "status": 200,
+        "body": false
+      }
+    },
+    {
+      "endpoint": "EVAL !ignition ? 1 : 0",
+      "reference": {
+        "status": 400,
+        "raw": "org.apache.commons.jexl3.JexlException$Variable: org.traccar.handler.ComputedAttributesProvider.compute:83@1:2 variable 'ignition' is undefined\n\tat org.traccar.handler.ComputedAttributesProvider.compu…"
+      },
+      "trackcore": {
+        "status": 400,
+        "raw": "no such key: ignition"
+      }
+    },
+    {
+      "endpoint": "EVAL ignition == true ? 1 : 0",
+      "reference": {
+        "status": 400,
+        "raw": "org.apache.commons.jexl3.JexlException$Variable: org.traccar.handler.ComputedAttributesProvider.compute:83@1:1 variable 'ignition' is undefined\n\tat org.traccar.handler.ComputedAttributesProvider.compu…"
+      },
+      "trackcore": {
+        "status": 400,
+        "raw": "no such key: ignition"
+      }
+    },
+    {
+      "endpoint": "EVAL ignition \u0026\u0026 motion ? 1 : 0",
+      "reference": {
+        "status": 400,
+        "raw": "org.apache.commons.jexl3.JexlException$Variable: org.traccar.handler.ComputedAttributesProvider.compute:83@1:1 variable 'ignition' is undefined\n\tat org.traccar.handler.ComputedAttributesProvider.compu…"
+      },
+      "trackcore": {
+        "status": 400,
+        "raw": "no such key: ignition"
+      }
+    },
+    {
+      "endpoint": "EVAL missingAttr \u003e 5 ? 1 : 0",
+      "reference": {
+        "status": 400,
+        "raw": "org.apache.commons.jexl3.JexlException$Variable: org.traccar.handler.ComputedAttributesProvider.compute:83@1:1 variable 'missingAttr' is undefined\n\tat org.traccar.handler.ComputedAttributesProvider.co…"
+      },
+      "trackcore": {
+        "status": 400,
+        "raw": "no such key: missingAttr"
+      }
+    },
+    {
+      "endpoint": "EVAL missingAttr ?: 7",
+      "reference": {
+        "status": 200,
+        "body": 7
+      },
+      "trackcore": {
+        "status": 200,
+        "body": 7
+      }
+    },
+    {
+      "endpoint": "EVAL missingAttr ?? 7",
+      "reference": {
+        "status": 200,
+        "body": 7
+      },
+      "trackcore": {
+        "status": 200,
+        "body": 7
+      }
+    },
+    {
+      "endpoint": "EVAL empty(missingAttr) ? 1 : 0",
+      "reference": {
+        "status": 400,
+        "raw": "org.apache.commons.jexl3.JexlException$Variable: org.traccar.handler.ComputedAttributesProvider.compute:83@1:7 variable 'missingAttr' is undefined\n\tat org.traccar.handler.ComputedAttributesProvider.co…"
+      },
+      "trackcore": {
+        "status": 200,
+        "body": 1
+      }
+    },
+    {
+      "endpoint": "POST /api/session (imported operator)",
+      "reference": {
+        "status": 200,
+        "body": {
+          "administrator": false,
+          "attributes": {
+            "speedUnit": "kmh"
+          },
+          "coordinateFormat": null,
+          "deviceLimit": 5,
+          "deviceReadonly": false,
+          "disableReports": false,
+          "disabled": false,
+          "email": "imp-725181410@example.com",
+          "expirationTime": null,
+          "fixedEmail": false,
+          "id": 7,
+          "latitude": 0.0,
+          "limitCommands": false,
+          "login": null,
+          "longitude": 0.0,
+          "map": null,
+          "name": "Imported operator",
+          "password": null,
+          "phone": "+62812",
+          "poiLayer": null,
+          "readonly": true,
+          "temporary": false,
+          "totpKey": null,
+          "userLimit": 0,
+          "zoom": 0
+        }
+      },
+      "trackcore": {
+        "status": 200,
+        "body": {
+          "administrator": false,
+          "attributes": {
+            "speedUnit": "kmh"
+          },
+          "coordinateFormat": null,
+          "deviceLimit": 5,
+          "deviceReadonly": false,
+          "disableReports": false,
+          "disabled": false,
+          "email": "imp-725181410@example.com",
+          "expirationTime": null,
+          "fixedEmail": false,
+          "id": 7,
+          "latitude": 0,
+          "limitCommands": false,
+          "login": null,
+          "longitude": 0,
+          "map": null,
+          "name": "Imported operator",
+          "password": null,
+          "phone": "+62812",
+          "poiLayer": null,
+          "readonly": true,
+          "temporary": false,
+          "totpKey": null,
+          "userLimit": 0,
+          "zoom": 0
+        }
+      }
+    },
+    {
+      "endpoint": "LINKS operator /api/devices",
+      "reference": {
+        "status": 200,
+        "body": "6"
+      },
+      "trackcore": {
+        "status": 200,
+        "body": "6"
+      }
+    },
+    {
+      "endpoint": "LINKS operator /api/notifications",
+      "reference": {
+        "status": 200,
+        "body": "11"
+      },
+      "trackcore": {
+        "status": 200,
+        "body": "11"
+      }
+    },
+    {
+      "endpoint": "GET /api/devices/6",
       "reference": {
         "status": 200,
         "body": {
@@ -27,15 +815,15 @@
           "contact": null,
           "disabled": false,
           "expirationTime": null,
-          "groupId": 4,
-          "id": 4,
-          "lastUpdate": "2026-11-26T15:57:48.801+00:00",
+          "groupId": 11,
+          "id": 6,
+          "lastUpdate": "2026-12-02T05:49:10.231+00:00",
           "model": null,
           "name": "Imported device",
           "phone": null,
-          "positionId": 48,
+          "positionId": 72,
           "status": "online",
-          "uniqueId": "imp-402000748"
+          "uniqueId": "imp-725181410"
         }
       },
       "trackcore": {
@@ -49,26 +837,26 @@
           "contact": null,
           "disabled": false,
           "expirationTime": null,
-          "groupId": 4,
-          "id": 4,
-          "lastUpdate": "2026-11-26T15:57:48.801+00:00",
+          "groupId": 11,
+          "id": 6,
+          "lastUpdate": "2026-12-02T05:49:10.231+00:00",
           "model": null,
           "name": "Imported device",
           "phone": null,
-          "positionId": 48,
+          "positionId": 72,
           "status": "unknown",
-          "uniqueId": "imp-402000748"
+          "uniqueId": "imp-725181410"
         }
       }
     },
     {
-      "endpoint": "GET /api/groups/4",
+      "endpoint": "GET /api/groups/11",
       "reference": {
         "status": 200,
         "body": {
           "attributes": {},
           "groupId": 0,
-          "id": 4,
+          "id": 11,
           "name": "Imported group"
         }
       },
@@ -77,13 +865,13 @@
         "body": {
           "attributes": {},
           "groupId": 0,
-          "id": 4,
+          "id": 11,
           "name": "Imported group"
         }
       }
     },
     {
-      "endpoint": "GET /api/geofences/4",
+      "endpoint": "GET /api/geofences/6",
       "reference": {
         "status": 200,
         "body": {
@@ -91,7 +879,7 @@
           "attributes": {},
           "calendarId": 0,
           "description": null,
-          "id": 4,
+          "id": 6,
           "name": "Imported zone"
         }
       },
@@ -102,7 +890,7 @@
           "attributes": {},
           "calendarId": 0,
           "description": null,
-          "id": 4,
+          "id": 6,
           "name": "Imported zone"
         }
       }
@@ -118,21 +906,29 @@
             "altitude": 40.0,
             "attributes": {
               "batteryLevel": 80.0,
+              "calc0": false,
+              "calc1": 0,
+              "calc2": 161.0,
+              "calc3": false,
+              "calc4": "unit-osmand",
+              "calc5": false,
+              "calc6": 0.0,
+              "calc7": false,
               "distance": 0.0,
               "motion": false,
               "totalDistance": 0.0
             },
             "course": 0.0,
-            "deviceId": 4,
-            "deviceTime": "2026-11-26T15:27:47.000+00:00",
-            "fixTime": "2026-11-26T15:27:47.000+00:00",
+            "deviceId": 6,
+            "deviceTime": "2026-12-02T05:19:09.000+00:00",
+            "fixTime": "2026-12-02T05:19:09.000+00:00",
             "geofenceIds": null,
-            "id": 37,
+            "id": 61,
             "latitude": 48.83,
             "longitude": 2.33,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:47.545+00:00",
+            "serverTime": "2026-12-02T05:49:09.081+00:00",
             "speed": 0.0,
             "valid": true
           },
@@ -142,21 +938,29 @@
             "altitude": 40.0,
             "attributes": {
               "batteryLevel": 79.0,
+              "calc0": false,
+              "calc1": 0,
+              "calc2": 159.0,
+              "calc3": false,
+              "calc4": "unit-osmand",
+              "calc5": true,
+              "calc6": 19.0,
+              "calc7": false,
               "distance": 399.8205303135009,
               "motion": true,
               "totalDistance": 399.8205303135009
             },
             "course": 30.0,
-            "deviceId": 4,
-            "deviceTime": "2026-11-26T15:28:47.000+00:00",
-            "fixTime": "2026-11-26T15:28:47.000+00:00",
+            "deviceId": 6,
+            "deviceTime": "2026-12-02T05:20:09.000+00:00",
+            "fixTime": "2026-12-02T05:20:09.000+00:00",
             "geofenceIds": null,
-            "id": 38,
+            "id": 62,
             "latitude": 48.833,
             "longitude": 2.333,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:47.682+00:00",
+            "serverTime": "2026-12-02T05:49:09.201+00:00",
             "speed": 9.5,
             "valid": true
           },
@@ -166,21 +970,29 @@
             "altitude": 40.0,
             "attributes": {
               "batteryLevel": 78.0,
+              "calc0": false,
+              "calc1": 0,
+              "calc2": 157.0,
+              "calc3": true,
+              "calc4": "unit-osmand",
+              "calc5": false,
+              "calc6": 38.0,
+              "calc7": true,
               "distance": 399.8132927321575,
               "motion": true,
               "totalDistance": 799.6338230456583
             },
             "course": 60.0,
-            "deviceId": 4,
-            "deviceTime": "2026-11-26T15:29:47.000+00:00",
-            "fixTime": "2026-11-26T15:29:47.000+00:00",
+            "deviceId": 6,
+            "deviceTime": "2026-12-02T05:21:09.000+00:00",
+            "fixTime": "2026-12-02T05:21:09.000+00:00",
             "geofenceIds": null,
-            "id": 39,
+            "id": 63,
             "latitude": 48.836,
             "longitude": 2.336,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:47.798+00:00",
+            "serverTime": "2026-12-02T05:49:09.304+00:00",
             "speed": 19.0,
             "valid": true
           },
@@ -190,21 +1002,29 @@
             "altitude": 40.0,
             "attributes": {
               "batteryLevel": 77.0,
+              "calc0": false,
+              "calc1": 0,
+              "calc2": 155.0,
+              "calc3": true,
+              "calc4": "unit-osmand",
+              "calc5": false,
+              "calc6": 57.0,
+              "calc7": true,
               "distance": 399.8060551218889,
               "motion": true,
               "totalDistance": 1199.4398781675472
             },
             "course": 90.0,
-            "deviceId": 4,
-            "deviceTime": "2026-11-26T15:30:47.000+00:00",
-            "fixTime": "2026-11-26T15:30:47.000+00:00",
+            "deviceId": 6,
+            "deviceTime": "2026-12-02T05:22:09.000+00:00",
+            "fixTime": "2026-12-02T05:22:09.000+00:00",
             "geofenceIds": null,
-            "id": 40,
+            "id": 64,
             "latitude": 48.839,
             "longitude": 2.339,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:47.903+00:00",
+            "serverTime": "2026-12-02T05:49:09.408+00:00",
             "speed": 28.5,
             "valid": true
           },
@@ -214,23 +1034,31 @@
             "altitude": 40.0,
             "attributes": {
               "batteryLevel": 76.0,
+              "calc0": false,
+              "calc1": 0,
+              "calc2": 153.0,
+              "calc3": true,
+              "calc4": "unit-osmand",
+              "calc5": false,
+              "calc6": 76.0,
+              "calc7": true,
               "distance": 399.79881748271913,
               "motion": true,
               "totalDistance": 1599.2386956502664
             },
             "course": 120.0,
-            "deviceId": 4,
-            "deviceTime": "2026-11-26T15:31:47.000+00:00",
-            "fixTime": "2026-11-26T15:31:47.000+00:00",
+            "deviceId": 6,
+            "deviceTime": "2026-12-02T05:23:09.000+00:00",
+            "fixTime": "2026-12-02T05:23:09.000+00:00",
             "geofenceIds": [
-              4
+              6
             ],
-            "id": 41,
+            "id": 65,
             "latitude": 48.842,
             "longitude": 2.342,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:48.014+00:00",
+            "serverTime": "2026-12-02T05:49:09.510+00:00",
             "speed": 38.0,
             "valid": true
           },
@@ -240,23 +1068,31 @@
             "altitude": 40.0,
             "attributes": {
               "batteryLevel": 75.0,
+              "calc0": false,
+              "calc1": 0,
+              "calc2": 151.0,
+              "calc3": false,
+              "calc4": "unit-osmand",
+              "calc5": false,
+              "calc6": 0.0,
+              "calc7": false,
               "distance": 399.79157981474407,
               "motion": false,
               "totalDistance": 1999.0302754650106
             },
             "course": 150.0,
-            "deviceId": 4,
-            "deviceTime": "2026-11-26T15:32:47.000+00:00",
-            "fixTime": "2026-11-26T15:32:47.000+00:00",
+            "deviceId": 6,
+            "deviceTime": "2026-12-02T05:24:09.000+00:00",
+            "fixTime": "2026-12-02T05:24:09.000+00:00",
             "geofenceIds": [
-              4
+              6
             ],
-            "id": 42,
+            "id": 66,
             "latitude": 48.845,
             "longitude": 2.345,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:48.122+00:00",
+            "serverTime": "2026-12-02T05:49:09.613+00:00",
             "speed": 0.0,
             "valid": true
           },
@@ -266,23 +1102,31 @@
             "altitude": 40.0,
             "attributes": {
               "batteryLevel": 74.0,
+              "calc0": false,
+              "calc1": 0,
+              "calc2": 149.0,
+              "calc3": false,
+              "calc4": "unit-osmand",
+              "calc5": true,
+              "calc6": 19.0,
+              "calc7": false,
               "distance": 399.78434211802363,
               "motion": true,
               "totalDistance": 2398.8146175830343
             },
             "course": 180.0,
-            "deviceId": 4,
-            "deviceTime": "2026-11-26T15:33:47.000+00:00",
-            "fixTime": "2026-11-26T15:33:47.000+00:00",
+            "deviceId": 6,
+            "deviceTime": "2026-12-02T05:25:09.000+00:00",
+            "fixTime": "2026-12-02T05:25:09.000+00:00",
             "geofenceIds": [
-              4
+              6
             ],
-            "id": 43,
+            "id": 67,
             "latitude": 48.848,
             "longitude": 2.348,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:48.235+00:00",
+            "serverTime": "2026-12-02T05:49:09.716+00:00",
             "speed": 9.5,
             "valid": true
           },
@@ -292,23 +1136,31 @@
             "altitude": 40.0,
             "attributes": {
               "batteryLevel": 73.0,
+              "calc0": false,
+              "calc1": 0,
+              "calc2": 147.0,
+              "calc3": true,
+              "calc4": "unit-osmand",
+              "calc5": false,
+              "calc6": 38.0,
+              "calc7": true,
               "distance": 399.7771043926892,
               "motion": true,
               "totalDistance": 2798.5917219757234
             },
             "course": 210.0,
-            "deviceId": 4,
-            "deviceTime": "2026-11-26T15:34:47.000+00:00",
-            "fixTime": "2026-11-26T15:34:47.000+00:00",
+            "deviceId": 6,
+            "deviceTime": "2026-12-02T05:26:09.000+00:00",
+            "fixTime": "2026-12-02T05:26:09.000+00:00",
             "geofenceIds": [
-              4
+              6
             ],
-            "id": 44,
+            "id": 68,
             "latitude": 48.851,
             "longitude": 2.351,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:48.345+00:00",
+            "serverTime": "2026-12-02T05:49:09.819+00:00",
             "speed": 19.0,
             "valid": true
           },
@@ -318,23 +1170,31 @@
             "altitude": 40.0,
             "attributes": {
               "batteryLevel": 72.0,
+              "calc0": false,
+              "calc1": 0,
+              "calc2": 145.0,
+              "calc3": true,
+              "calc4": "unit-osmand",
+              "calc5": false,
+              "calc6": 57.0,
+              "calc7": true,
               "distance": 399.76986663876477,
               "motion": true,
               "totalDistance": 3198.361588614488
             },
             "course": 240.0,
-            "deviceId": 4,
-            "deviceTime": "2026-11-26T15:35:47.000+00:00",
-            "fixTime": "2026-11-26T15:35:47.000+00:00",
+            "deviceId": 6,
+            "deviceTime": "2026-12-02T05:27:09.000+00:00",
+            "fixTime": "2026-12-02T05:27:09.000+00:00",
             "geofenceIds": [
-              4
+              6
             ],
-            "id": 45,
+            "id": 69,
             "latitude": 48.854,
             "longitude": 2.354,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:48.457+00:00",
+            "serverTime": "2026-12-02T05:49:09.922+00:00",
             "speed": 28.5,
             "valid": true
           },
@@ -344,23 +1204,31 @@
             "altitude": 40.0,
             "attributes": {
               "batteryLevel": 71.0,
+              "calc0": false,
+              "calc1": 0,
+              "calc2": 143.0,
+              "calc3": true,
+              "calc4": "unit-osmand",
+              "calc5": false,
+              "calc6": 76.0,
+              "calc7": true,
               "distance": 399.76262885634645,
               "motion": true,
               "totalDistance": 3598.1242174708345
             },
             "course": 270.0,
-            "deviceId": 4,
-            "deviceTime": "2026-11-26T15:36:47.000+00:00",
-            "fixTime": "2026-11-26T15:36:47.000+00:00",
+            "deviceId": 6,
+            "deviceTime": "2026-12-02T05:28:09.000+00:00",
+            "fixTime": "2026-12-02T05:28:09.000+00:00",
             "geofenceIds": [
-              4
+              6
             ],
-            "id": 46,
+            "id": 70,
             "latitude": 48.857,
             "longitude": 2.357,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:48.570+00:00",
+            "serverTime": "2026-12-02T05:49:10.025+00:00",
             "speed": 38.0,
             "valid": true
           },
@@ -370,21 +1238,29 @@
             "altitude": 40.0,
             "attributes": {
               "batteryLevel": 70.0,
+              "calc0": false,
+              "calc1": 0,
+              "calc2": 141.0,
+              "calc3": false,
+              "calc4": "unit-osmand",
+              "calc5": false,
+              "calc6": 0.0,
+              "calc7": false,
               "distance": 399.75539104549375,
               "motion": false,
               "totalDistance": 3997.8796085163285
             },
             "course": 300.0,
-            "deviceId": 4,
-            "deviceTime": "2026-11-26T15:37:47.000+00:00",
-            "fixTime": "2026-11-26T15:37:47.000+00:00",
+            "deviceId": 6,
+            "deviceTime": "2026-12-02T05:29:09.000+00:00",
+            "fixTime": "2026-12-02T05:29:09.000+00:00",
             "geofenceIds": null,
-            "id": 47,
+            "id": 71,
             "latitude": 48.86,
             "longitude": 2.36,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:48.685+00:00",
+            "serverTime": "2026-12-02T05:49:10.127+00:00",
             "speed": 0.0,
             "valid": true
           },
@@ -394,21 +1270,29 @@
             "altitude": 40.0,
             "attributes": {
               "batteryLevel": 69.0,
+              "calc0": false,
+              "calc1": 0,
+              "calc2": 139.0,
+              "calc3": false,
+              "calc4": "unit-osmand",
+              "calc5": true,
+              "calc6": 19.0,
+              "calc7": false,
               "distance": 399.7481532063385,
               "motion": true,
               "totalDistance": 4397.627761722667
             },
             "course": 330.0,
-            "deviceId": 4,
-            "deviceTime": "2026-11-26T15:38:47.000+00:00",
-            "fixTime": "2026-11-26T15:38:47.000+00:00",
+            "deviceId": 6,
+            "deviceTime": "2026-12-02T05:30:09.000+00:00",
+            "fixTime": "2026-12-02T05:30:09.000+00:00",
             "geofenceIds": null,
-            "id": 48,
+            "id": 72,
             "latitude": 48.863,
             "longitude": 2.363,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:48.796+00:00",
+            "serverTime": "2026-12-02T05:49:10.230+00:00",
             "speed": 9.5,
             "valid": true
           }
@@ -423,21 +1307,29 @@
             "altitude": 40,
             "attributes": {
               "batteryLevel": 80,
+              "calc0": false,
+              "calc1": 0,
+              "calc2": 161,
+              "calc3": false,
+              "calc4": "unit-osmand",
+              "calc5": false,
+              "calc6": 0,
+              "calc7": false,
               "distance": 0,
               "motion": false,
               "totalDistance": 0
             },
             "course": 0,
-            "deviceId": 4,
-            "deviceTime": "2026-11-26T15:27:47.000+00:00",
-            "fixTime": "2026-11-26T15:27:47.000+00:00",
+            "deviceId": 6,
+            "deviceTime": "2026-12-02T05:19:09.000+00:00",
+            "fixTime": "2026-12-02T05:19:09.000+00:00",
             "geofenceIds": null,
-            "id": 37,
+            "id": 61,
             "latitude": 48.83,
             "longitude": 2.33,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:47.545+00:00",
+            "serverTime": "2026-12-02T05:49:09.081+00:00",
             "speed": 0,
             "valid": true
           },
@@ -447,21 +1339,29 @@
             "altitude": 40,
             "attributes": {
               "batteryLevel": 79,
+              "calc0": false,
+              "calc1": 0,
+              "calc2": 159,
+              "calc3": false,
+              "calc4": "unit-osmand",
+              "calc5": true,
+              "calc6": 19,
+              "calc7": false,
               "distance": 399.8205303135009,
               "motion": true,
               "totalDistance": 399.8205303135009
             },
             "course": 30,
-            "deviceId": 4,
-            "deviceTime": "2026-11-26T15:28:47.000+00:00",
-            "fixTime": "2026-11-26T15:28:47.000+00:00",
+            "deviceId": 6,
+            "deviceTime": "2026-12-02T05:20:09.000+00:00",
+            "fixTime": "2026-12-02T05:20:09.000+00:00",
             "geofenceIds": null,
-            "id": 38,
+            "id": 62,
             "latitude": 48.833,
             "longitude": 2.333,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:47.682+00:00",
+            "serverTime": "2026-12-02T05:49:09.201+00:00",
             "speed": 9.5,
             "valid": true
           },
@@ -471,21 +1371,29 @@
             "altitude": 40,
             "attributes": {
               "batteryLevel": 78,
+              "calc0": false,
+              "calc1": 0,
+              "calc2": 157,
+              "calc3": true,
+              "calc4": "unit-osmand",
+              "calc5": false,
+              "calc6": 38,
+              "calc7": true,
               "distance": 399.8132927321575,
               "motion": true,
               "totalDistance": 799.6338230456583
             },
             "course": 60,
-            "deviceId": 4,
-            "deviceTime": "2026-11-26T15:29:47.000+00:00",
-            "fixTime": "2026-11-26T15:29:47.000+00:00",
+            "deviceId": 6,
+            "deviceTime": "2026-12-02T05:21:09.000+00:00",
+            "fixTime": "2026-12-02T05:21:09.000+00:00",
             "geofenceIds": null,
-            "id": 39,
+            "id": 63,
             "latitude": 48.836,
             "longitude": 2.336,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:47.798+00:00",
+            "serverTime": "2026-12-02T05:49:09.304+00:00",
             "speed": 19,
             "valid": true
           },
@@ -495,21 +1403,29 @@
             "altitude": 40,
             "attributes": {
               "batteryLevel": 77,
+              "calc0": false,
+              "calc1": 0,
+              "calc2": 155,
+              "calc3": true,
+              "calc4": "unit-osmand",
+              "calc5": false,
+              "calc6": 57,
+              "calc7": true,
               "distance": 399.8060551218889,
               "motion": true,
               "totalDistance": 1199.4398781675472
             },
             "course": 90,
-            "deviceId": 4,
-            "deviceTime": "2026-11-26T15:30:47.000+00:00",
-            "fixTime": "2026-11-26T15:30:47.000+00:00",
+            "deviceId": 6,
+            "deviceTime": "2026-12-02T05:22:09.000+00:00",
+            "fixTime": "2026-12-02T05:22:09.000+00:00",
             "geofenceIds": null,
-            "id": 40,
+            "id": 64,
             "latitude": 48.839,
             "longitude": 2.339,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:47.903+00:00",
+            "serverTime": "2026-12-02T05:49:09.408+00:00",
             "speed": 28.5,
             "valid": true
           },
@@ -519,23 +1435,31 @@
             "altitude": 40,
             "attributes": {
               "batteryLevel": 76,
+              "calc0": false,
+              "calc1": 0,
+              "calc2": 153,
+              "calc3": true,
+              "calc4": "unit-osmand",
+              "calc5": false,
+              "calc6": 76,
+              "calc7": true,
               "distance": 399.79881748271913,
               "motion": true,
               "totalDistance": 1599.2386956502664
             },
             "course": 120,
-            "deviceId": 4,
-            "deviceTime": "2026-11-26T15:31:47.000+00:00",
-            "fixTime": "2026-11-26T15:31:47.000+00:00",
+            "deviceId": 6,
+            "deviceTime": "2026-12-02T05:23:09.000+00:00",
+            "fixTime": "2026-12-02T05:23:09.000+00:00",
             "geofenceIds": [
-              4
+              6
             ],
-            "id": 41,
+            "id": 65,
             "latitude": 48.842,
             "longitude": 2.342,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:48.014+00:00",
+            "serverTime": "2026-12-02T05:49:09.510+00:00",
             "speed": 38,
             "valid": true
           },
@@ -545,23 +1469,31 @@
             "altitude": 40,
             "attributes": {
               "batteryLevel": 75,
+              "calc0": false,
+              "calc1": 0,
+              "calc2": 151,
+              "calc3": false,
+              "calc4": "unit-osmand",
+              "calc5": false,
+              "calc6": 0,
+              "calc7": false,
               "distance": 399.79157981474407,
               "motion": false,
               "totalDistance": 1999.0302754650106
             },
             "course": 150,
-            "deviceId": 4,
-            "deviceTime": "2026-11-26T15:32:47.000+00:00",
-            "fixTime": "2026-11-26T15:32:47.000+00:00",
+            "deviceId": 6,
+            "deviceTime": "2026-12-02T05:24:09.000+00:00",
+            "fixTime": "2026-12-02T05:24:09.000+00:00",
             "geofenceIds": [
-              4
+              6
             ],
-            "id": 42,
+            "id": 66,
             "latitude": 48.845,
             "longitude": 2.345,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:48.122+00:00",
+            "serverTime": "2026-12-02T05:49:09.613+00:00",
             "speed": 0,
             "valid": true
           },
@@ -571,23 +1503,31 @@
             "altitude": 40,
             "attributes": {
               "batteryLevel": 74,
+              "calc0": false,
+              "calc1": 0,
+              "calc2": 149,
+              "calc3": false,
+              "calc4": "unit-osmand",
+              "calc5": true,
+              "calc6": 19,
+              "calc7": false,
               "distance": 399.78434211802363,
               "motion": true,
               "totalDistance": 2398.8146175830343
             },
             "course": 180,
-            "deviceId": 4,
-            "deviceTime": "2026-11-26T15:33:47.000+00:00",
-            "fixTime": "2026-11-26T15:33:47.000+00:00",
+            "deviceId": 6,
+            "deviceTime": "2026-12-02T05:25:09.000+00:00",
+            "fixTime": "2026-12-02T05:25:09.000+00:00",
             "geofenceIds": [
-              4
+              6
             ],
-            "id": 43,
+            "id": 67,
             "latitude": 48.848,
             "longitude": 2.348,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:48.235+00:00",
+            "serverTime": "2026-12-02T05:49:09.716+00:00",
             "speed": 9.5,
             "valid": true
           },
@@ -597,23 +1537,31 @@
             "altitude": 40,
             "attributes": {
               "batteryLevel": 73,
+              "calc0": false,
+              "calc1": 0,
+              "calc2": 147,
+              "calc3": true,
+              "calc4": "unit-osmand",
+              "calc5": false,
+              "calc6": 38,
+              "calc7": true,
               "distance": 399.7771043926892,
               "motion": true,
               "totalDistance": 2798.5917219757234
             },
             "course": 210,
-            "deviceId": 4,
-            "deviceTime": "2026-11-26T15:34:47.000+00:00",
-            "fixTime": "2026-11-26T15:34:47.000+00:00",
+            "deviceId": 6,
+            "deviceTime": "2026-12-02T05:26:09.000+00:00",
+            "fixTime": "2026-12-02T05:26:09.000+00:00",
             "geofenceIds": [
-              4
+              6
             ],
-            "id": 44,
+            "id": 68,
             "latitude": 48.851,
             "longitude": 2.351,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:48.345+00:00",
+            "serverTime": "2026-12-02T05:49:09.819+00:00",
             "speed": 19,
             "valid": true
           },
@@ -623,23 +1571,31 @@
             "altitude": 40,
             "attributes": {
               "batteryLevel": 72,
+              "calc0": false,
+              "calc1": 0,
+              "calc2": 145,
+              "calc3": true,
+              "calc4": "unit-osmand",
+              "calc5": false,
+              "calc6": 57,
+              "calc7": true,
               "distance": 399.76986663876477,
               "motion": true,
               "totalDistance": 3198.361588614488
             },
             "course": 240,
-            "deviceId": 4,
-            "deviceTime": "2026-11-26T15:35:47.000+00:00",
-            "fixTime": "2026-11-26T15:35:47.000+00:00",
+            "deviceId": 6,
+            "deviceTime": "2026-12-02T05:27:09.000+00:00",
+            "fixTime": "2026-12-02T05:27:09.000+00:00",
             "geofenceIds": [
-              4
+              6
             ],
-            "id": 45,
+            "id": 69,
             "latitude": 48.854,
             "longitude": 2.354,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:48.457+00:00",
+            "serverTime": "2026-12-02T05:49:09.922+00:00",
             "speed": 28.5,
             "valid": true
           },
@@ -649,23 +1605,31 @@
             "altitude": 40,
             "attributes": {
               "batteryLevel": 71,
+              "calc0": false,
+              "calc1": 0,
+              "calc2": 143,
+              "calc3": true,
+              "calc4": "unit-osmand",
+              "calc5": false,
+              "calc6": 76,
+              "calc7": true,
               "distance": 399.76262885634645,
               "motion": true,
               "totalDistance": 3598.1242174708345
             },
             "course": 270,
-            "deviceId": 4,
-            "deviceTime": "2026-11-26T15:36:47.000+00:00",
-            "fixTime": "2026-11-26T15:36:47.000+00:00",
+            "deviceId": 6,
+            "deviceTime": "2026-12-02T05:28:09.000+00:00",
+            "fixTime": "2026-12-02T05:28:09.000+00:00",
             "geofenceIds": [
-              4
+              6
             ],
-            "id": 46,
+            "id": 70,
             "latitude": 48.857,
             "longitude": 2.357,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:48.570+00:00",
+            "serverTime": "2026-12-02T05:49:10.025+00:00",
             "speed": 38,
             "valid": true
           },
@@ -675,21 +1639,29 @@
             "altitude": 40,
             "attributes": {
               "batteryLevel": 70,
+              "calc0": false,
+              "calc1": 0,
+              "calc2": 141,
+              "calc3": false,
+              "calc4": "unit-osmand",
+              "calc5": false,
+              "calc6": 0,
+              "calc7": false,
               "distance": 399.75539104549375,
               "motion": false,
               "totalDistance": 3997.8796085163285
             },
             "course": 300,
-            "deviceId": 4,
-            "deviceTime": "2026-11-26T15:37:47.000+00:00",
-            "fixTime": "2026-11-26T15:37:47.000+00:00",
+            "deviceId": 6,
+            "deviceTime": "2026-12-02T05:29:09.000+00:00",
+            "fixTime": "2026-12-02T05:29:09.000+00:00",
             "geofenceIds": null,
-            "id": 47,
+            "id": 71,
             "latitude": 48.86,
             "longitude": 2.36,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:48.685+00:00",
+            "serverTime": "2026-12-02T05:49:10.127+00:00",
             "speed": 0,
             "valid": true
           },
@@ -699,21 +1671,29 @@
             "altitude": 40,
             "attributes": {
               "batteryLevel": 69,
+              "calc0": false,
+              "calc1": 0,
+              "calc2": 139,
+              "calc3": false,
+              "calc4": "unit-osmand",
+              "calc5": true,
+              "calc6": 19,
+              "calc7": false,
               "distance": 399.7481532063385,
               "motion": true,
               "totalDistance": 4397.627761722667
             },
             "course": 330,
-            "deviceId": 4,
-            "deviceTime": "2026-11-26T15:38:47.000+00:00",
-            "fixTime": "2026-11-26T15:38:47.000+00:00",
+            "deviceId": 6,
+            "deviceTime": "2026-12-02T05:30:09.000+00:00",
+            "fixTime": "2026-12-02T05:30:09.000+00:00",
             "geofenceIds": null,
-            "id": 48,
+            "id": 72,
             "latitude": 48.863,
             "longitude": 2.363,
             "network": null,
             "protocol": "osmand",
-            "serverTime": "2026-11-26T15:57:48.796+00:00",
+            "serverTime": "2026-12-02T05:49:10.230+00:00",
             "speed": 9.5,
             "valid": true
           }
@@ -727,35 +1707,47 @@
         "body": [
           {
             "attributes": {},
-            "deviceId": 4,
-            "eventTime": "2026-11-26T15:28:47.000+00:00",
+            "deviceId": 6,
+            "eventTime": "2026-12-02T05:20:09.000+00:00",
             "geofenceId": 0,
-            "id": 16,
+            "id": 31,
             "maintenanceId": 0,
-            "positionId": 38,
+            "positionId": 62,
             "type": "deviceMoving"
+          },
+          {
+            "attributes": {
+              "totalDistance": 1199.4398781675472
+            },
+            "deviceId": 6,
+            "eventTime": "2026-12-02T05:22:09.000+00:00",
+            "geofenceId": 0,
+            "id": 32,
+            "maintenanceId": 6,
+            "positionId": 64,
+            "type": "maintenance"
           },
           {
             "attributes": {
               "speed": 38.0,
               "speedLimit": 30.0
             },
-            "deviceId": 4,
-            "eventTime": "2026-11-26T15:31:47.000+00:00",
+            "deviceId": 6,
+            "eventTime": "2026-12-02T05:23:09.000+00:00",
             "geofenceId": 0,
-            "id": 17,
+            "id": 33,
             "maintenanceId": 0,
-            "positionId": 41,
+            "positionId": 65,
             "type": "deviceOverspeed"
           },
           {
             "attributes": {},
-            "deviceId": 4,
-            "eventTime": "2026-11-26T15:31:47.000+00:00",
-            "geofenceId": 4,
-            "id": 18,
+            "deviceId": 6,
+            "eventTime": "2026-12-02T05:23:09.000+00:00",
+            "geofenceId": 6,
+            "id": 34,
             "maintenanceId": 0,
-            "positionId": 41,
+            "positionId": 65,
             "type": "geofenceEnter"
           },
           {
@@ -763,22 +1755,22 @@
               "speed": 38.0,
               "speedLimit": 30.0
             },
-            "deviceId": 4,
-            "eventTime": "2026-11-26T15:36:47.000+00:00",
+            "deviceId": 6,
+            "eventTime": "2026-12-02T05:28:09.000+00:00",
             "geofenceId": 0,
-            "id": 19,
+            "id": 35,
             "maintenanceId": 0,
-            "positionId": 46,
+            "positionId": 70,
             "type": "deviceOverspeed"
           },
           {
             "attributes": {},
-            "deviceId": 4,
-            "eventTime": "2026-11-26T15:37:47.000+00:00",
-            "geofenceId": 4,
-            "id": 20,
+            "deviceId": 6,
+            "eventTime": "2026-12-02T05:29:09.000+00:00",
+            "geofenceId": 6,
+            "id": 36,
             "maintenanceId": 0,
-            "positionId": 47,
+            "positionId": 71,
             "type": "geofenceExit"
           }
         ]
@@ -788,35 +1780,47 @@
         "body": [
           {
             "attributes": {},
-            "deviceId": 4,
-            "eventTime": "2026-11-26T15:28:47.000+00:00",
+            "deviceId": 6,
+            "eventTime": "2026-12-02T05:20:09.000+00:00",
             "geofenceId": 0,
-            "id": 16,
+            "id": 31,
             "maintenanceId": 0,
-            "positionId": 38,
+            "positionId": 62,
             "type": "deviceMoving"
+          },
+          {
+            "attributes": {
+              "totalDistance": 1199.4398781675472
+            },
+            "deviceId": 6,
+            "eventTime": "2026-12-02T05:22:09.000+00:00",
+            "geofenceId": 0,
+            "id": 32,
+            "maintenanceId": 6,
+            "positionId": 64,
+            "type": "maintenance"
           },
           {
             "attributes": {
               "speed": 38,
               "speedLimit": 30
             },
-            "deviceId": 4,
-            "eventTime": "2026-11-26T15:31:47.000+00:00",
+            "deviceId": 6,
+            "eventTime": "2026-12-02T05:23:09.000+00:00",
             "geofenceId": 0,
-            "id": 17,
+            "id": 33,
             "maintenanceId": 0,
-            "positionId": 41,
+            "positionId": 65,
             "type": "deviceOverspeed"
           },
           {
             "attributes": {},
-            "deviceId": 4,
-            "eventTime": "2026-11-26T15:31:47.000+00:00",
-            "geofenceId": 4,
-            "id": 18,
+            "deviceId": 6,
+            "eventTime": "2026-12-02T05:23:09.000+00:00",
+            "geofenceId": 6,
+            "id": 34,
             "maintenanceId": 0,
-            "positionId": 41,
+            "positionId": 65,
             "type": "geofenceEnter"
           },
           {
@@ -824,22 +1828,22 @@
               "speed": 38,
               "speedLimit": 30
             },
-            "deviceId": 4,
-            "eventTime": "2026-11-26T15:36:47.000+00:00",
+            "deviceId": 6,
+            "eventTime": "2026-12-02T05:28:09.000+00:00",
             "geofenceId": 0,
-            "id": 19,
+            "id": 35,
             "maintenanceId": 0,
-            "positionId": 46,
+            "positionId": 70,
             "type": "deviceOverspeed"
           },
           {
             "attributes": {},
-            "deviceId": 4,
-            "eventTime": "2026-11-26T15:37:47.000+00:00",
-            "geofenceId": 4,
-            "id": 20,
+            "deviceId": 6,
+            "eventTime": "2026-12-02T05:29:09.000+00:00",
+            "geofenceId": 6,
+            "id": 36,
             "maintenanceId": 0,
-            "positionId": 47,
+            "positionId": 71,
             "type": "geofenceExit"
           }
         ]

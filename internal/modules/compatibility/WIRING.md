@@ -42,7 +42,7 @@ never `/api/v1/*`). With `server.enableTraccarApi: false` nothing is mounted.
 
 ## Routes (all under the server root)
 Every operation of `parity/upstream/api.csv` (117) is mounted; per-operation status,
-test and notes are in `COVERAGE.csv` (**105 SUPPORTED, 12 UNSUPPORTED → 501 text/plain
+test and notes are in `COVERAGE.csv` (**107 SUPPORTED, 10 UNSUPPORTED → 501 text/plain
 "Unsupported by TrackCore: <reason>"**). Plus `GET /api/socket` (WebSocket).
 
 | Upstream | Native translation |
@@ -61,6 +61,7 @@ test and notes are in `COVERAGE.csv` (**105 SUPPORTED, 12 UNSUPPORTED → 501 te
 | `/api/commands/send`, `/commands/types` | `/commands/saved?deviceId=`, `POST /commands/send` (random `Idempotency-Key`, 202 when queued offline / pending approval), `/commands/types` |
 | `/api/notifications/{types,notificators,test,test/{n}}` | `/notifications/{types,channels,test}` |
 | `/api/reports/{combined,route,events,geofences,summary,trips,stops}[/{xlsx}]` | `/reports/{kind}` (`format=xlsx`; `mail` → 501) |
+| `POST /api/share/{device,group}` (form `deviceId`/`groupId`, `expiration`) | `POST /shares` → share token as text; the UI routes `/?token=<share token>` to `/share/<token>` (read-only public page instead of upstream's temporary user) |
 | `/api/statistics`, `/api/audit`, `/api/health` | `/admin/statistics`, `/admin/audit`, database ping |
 | `/api/password/{reset,update}`, anonymous `POST /api/users` | `/password/{reset,update}`, `/register` |
 

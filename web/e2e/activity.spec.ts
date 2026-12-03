@@ -66,4 +66,23 @@ test.describe('activity', () => {
     await expect(page.getByRole('table')).toContainText('SOS')
     await expectNoA11yViolations(page, {})
   })
+
+  test('e-mail and push links (/event/<id>) open the event', async ({ page }) => {
+    await page.goto('/event/66666666-6666-4666-8666-000000000002')
+    await expect(page).toHaveURL(/\/activity\?event=66666666-6666-4666-8666-000000000002/)
+    const dialog = page.getByRole('dialog')
+    await expect(dialog).toContainText('Mitsubishi Fuso')
+    await dialog.getByRole('button', { name: 'Close' }).first().click()
+    await expect(dialog).toBeHidden()
+    await expect(page).not.toHaveURL(/event=/)
+  })
+
+  test('registers the push service worker', async ({ page }) => {
+    await page.goto('/activity')
+    const scope = await page.evaluate(async () => (await navigator.serviceWorker.ready).scope)
+    expect(new URL(scope).pathname).toBe('/')
+    const res = await page.request.get('/sw.js')
+    expect(res.ok()).toBe(true)
+    expect(await res.text()).toContain("addEventListener('push'")
+  })
 })

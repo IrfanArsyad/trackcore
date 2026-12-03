@@ -5,6 +5,7 @@ import { BellRing } from '@lucide/vue'
 import { api } from '@/shared/api/client'
 import { toast } from '@/shared/composables/toast'
 import Button from '@/shared/ui/Button.vue'
+import { pushRegistration } from '@/shared/push/serviceWorker'
 import { urlBase64ToUint8Array, type ChannelInfo } from '../normalize'
 
 /**
@@ -25,7 +26,7 @@ const available = computed(() => supported.value && !!registration.value && !!va
 
 onMounted(async () => {
   try {
-    if (supported.value) registration.value = (await navigator.serviceWorker.getRegistration()) ?? null
+    if (supported.value) registration.value = await pushRegistration()
     denied.value = typeof Notification !== 'undefined' && Notification.permission === 'denied'
   } catch {
     registration.value = null

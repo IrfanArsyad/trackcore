@@ -127,6 +127,8 @@ Berkas `compose.yaml` bawaan menerbitkan port web dan port alat untuk tiga proto
 | Teltonika (`teltonika`) | 5027 | TCP + UDP | Codec 8/8E/16 |
 | OsmAnd (`osmand`) | 5055 | TCP (HTTP) | Aplikasi OsmAnd / Traccar Client |
 
+Bila Anda memakai wizard dengan protokol lain (misalnya `-protocols gt06:5023,h02:5013`), port tambahannya otomatis ditulis ke `compose.override.yaml`, yang dibaca Docker Compose tanpa pengaturan lagi. Wizard tidak pernah menimpa `compose.override.yaml` buatan Anda sendiri, dan menolak nama protokol yang tidak didukung. Anda tetap harus membuka port itu di firewall.
+
 Daftar `ports:` pada layanan `trackcore` harus **sama persis** dengan protokol yang diaktifkan di `config.yaml`. Protokol yang tidak diterbitkan tidak dapat dijangkau alat; port yang diterbitkan tetapi protokolnya tidak aktif akan ditolak oleh sistem operasi. Cara menambah protokol lain dijelaskan di bagian [Membuka port alat GPS](#membuka-port-alat-gps).
 
 ## Langkah 4 — Jalankan TrackCore

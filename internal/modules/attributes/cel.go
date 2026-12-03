@@ -20,6 +20,7 @@ import (
 	"cel.dev/cel-go/ext"
 
 	"trackcore/internal/core/contracts"
+	"trackcore/internal/protocol"
 )
 
 // Limits bound compilation and evaluation of computed attributes (TC-12-004).
@@ -128,6 +129,24 @@ type Program struct {
 	prg        cel.Program
 }
 
+// unitFunction declares name(number) -> double. knots() and fromKnots() let
+// expressions converted from upstream keep their knot thresholds while
+// TrackCore stores m/s.
+func unitFunction(name string, convert func(float64) float64) cel.EnvOption {
+	return cel.Function(name, cel.Overload(name+"_dyn", []*cel.Type{cel.DynType}, cel.DoubleType,
+		cel.UnaryBinding(func(v ref.Val) ref.Val {
+			switch n := v.(type) {
+			case types.Double:
+				return types.Double(convert(float64(n)))
+			case types.Int:
+				return types.Double(convert(float64(n)))
+			case types.Uint:
+				return types.Double(convert(float64(n)))
+			}
+			return types.MaybeNoSuchOverloadErr(v)
+		})))
+}
+
 // NewEngine creates the CEL environment.
 func NewEngine(l Limits) (*Engine, error) {
 	l.defaults()
@@ -135,6 +154,8 @@ func NewEngine(l Limits) (*Engine, error) {
 		cel.Variable("attributes", cel.MapType(cel.StringType, cel.DynType)),
 		cel.Variable("device", cel.MapType(cel.StringType, cel.DynType)),
 		cel.Variable("last", cel.MapType(cel.StringType, cel.DynType)),
+		unitFunction("knots", protocol.KnotsFromMps),
+		unitFunction("fromKnots", protocol.MpsFromKnots),
 		ext.Strings(),
 		ext.Math(),
 		cel.OptionalTypes(),

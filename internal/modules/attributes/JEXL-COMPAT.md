@@ -10,7 +10,7 @@ flattened position attribute map, optionally device attributes
 (`processing.computedAttributes.deviceAttributes`) and `last<Name>` values of the previous
 position (`processing.computedAttributes.lastAttributes`).
 
-`POST /api/v1/attributes/computed/convert-jexl {expression}` converts the subset below
+`POST /api/v1/attributes/computed/convert-jexl {expression, attribute?}` converts the subset below
 (`jexl.go`) and returns `{cel, diagnostics:[{severity, message, position}], supported}`.
 `position` is the 0-based byte offset in the JEXL source. Converted output is always
 compiled in the production CEL environment before `supported=true` is returned.
@@ -21,11 +21,11 @@ unsupported constructs by `TestConvertJEXLDiagnostics`, robustness by `FuzzConve
 
 | Upstream JEXL variable | CEL | Notes |
 |---|---|---|
-| position getters `latitude longitude altitude speed course accuracy address valid outdated protocol deviceTime fixTime serverTime totalDistance distance` | same top-level names | **speed is m/s** in TrackCore (upstream knots); converter emits an info diagnostic. Times are CEL timestamps. `address` is `''` when absent. |
+| position getters `latitude longitude altitude speed course accuracy address valid outdated protocol deviceTime fixTime serverTime totalDistance distance` | same top-level names | **speed is m/s** in TrackCore (upstream knots): the converter emits `knots(speed)` and an info diagnostic. Times are CEL timestamps. `address` is `''` when absent. |
 | `id`, `deviceId` | `id` (int), `deviceId` (string UUID) | converter emits `double(id)` so arithmetic works |
-| flattened attribute `fuel` | `attributes.fuel` (`attributes['key']` when not a CEL identifier) | missing keys raise a runtime error (upstream strict mode also fails) → attribute skipped |
+| flattened attribute `fuel` | `attributes.fuel` (`attributes['key']` when not a CEL identifier) | missing keys raise a runtime error → attribute skipped, as upstream strict mode does. Exceptions, as in upstream: a bare attribute used as ternary condition (`ignition ? 1 : 0` → `has(attributes.ignition) && attributes.ignition ? …`), `?:` and `??`. `empty(x)` returns true for a missing attribute where upstream fails |
 | device attribute `fuelCapacity` | `device.fuelCapacity` (effective device attributes: server < groups < device) | converter maps bare identifiers to `attributes` only; rewrite device keys manually |
-| `lastSpeed`, `lastFuel` | `last.speed`, `last.fuel` (previous position fields + attributes) | `last` is empty for the first position |
+| `lastSpeed`, `lastFuel` | `knots(last.speed)`, `last.fuel` (previous position fields + attributes) | `last` is empty for the first position |
 
 ## Feature inventory
 
@@ -77,8 +77,12 @@ unsupported constructs by `TestConvertJEXLDiagnostics`, robustness by `FuzzConve
 
 ## Semantic differences (documented deviations)
 
-* **Units:** TrackCore positions are SI (speed m/s, distances m). Expressions ported from
-  upstream that compare `speed` with knots must be adjusted.
+* **Units:** TrackCore positions are SI (speed m/s, distances m). The converter keeps upstream
+  knot values: inputs become `knots(speed)` / `knots(last.speed)` and, when the target
+  attribute is `speed`, the result is wrapped in `fromKnots(...)`. Existing `knots()` and
+  `fromKnots()` calls are kept, so converting twice never scales twice. Expressions written
+  directly in CEL are not converted and use m/s. Expressions sent to the upstream-compatible
+  API are JEXL, i.e. in knots; an unchanged stored expression is kept as is.
 * **Numbers:** attribute numbers are JSON doubles; CEL has no implicit int↔double arithmetic,
   so the converter emits doubles and casts to `int()` only for integer-only operations.
 * **Output coercion:** see `coerce` in `cel.go` — `number` accepts int/uint/double and numeric
@@ -89,4 +93,7 @@ unsupported constructs by `TestConvertJEXLDiagnostics`, robustness by `FuzzConve
   (before filtering) and the rest late. TrackCore runs one enricher stage (Order 200, after
   telemetry calibration); negative priorities simply execute last.
 * **Errors:** upstream strict mode throws on undefined variables; CEL raises "no such key".
-  In both cases the single attribute is skipped and the position is still stored.
+  In both cases the single attribute is skipped and the position is still stored. Upstream
+  protects a bare variable used as ternary condition and the `?:`/`??` operands; the converter
+  emits `has()` guards for exactly these cases. Verified against a running Traccar 6.17.0 by the
+  `EVAL` exchanges of `tests/compat/diffimport_test.go` (same position, same expressions).

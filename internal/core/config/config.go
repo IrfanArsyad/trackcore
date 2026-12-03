@@ -10,6 +10,7 @@ import (
 	"net/netip"
 	"os"
 	"reflect"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -206,6 +207,13 @@ type TrackingConfig struct {
 	// RegisterUnknown auto-creates devices for unknown identifiers in DefaultTenant.
 	RegisterUnknown bool   `yaml:"registerUnknown" json:"registerUnknown"`
 	DefaultTenant   string `yaml:"defaultTenant" json:"defaultTenant"`
+	// RegisterUnknownRegex must match the whole identifier for auto-registration
+	// (upstream database.registerUnknown.regex, default \w{3,15}; RE2 syntax).
+	RegisterUnknownRegex string `yaml:"registerUnknownRegex" json:"registerUnknownRegex"`
+	// RegisterUnknownCategory and RegisterUnknownGroup (group UUID or upstream
+	// numeric id) are applied to auto-registered devices.
+	RegisterUnknownCategory string `yaml:"registerUnknownCategory" json:"registerUnknownCategory"`
+	RegisterUnknownGroup    string `yaml:"registerUnknownGroup" json:"registerUnknownGroup"`
 	// InvalidFixPolicy is one of store|reject|useLast.
 	InvalidFixPolicy  string `yaml:"invalidFixPolicy" json:"invalidFixPolicy"`
 	UseDeviceOdometer bool   `yaml:"useDeviceOdometer" json:"useDeviceOdometer"`
@@ -231,6 +239,7 @@ type GatewayConfig struct {
 	IdleTimeout         Duration `yaml:"idleTimeout" json:"idleTimeout"`
 	WriteTimeout        Duration `yaml:"writeTimeout" json:"writeTimeout"`
 	IdentifyTimeout     Duration `yaml:"identifyTimeout" json:"identifyTimeout"`
+	FrameTimeout        Duration `yaml:"frameTimeout" json:"frameTimeout"`
 	UDPPeerTTL          Duration `yaml:"udpPeerTtl" json:"udpPeerTtl"`
 	UDPMaxPeers         int      `yaml:"udpMaxPeers" json:"udpMaxPeers"`
 	IngestWorkers       int      `yaml:"ingestWorkers" json:"ingestWorkers"`
@@ -672,14 +681,14 @@ func defaults() Config {
 			WriteTimeout: Duration{60 * time.Second}, MaxBodyBytes: 2 << 20, EnableTraccarAPI: true},
 		Database: DatabaseConfig{Driver: "postgres", DSNEnv: "TRACKCORE_DATABASE_URL", MaxConns: 30, MinConns: 2,
 			ConnMaxLifetime: Duration{time.Hour}, StatementTimeout: Duration{60 * time.Second}, AutoMigrate: true},
-		Tracking: TrackingConfig{RetentionDays: 30, OfflineTimeout: Duration{10 * time.Minute},
+		Tracking: TrackingConfig{RetentionDays: 30, RegisterUnknownRegex: `\w{3,15}`, OfflineTimeout: Duration{10 * time.Minute},
 			InactiveTimeout: Duration{7 * 24 * time.Hour}, WSBatchInterval: Duration{250 * time.Millisecond},
 			WSRevalidateEvery: Duration{60 * time.Second}, MaxQueryRange: Duration{31 * 24 * time.Hour},
 			MaxPageSize: 5000, InvalidFixPolicy: "store", IgnitionHours: true},
 		Protocols: map[string]ProtocolConfig{},
 		Gateway: GatewayConfig{MaxConnections: 20000, MaxConnectionsPerIP: 200, MaxFrameBytes: 64 << 10,
 			ReadBufferBytes: 128 << 10, IdleTimeout: Duration{10 * time.Minute}, WriteTimeout: Duration{10 * time.Second},
-			IdentifyTimeout: Duration{2 * time.Minute}, UDPPeerTTL: Duration{5 * time.Minute}, UDPMaxPeers: 50000,
+			IdentifyTimeout: Duration{2 * time.Minute}, FrameTimeout: Duration{2 * time.Minute}, UDPPeerTTL: Duration{5 * time.Minute}, UDPMaxPeers: 50000,
 			IngestWorkers: 8, IngestQueue: 10000, UnknownRateLimit: 1, QuarantineAfter: 20,
 			QuarantineDuration: Duration{15 * time.Minute}, CapturePackets: true, CaptureRetention: Duration{24 * time.Hour},
 			CaptureMaxBytes: 1024, DrainTimeout: Duration{10 * time.Second}},
@@ -829,6 +838,9 @@ func (c *Config) Validate() error {
 	}
 	if c.Tracking.RetentionDays < 0 {
 		p = append(p, "tracking.retentionDays must be >= 0 (0 = keep forever)")
+	}
+	if _, err := regexp.Compile(c.Tracking.RegisterUnknownRegex); err != nil {
+		p = append(p, "tracking.registerUnknownRegex is not a valid RE2 expression: "+err.Error())
 	}
 	switch c.Tracking.InvalidFixPolicy {
 	case "store", "reject", "useLast":

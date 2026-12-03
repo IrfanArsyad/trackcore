@@ -10,7 +10,6 @@ import (
 const (
 	reasonImpersonation = "administrator impersonation (GET /api/session/{id}) is not offered; use per-user API tokens"
 	reasonDeviceImage   = "device images are not stored (no device image store; use /api/v1/media)"
-	reasonShare         = "upstream share tokens are login tokens for a temporary user; TrackCore shares are public links (/api/v1/shares)"
 	reasonServerOps     = "JVM/server maintenance operations (file upload, gc, cache, reboot) have no TrackCore equivalent"
 	reasonSendMessage   = "free-form messages to users through a notificator are not offered (use notifications/test)"
 	reasonDevicesReport = "device list spreadsheet report is not implemented (use /api/v1/devices/export)"
@@ -97,8 +96,8 @@ func (m *Module) mountUpstream(r chi.Router) {
 	// password, share, stream
 	r.Post("/api/password/reset", m.passwordReset)
 	r.Post("/api/password/update", m.passwordUpdate)
-	r.Post("/api/share/device", writeUnsupported(reasonShare))
-	r.Post("/api/share/group", writeUnsupported(reasonShare))
+	r.Post("/api/share/device", a(m.shareObject(KindDevice, "deviceId")))
+	r.Post("/api/share/group", a(m.shareObject(KindGroup, "groupId")))
 	r.Get("/api/stream/{deviceId}/{channel}/live.m3u8", writeUnsupported(reasonStream))
 	r.Get("/api/stream/{deviceId}/{channel}/{index}.ts", writeUnsupported(reasonStream))
 

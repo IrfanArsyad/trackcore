@@ -902,6 +902,17 @@ test('manual screenshots', async ({ browser }) => {
     await shot(page.getByTestId('vehicle-row').first(), '04-data-lama')
   })
 
+  await step('00-guide', async () => {
+    await go(page, '/guide/04-tampilan-armada')
+    await page.getByTestId('guide-article').waitFor()
+    await shot(page, '00-panduan')
+    await go(page, '/guide/10-notifikasi?q=telegram')
+    await page.getByTestId('guide-search').locator('input').fill('telegram')
+    await page.getByTestId('guide-results').waitFor()
+    await page.waitForTimeout(600)
+    await shot(page, '00-panduan-cari')
+  })
+
   await step('10-bell', async () => {
     // client-side only: the bell lists the live socket's web notifications kept
     // in sessionStorage per user; seed a few examples, never touch the server

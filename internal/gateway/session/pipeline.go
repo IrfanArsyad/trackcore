@@ -5,8 +5,11 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"regexp"
 	"sync"
 	"time"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/google/uuid"
 
@@ -21,6 +24,7 @@ var (
 	ErrQuarantined = fmt.Errorf("%w: identifier or address quarantined", protocol.ErrNotIdentified)
 	ErrDisabled    = fmt.Errorf("%w: %w", protocol.ErrNotIdentified, contracts.ErrDeviceDisabled)
 	ErrRateLimited = fmt.Errorf("%w: unknown-device attempts rate limited", protocol.ErrNotIdentified)
+	ErrInvalidID   = fmt.Errorf("%w: malformed identifier", protocol.ErrNotIdentified)
 	ErrIngest      = errors.New("gateway: ingest failed")
 	ErrResolve     = errors.New("gateway: device lookup failed")
 )
@@ -30,10 +34,13 @@ type Config struct {
 	// RegisterUnknown auto-creates devices for unknown identifiers in
 	// DefaultTenant (tracking.registerUnknown / tracking.defaultTenant).
 	RegisterUnknown bool
-	DefaultTenant   uuid.UUID
-	WriteTimeout    time.Duration // per response write (gateway.writeTimeout)
-	IngestTimeout   time.Duration // per Ingest call (default 30s)
-	StatusTimeout   time.Duration // SetStatus/Get calls (default 5s)
+	// RegisterFilter, when set, must match an identifier before it is
+	// auto-registered (tracking.registerUnknownRegex, anchored).
+	RegisterFilter *regexp.Regexp
+	DefaultTenant  uuid.UUID
+	WriteTimeout   time.Duration // per response write (gateway.writeTimeout)
+	IngestTimeout  time.Duration // per Ingest call (default 30s)
+	StatusTimeout  time.Duration // SetStatus/Get calls (default 5s)
 }
 
 // Pipeline is the shared gateway runtime: session table, limits, pool,
@@ -299,8 +306,28 @@ func (p *Pipeline) ingest(ctx context.Context, s *Session, res *protocol.Result)
 	return err
 }
 
+// validIdentifier rejects identifiers decoded from corrupt frames. They can
+// never match a device, and PostgreSQL refuses NUL bytes and invalid UTF-8
+// with an error that would otherwise look like a transient lookup failure.
+func validIdentifier(uid string) bool {
+	if !utf8.ValidString(uid) {
+		return false
+	}
+	for _, r := range uid {
+		if unicode.IsControl(r) {
+			return false
+		}
+	}
+	return true
+}
+
 func (p *Pipeline) identify(ctx context.Context, s *Session, uid string) error {
 	c := p.Metrics.For(s.Protocol)
+	if !validIdentifier(uid) {
+		// not a quarantine strike: corruption must not block a shared IP
+		p.Metrics.Error(s.Protocol, KindInvalidID)
+		return ErrInvalidID
+	}
 	ip := RemoteIP(s.Remote)
 	if blocked, _ := p.Quarantine.Blocked(s.Protocol, uid, ip); blocked {
 		c.Quarantined.Add(1)
@@ -355,7 +382,8 @@ func (p *Pipeline) unknown(ctx context.Context, s *Session, uid, ip string) erro
 		}
 		cancel()
 	}
-	if p.Cfg.RegisterUnknown && p.Cfg.DefaultTenant != uuid.Nil && p.Devices != nil && !v.Quarantined {
+	if p.Cfg.RegisterUnknown && p.Cfg.DefaultTenant != uuid.Nil && p.Devices != nil && !v.Quarantined &&
+		(p.Cfg.RegisterFilter == nil || p.Cfg.RegisterFilter.MatchString(uid)) {
 		rctx, cancel := context.WithTimeout(ctx, p.Cfg.StatusTimeout)
 		ref, err := p.Devices.RegisterUnknown(rctx, p.Cfg.DefaultTenant, uid, s.Protocol, "")
 		cancel()
