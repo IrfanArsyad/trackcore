@@ -1,0 +1,15 @@
+# Server studiolab: TrackCore + klien PostgreSQL 18 (server = container
+# "postgres" bersama, PostgreSQL 18; pg_dump 17 bawaan image tidak bisa
+# membackup server 18).
+#   docker build -t trackcore:local --build-arg VERSION=$(git describe --tags --always) .
+#   docker compose build trackcore      # -> trackcore:studiolab
+ARG BASE=trackcore:local
+FROM ${BASE}
+USER root
+RUN apt-get update \
+ && /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y \
+ && apt-get install -y --no-install-recommends postgresql-client-18 \
+ && apt-get purge -y postgresql-client-17 \
+ && rm -rf /var/lib/apt/lists/* \
+ && pg_dump --version
+USER 10001:10001
